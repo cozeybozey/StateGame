@@ -434,8 +434,13 @@ public partial class Unit : GridEntity
 
   public UnitInfo GetInfo()
 	{
+    // The current stats, with everything else of the unit it started as
 		return new UnitInfo(Id, DisplayName, Texture, ScenePath, OccupiedCells, Cost, MaxHealth, 
-			Health, Damage, Armor, Speed, Description, Rarity, Types, Stage);
+			Health, Damage, Armor, Speed, Description, Rarity, Types, Stage)
+    {
+      Targeting = StartUnitInfo.Targeting,
+      ScorePlacement = StartUnitInfo.ScorePlacement,
+    };
 	}
 
   public UnitInfo GetStartInfo()
