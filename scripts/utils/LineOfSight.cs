@@ -149,15 +149,30 @@ public static class LineOfSight
     return cells.Any(cell => CanSee(cell, target, terrain, props));
   }
 
+  // Props do not block a line from or to high ground, and a unit in fog is only seen from right next to it
   public static bool CanSee(Vector2I from, Vector2I to, Terrain[,] terrain, Prop[,] props)
   {
-    return !CellsBetween(from, to).Any(cell => BlocksSight(cell, terrain, props));
+    TerrainInfo? toTerrain = InfoOf(terrain[to.X, to.Y]);
+    if (toTerrain is { Conceals: true } && Mathf.Max(Mathf.Abs(to.X - from.X), Mathf.Abs(to.Y - from.Y)) > 1)
+      return false;
+
+    bool overProps = InfoOf(terrain[from.X, from.Y]) is { HighGround: true } || toTerrain is { HighGround: true };
+    return !CellsBetween(from, to).Any(cell => overProps ? BlocksSight(terrain[cell.X, cell.Y]) : BlocksSight(cell, terrain, props));
+  }
+
+  private static TerrainInfo? InfoOf(Terrain? terrain)
+  {
+    return terrain != null && GodotObject.IsInstanceValid(terrain) ? terrain.StartTerrainInfo : null;
+  }
+
+  private static bool BlocksSight(Terrain? terrain)
+  {
+    return InfoOf(terrain) is { BlocksSight: true };
   }
 
   public static bool BlocksSight(Vector2I cell, Terrain[,] terrain, Prop[,] props)
   {
-    Terrain cellTerrain = terrain[cell.X, cell.Y];
-    return (GodotObject.IsInstanceValid(cellTerrain) && cellTerrain.StartTerrainInfo.BlocksSight) || BlocksSight(props[cell.X, cell.Y]);
+    return BlocksSight(terrain[cell.X, cell.Y]) || BlocksSight(props[cell.X, cell.Y]);
   }
 
   private static bool BlocksSight(Prop? prop)

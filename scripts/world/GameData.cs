@@ -79,7 +79,11 @@ public static class GameData
       List<Vector2I> occupiedCells = ParseCells(terrainData);
 
       GlobalConstants.TerrainsData[terrainId] = new TerrainInfo(terrainId, displayName, texture, scenePath, 
-        occupiedCells, description, rarity, blocking, blocksSight, types);
+        occupiedCells, description, rarity, blocking, blocksSight, types)
+      {
+        HighGround = terrainData.ContainsKey("high_ground") && (bool)terrainData["high_ground"],
+        Conceals = terrainData.ContainsKey("conceals") && (bool)terrainData["conceals"],
+      };
     }
   }
 

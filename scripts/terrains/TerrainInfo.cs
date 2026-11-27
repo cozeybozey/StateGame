@@ -13,6 +13,10 @@ public partial class TerrainInfo : RefCounted
 	public bool Blocking { get; set; }
 	// Hides the units behind it
 	public bool BlocksSight { get; set; }
+	// Units on it see over props, and are seen over them
+	public bool HighGround { get; set; } = false;
+	// A unit on it can only be seen from right next to it
+	public bool Conceals { get; set; } = false;
 	public List<string> Types { get; set; }
 
 	public TerrainInfo(

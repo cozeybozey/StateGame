@@ -198,5 +198,34 @@
 		"types": [
 			"liquid"
 		]
+	},
+	"high_ground": {
+		"display_name": "High Ground",
+		"texture": "res://sprites/terrains/high_ground.png",
+		"scene": "res://scenes/terrains/terrain.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"blocking": false,
+		"high_ground": true,
+		"description": "Units on it see over props, and can be seen over them.",
+		"rarity": "common",
+		"types": [
+			"vegetation"
+		]
+	},
+	"fog": {
+		"display_name": "Fog",
+		"texture": "res://sprites/terrains/fog.png",
+		"scene": "res://scenes/terrains/terrain.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"blocking": false,
+		"blocks_sight": true,
+		"conceals": true,
+		"description": "Nobody sees through it. A unit in it can only be seen from right next to it.",
+		"rarity": "common",
+		"types": [
+			"flooring"
+		]
 	}
 }

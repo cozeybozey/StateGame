@@ -323,5 +323,79 @@
 			"totem",
 			"nature"
 		]
+	},
+	"explosive_barrel": {
+		"display_name": "Explosive Barrel",
+		"texture": "res://sprites/props/explosive_barrel.png",
+		"scene": "res://scenes/props/explosive_barrel.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 6,
+		"damage": 6,
+		"armor": 0,
+		"damagable": true,
+		"movable": false,
+		"blocking": true,
+		"blocks_sight": true,
+		"description": "Hides what is behind it until it is destroyed. Then it explodes, dealing damage to everything around it.",
+		"rarity": "common",
+		"types": [
+			"object"
+		]
+	},
+	"war_banner": {
+		"display_name": "War Banner",
+		"texture": "res://sprites/props/war_banner.png",
+		"scene": "res://scenes/props/war_banner.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 10,
+		"damage": 1,
+		"armor": 1,
+		"damagable": true,
+		"movable": false,
+		"blocking": true,
+		"description": "At the end of each turn of the world, units of its side next to it gain damage.",
+		"rarity": "common",
+		"types": [
+			"object"
+		]
+	},
+	"healing_spring": {
+		"display_name": "Healing Spring",
+		"texture": "res://sprites/props/healing_spring.png",
+		"scene": "res://scenes/props/healing_spring.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 0,
+		"damage": 3,
+		"armor": 0,
+		"damagable": false,
+		"movable": false,
+		"blocking": false,
+		"description": "Heals the unit in it at the end of each turn of the world, friend or foe.",
+		"rarity": "common",
+		"types": [
+			"liquid"
+		]
+	},
+	"cursed_grave": {
+		"display_name": "Cursed Grave",
+		"texture": "res://sprites/props/cursed_grave.png",
+		"scene": "res://scenes/props/cursed_grave.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 10,
+		"damage": 0,
+		"armor": 1,
+		"damagable": true,
+		"movable": false,
+		"blocking": true,
+		"blocks_sight": true,
+		"description": "Hides what is behind it until it is destroyed. Then a zombie rises for the side of the board it stands on.",
+		"rarity": "common",
+		"types": [
+			"object"
+		]
 	}
 }
