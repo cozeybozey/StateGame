@@ -3,21 +3,26 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Creates the world: five sections of levels that branch out from the start in rings (layers), each ending in a boss
+// Creates the world: a hub in the middle, and five sections around it. Each section has four tiers and a boss.
+// A tier is a small map of rows of places that branch and meet again at its gatekeeper.
 public class WorldGenerator
 {
-  public const int NumLayers = 10;
   public const int NumSections = 5;
+  public const int NumTiers = 4;
+  public const int RowsPerTier = 3;
+  // The hub, every tier's rows and gatekeeper, and the boss, as rings around the hub
+  public const int NumLayers = 1 + NumTiers * (RowsPerTier + 1) + 1;
   public static readonly string[] SectionNames = ["Earth", "Heaven", "Future", "Graveyard", "Hell"];
 
-  // A tier is a choice of levels, followed by a gatekeeper
-  public const int LayersPerTier = 2;
-  public const int NumTiers = (NumLayers - 2) / LayersPerTier;
+  // Designed levels name their place with a design layer: 2t + 1 for a fight of tier t, 2t + 2 for its gatekeeper
+  public const int DesignLayers = NumTiers * 2;
+  // Fights a section offers in a tier, which designed levels of the section fill first
+  public static int FightsInTier(int tier) => tier == 0 ? 3 : 4;
 
-  private const int LevelsPerChoice = 2;
   private const int CoinsPerWin = 20;
-  private const int GauntletLevels = 4;
+  private const int CoinsPerTier = 5;
   private const int TournamentCoinsFactor = 3;
+  private const int UnitsOffered = 3;
 
   // Name and levels.json id of each section's boss
   private static readonly (string Name, string LevelId)[] Bosses =
@@ -44,28 +49,34 @@ public class WorldGenerator
     return index >= 0 ? index : null;
   }
 
-  // Counted from 0. The boss comes after the last tier.
-  public static int GetTier(int layer)
-  {
-    return Mathf.Max(0, layer - 1) / LayersPerTier;
-  }
-
   public static bool IsGatekeeper(LevelInfo level)
   {
-    return IsGatekeeperLayer(level.Layer);
+    return level.Kind == LevelKind.Gatekeeper;
   }
 
-  public static bool IsGatekeeperLayer(int layer)
+  public static bool IsGateDesignLayer(int designLayer)
   {
-    return layer > 0 && layer < NumLayers - 1 && layer % LayersPerTier == 0;
+    return designLayer % 2 == 0;
   }
 
-  // Number of levels a section has in a layer
-  public static int GetNodesInLayer(int layer)
+  public static int GetDesignTier(int designLayer)
   {
-    bool choice = layer > 0 && layer < NumLayers - 1 && !IsGatekeeperLayer(layer);
-    return choice ? LevelsPerChoice : 1;
+    return (designLayer - 1) / 2;
   }
+
+  public static string DescribeDesignLayer(int designLayer)
+  {
+    return $"Tier {GetDesignTier(designLayer) + 1} {(IsGateDesignLayer(designLayer) ? "gatekeeper" : "fight")}";
+  }
+
+  // The ring of a tier's first row and of its gatekeeper
+  public static int FirstLayer(int tier) => 1 + tier * (RowsPerTier + 1);
+  public static int GateLayer(int tier) => FirstLayer(tier) + RowsPerTier;
+
+  // What each row of a tier holds, from the hub outwards. Every path through a tier passes at least one fight.
+  private static List<string>[] TierRows(int tier) => tier == 0
+    ? [[LevelKind.Fight, LevelKind.Recruit], [LevelKind.Fight, LevelKind.Shop], [LevelKind.Fight]]
+    : [[LevelKind.Fight, LevelKind.Recruit], [LevelKind.Fight, LevelKind.Shop], [LevelKind.Fight, LevelKind.Fight]];
 
   // A level outside the world, to try out a design
   public static LevelInfo CreateTestLevel(DesignedLevel level, int section)
@@ -75,53 +86,181 @@ public class WorldGenerator
       rewards: [], coinsReward: 0, section, nextNodes: [], [board.Terrain], [board.Props], [board.Units]);
   }
 
-  // Fills `levels` by id, and `nodesPerLayer` with the number of levels per [layer, section]
+  // Fills `levels` by id, and `nodesPerLayer` with the number of places per [layer, section]
   public void Generate(Godot.Collections.Dictionary<string, LevelInfo> levels, int[,] nodesPerLayer)
   {
-    // Layer 0: single start node
-    string startId = "Start";
-    levels[startId] = CreateLevelInfo(startId, 0, 0, false, 0);
+    LevelInfo hub = MakePlace("Start", "Hub", LevelKind.Hub, 0, 0, 0, 0, [], [], 0);
+    hub.Unlocked = true;
+    hub.Completed = true;
+    levels[hub.Id] = hub;
     for (int section = 0; section < NumSections; section++)
       nodesPerLayer[0, section] = 1;
 
+    // The rows of each section's tiers, kept to add the bridges between sections afterwards
+    List<LevelInfo>[,][] tiers = new List<LevelInfo>[NumSections, NumTiers][];
     for (int q = 0; q < NumSections; q++)
     {
-      List<List<LevelInfo>> sectionLayers = new();
-
-      for (int layer = 1; layer < NumLayers; layer++)
+      List<LevelInfo> previous = [hub];
+      for (int tier = 0; tier < NumTiers; tier++)
       {
-        bool isBoss = layer % (NumLayers - 1) == 0;
-        int nodesInLayer = GetNodesInLayer(layer);
-        List<LevelInfo> layerNodes = new();
-
-        for (int node = 0; node < nodesInLayer; node++)
-        {
-          string nodeId = isBoss
-              ? $"Q{q}_L{layer}_Boss"
-              : $"Q{q}_L{layer}_N{node}";
-          levels[nodeId] = CreateLevelInfo(nodeId, layer, node, isBoss, q);
-          layerNodes.Add(levels[nodeId]);
-        }
-
-        if (layer == 1)
-          levels[startId].NextNodes.AddRange(layerNodes.Select(l => l.Id));
-        else
-          ConnectRings(sectionLayers[^1], layerNodes, isBoss);
-        sectionLayers.Add(layerNodes);
-        nodesPerLayer[layer, q] = nodesInLayer;
+        tiers[q, tier] = CreateTier(levels, nodesPerLayer, q, tier, previous);
+        LevelInfo gate = CreateGatekeeper(q, tier);
+        levels[gate.Id] = gate;
+        nodesPerLayer[gate.Layer, q] = 1;
+        foreach (LevelInfo place in tiers[q, tier][^1])
+          place.NextNodes.Add(gate.Id);
+        previous = [gate];
       }
+
+      LevelInfo boss = CreateBoss(q);
+      levels[boss.Id] = boss;
+      nodesPerLayer[boss.Layer, q] = 1;
+      previous[0].NextNodes.Add(boss.Id);
+    }
+
+    // One bridge per tier after the first: from a middle row into the next section's last row, across their border
+    for (int tier = 1; tier < NumTiers; tier++)
+    {
+      int q = _rng.Next(NumSections);
+      List<LevelInfo> from = tiers[q, tier][1], to = tiers[(q + 1) % NumSections, tier][2];
+      from[^1].NextNodes.Add(to[0].Id);
     }
   }
 
-  private void ConnectRings(List<LevelInfo> inner, List<LevelInfo> outer, bool isBoss)
+  private List<LevelInfo>[] CreateTier(Godot.Collections.Dictionary<string, LevelInfo> levels, int[,] nodesPerLayer, int section, int tier, List<LevelInfo> previous)
   {
-    if (isBoss)
+    Queue<DesignedLevel> fights = new(PickFights(section, tier));
+    List<UnitInfo> pool = UnitPool(section, tier);
+    List<LevelInfo>[] rows = TierRows(tier).Select(kinds => kinds.OrderBy(_ => _rng.Next()).ToList()).Select((kinds, row) =>
     {
-      foreach (LevelInfo node in inner)
-        node.NextNodes.Add(outer[0].Id);
-      return;
+      int layer = FirstLayer(tier) + row;
+      nodesPerLayer[layer, section] = kinds.Count;
+      return kinds.Select((kind, index) =>
+      {
+        string id = $"Q{section}_T{tier}_R{row}_N{index}";
+        LevelInfo place = kind switch
+        {
+          LevelKind.Fight => CreateFight(id, fights.Dequeue(), section, tier, layer, index),
+          LevelKind.Recruit => MakePlace(id, "Recruit camp", kind, section, tier, layer, index, PickUnits(pool), [], 0),
+          _ => MakePlace(id, "Shop", kind, section, tier, layer, index, PickUnits(pool), [], 0),
+        };
+        levels[id] = place;
+        return place;
+      }).ToList();
+    }).ToArray();
+
+    // The previous tier's gatekeeper (or the hub) opens every place of the first row
+    foreach (LevelInfo before in previous)
+      before.NextNodes.AddRange(rows[0].Select(place => place.Id));
+    if (previous.Any(before => before.Kind == LevelKind.Hub))
+      rows[0].ForEach(place => place.Unlocked = true);
+    for (int row = 1; row < rows.Length; row++)
+      ConnectRows(rows[row - 1], rows[row]);
+    return rows;
+  }
+
+  // The section's own designed fights of the tier first, then fights of other sections of the same tier
+  private List<DesignedLevel> PickFights(int section, int tier)
+  {
+    int designLayer = 2 * tier + 1;
+    List<DesignedLevel> all = _levelStore.Levels.Where(l => l.Layer == designLayer && l.Round == 0 && l.Section >= 0).ToList();
+    return all.Where(l => l.Section == section).OrderBy(_ => _rng.Next())
+      .Concat(all.Where(l => l.Section != section).OrderBy(_ => _rng.Next()))
+      .Take(FightsInTier(tier))
+      .ToList();
+  }
+
+  // Units that the section's levels up to this tier fight with: what its recruit camps and shops offer
+  private List<UnitInfo> UnitPool(int section, int tier)
+  {
+    return _levelStore.Levels
+      .Where(l => l.Section == section && l.Layer <= 2 * tier + 2)
+      .SelectMany(l => l.Units.Cast<UnitInfo>())
+      .Where(u => u != null)
+      .DistinctBy(u => u.Id)
+      .ToList();
+  }
+
+  private List<UnitInfo> PickUnits(List<UnitInfo> pool)
+  {
+    return pool.OrderBy(_ => _rng.Next()).Take(UnitsOffered).ToList();
+  }
+
+  private LevelInfo CreateFight(string id, DesignedLevel designed, int section, int tier, int layer, int index)
+  {
+    LevelBoard board = _levelGenerator.CreateDesignedLevel(designed, designed.Section);
+    return MakePlace(id, designed.Name, LevelKind.Fight, section, tier, layer, index, [], [board], CoinsPerWin + tier * CoinsPerTier);
+  }
+
+  // The rounds of a tournament share the gatekeeper's place
+  private LevelInfo CreateGatekeeper(int section, int tier)
+  {
+    string id = $"Q{section}_T{tier}_Gate";
+    int designLayer = 2 * tier + 2;
+    List<DesignedLevel> here = _levelStore.Levels.Where(l => l.Section == section && l.Layer == designLayer).ToList();
+    List<DesignedLevel> rounds = here.Where(l => l.Round > 0).OrderBy(l => l.Round).ToList();
+    int coins = (CoinsPerWin + tier * CoinsPerTier) * 2;
+    if (rounds.Count > 0)
+    {
+      List<LevelBoard> roundBoards = rounds.Select(round => _levelGenerator.CreateDesignedLevel(round, section)).ToList();
+      LevelInfo tournament = MakePlace(id, rounds[0].Name, LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, PickRewards(roundBoards), roundBoards, coins * TournamentCoinsFactor);
+      tournament.Tournament = true;
+      return tournament;
     }
 
+    DesignedLevel? designed = here.FirstOrDefault();
+    LevelBoard board = designed != null ? _levelGenerator.CreateDesignedLevel(designed, section) : _levelGenerator.CreateRandomLevel(designLayer + 1, section);
+    return MakePlace(id, designed?.Name ?? $"{SectionNames[section]} gate {tier + 1}", LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, PickRewards([board]), [board], coins);
+  }
+
+  private LevelInfo CreateBoss(int section)
+  {
+    (string bossName, string levelId) = Bosses[section];
+    LevelBoard board = _levelGenerator.CreateDesignedLevel(_levelStore.Get(levelId), section);
+    LevelInfo boss = MakePlace($"Q{section}_Boss", bossName, LevelKind.Boss, section, NumTiers, NumLayers - 1, 0, [], [board], CoinsPerWin * 5);
+    boss.Boss = true;
+    return boss;
+  }
+
+  private LevelInfo MakePlace(string id, string name, string kind, int section, int tier, int layer, int index, List<UnitInfo> rewards, List<LevelBoard> boards, int coins)
+  {
+    return new LevelInfo(
+      id: id,
+      name: name,
+      completed: false,
+      unlocked: false,
+      layer: layer,
+      layerIndex: index,
+      boss: false,
+      gauntlet: false,
+      rewards: rewards,
+      coinsReward: coins,
+      levelSection: section,
+      nextNodes: new List<string>(),
+      terrains: boards.Select(b => b.Terrain).ToList(),
+      props: boards.Select(b => b.Props).ToList(),
+      units: boards.Select(b => b.Units).ToList())
+    {
+      Kind = kind,
+      Tier = tier,
+    };
+  }
+
+  // Levels of several boards offer 3 different units from all of them
+  private List<UnitInfo> PickRewards(List<LevelBoard> boards)
+  {
+    return boards
+      .SelectMany(board => board.Units.Cast<UnitInfo>())
+      .Where(u => u != null)
+      .DistinctBy(u => u.Id)
+      .OrderBy(_ => _rng.Next())
+      .Take(UnitsOffered)
+      .ToList();
+  }
+
+  // Every place links to one or two places of the next row, and no two links cross
+  private void ConnectRows(List<LevelInfo> inner, List<LevelInfo> outer)
+  {
     int innerCount = inner.Count;
     int outerCount = outer.Count;
 
@@ -147,11 +286,11 @@ public class WorldGenerator
       }
     }
 
-    // Pass 2: add extra adjacent connections, using actual connected ranges
-    // to prevent crossings
+    // Pass 2: add extra adjacent connections, using actual connected ranges to prevent crossings
     for (int i = 0; i < innerCount; i++)
     {
-      if (_rng.Next(0, 3) == 0) continue; // skip extra connections sometimes
+      if (_rng.Next(0, 3) == 0)
+        continue;
 
       List<int> connected = Enumerable.Range(0, outerCount)
           .Where(j => inner[i].NextNodes.Contains(outer[j].Id))
@@ -160,94 +299,24 @@ public class WorldGenerator
       int leftmost = connected.Min();
       int rightmost = connected.Max();
 
-      // The strict bounds: never go past what neighboring inner nodes connect to
+      // Never go past what neighboring inner nodes connect to
       int strictLeft = i > 0
           ? Enumerable.Range(0, outerCount)
               .Where(j => inner[i - 1].NextNodes.Contains(outer[j].Id))
-              .DefaultIfEmpty(0).Max() // left neighbor's rightmost
+              .DefaultIfEmpty(0).Max()
           : 0;
 
       int strictRight = i < innerCount - 1
           ? Enumerable.Range(0, outerCount)
               .Where(j => inner[i + 1].NextNodes.Contains(outer[j].Id))
-              .DefaultIfEmpty(outerCount - 1).Min() // right neighbor's leftmost
+              .DefaultIfEmpty(outerCount - 1).Min()
           : outerCount - 1;
 
-      // Try extending left
       if (leftmost - 1 >= 0 && leftmost - 1 >= strictLeft && _rng.NextDouble() < 0.5)
         inner[i].NextNodes.Add(outer[leftmost - 1].Id);
 
-      // Try extending right
       if (rightmost + 1 <= outerCount - 1 && rightmost + 1 <= strictRight && _rng.NextDouble() < 0.5)
         inner[i].NextNodes.Add(outer[rightmost + 1].Id);
-    }
-  }
-
-  // Levels of several boards offer 3 different units from all of them
-  private List<UnitInfo> PickRewards(List<LevelBoard> boards)
-  {
-    return boards
-      .SelectMany(board => board.Units.Cast<UnitInfo>())
-      .Where(u => u != null)
-      .DistinctBy(u => u.Id)
-      .OrderBy(_ => _rng.Next())
-      .Take(3)
-      .ToList();
-  }
-
-  private LevelInfo CreateLevelInfo(string nodeId, int layer, int node, bool isBoss, int section)
-  {
-    if (isBoss)
-    {
-      (string bossName, string levelId) = Bosses[section];
-      LevelBoard board = _levelGenerator.CreateDesignedLevel(_levelStore.Get(levelId), section);
-      return MakeLevel(bossName, boss: true, gauntlet: false, rewards: [], CoinsPerWin, [board]);
-    }
-
-    // Designed levels take the first places of their layer, random ones fill up the rest. The rounds of a tournament take one place together.
-    List<DesignedLevel> here = _levelStore.Levels.Where(l => l.Section == section && l.Layer == layer).ToList();
-    List<DesignedLevel> rounds = here.Where(l => l.Round > 0).OrderBy(l => l.Round).ToList();
-    if (layer > 0 && rounds.Count > 0 && node == 0)
-    {
-      List<LevelBoard> roundBoards = rounds.Select(round => _levelGenerator.CreateDesignedLevel(round, section)).ToList();
-      return MakeLevel(rounds[0].Name, boss: false, gauntlet: false, PickRewards(roundBoards), CoinsPerWin * TournamentCoinsFactor, roundBoards, tournament: true);
-    }
-    DesignedLevel? designed = here.Where(l => l.Round == 0).ElementAtOrDefault(rounds.Count > 0 ? node - 1 : node);
-    if (layer > 0 && designed != null)
-      return MakeLevel(designed.Name, boss: false, gauntlet: false, rewards: [], CoinsPerWin, [_levelGenerator.CreateDesignedLevel(designed, section)]);
-
-    if (layer > 4 && _rng.NextDouble() < 0.2)
-    {
-      List<LevelBoard> boards = new();
-      for (int i = 0; i < GauntletLevels; i++)
-        boards.Add(_levelGenerator.CreateRandomLevel(layer, section));
-
-      return MakeLevel($"{SectionNames[section]}\nLayer {layer + 1}\nGauntlet {node + 1}", boss: false, gauntlet: true, PickRewards(boards), CoinsPerWin * 5, boards);
-    }
-
-    string name = layer == 0 ? "Start" : $"{SectionNames[section]}\nLayer {layer + 1}\nLevel {node + 1}";
-    return MakeLevel(name, boss: false, gauntlet: false, rewards: [], CoinsPerWin, [_levelGenerator.CreateRandomLevel(layer + 1, section)]);
-
-    LevelInfo MakeLevel(string levelName, bool boss, bool gauntlet, List<UnitInfo> rewards, int coinsReward, List<LevelBoard> boards, bool tournament = false)
-    {
-      return new LevelInfo(
-          id: nodeId,
-          name: levelName,
-          completed: false,
-          unlocked: layer == 0,
-          layer: layer,
-          layerIndex: node,
-          boss: boss,
-          gauntlet: gauntlet,
-          rewards: rewards,
-          coinsReward: coinsReward,
-          levelSection: section,
-          nextNodes: new List<string>(),
-          terrains: boards.Select(b => b.Terrain).ToList(),
-          props: boards.Select(b => b.Props).ToList(),
-          units: boards.Select(b => b.Units).ToList(),
-          tournament: tournament
-      );
     }
   }
 }

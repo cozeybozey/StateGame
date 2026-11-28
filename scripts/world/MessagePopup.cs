@@ -36,7 +36,7 @@ public partial class MessagePopup : PanelContainer
     Hide();
   }
 
-  public void ShowRewards(string message, List<UnitInfo> rewards, Action<UnitInfo> onTaken)
+  public void ShowRewards(string message, List<UnitInfo> rewards, Action<UnitInfo> onTaken, string confirmText = "Take reward")
   {
     Clear();
     _message.Text = message;
@@ -53,7 +53,7 @@ public partial class MessagePopup : PanelContainer
 
     // Confirming only makes sense once a reward is picked
     UnitInfo? selected = null;
-    Button confirmButton = UiHelpers.MakeButton("Take reward", primary: true);
+    Button confirmButton = UiHelpers.MakeButton(confirmText, primary: true);
     confirmButton.Disabled = true;
     confirmButton.Pressed += () =>
     {

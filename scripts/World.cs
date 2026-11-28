@@ -6,8 +6,6 @@ using System.Linq;
 // Connects the parts of the game and controls its flow: choosing a level, placing units, the battle, and its result
 public partial class World : Node2D
 {
-  private const int LevelRedoCost = 100;
-  private const float GauntletRedoCostFactor = 2.5f;
   private const int BossesToWin = 5;
 
   // In the order of the speed button's menu
@@ -15,6 +13,9 @@ public partial class World : Node2D
 
   public WorldMap Map { get; private set; } = null!;
   public int Coins { get; private set; } = 0;
+  public Hub Hub { get; set; } = new();
+
+  private const int StartingCoins = 100;
 
   private readonly Random _rng = new Random();
   private Board _board = null!;
@@ -46,6 +47,7 @@ public partial class World : Node2D
 
   // UI
   private MessagePopup _popup = null!;
+  private TradePanel _trade = null!;
   private BattleStats _stats = null!;
   private ColorRect _dimmer = null!;
   private DecksHandler _decksHandler = null!;
@@ -75,6 +77,9 @@ public partial class World : Node2D
     _decksHandler.AddUnit(GlobalConstants.UnitsData["archer"]);
 
     new WorldGenerator(_rng).Generate(Map.Levels, Map.NodesPerLayer);
+    UpdateCoins(StartingCoins);
+    Hub.Restock(Map);
+    Hub.RefreshScoutOffer(Map);
     BuildMap();
   }
 
@@ -87,6 +92,8 @@ public partial class World : Node2D
 
     Map = GetNode<WorldMap>("CanvasLayer/ScrollContainer/WorldUi");
     _popup = GetNode<MessagePopup>("CanvasLayer/Results/MessagePanel");
+    _trade = new TradePanel { Name = "TradePanel" };
+    GetNode("CanvasLayer/Results").AddChild(_trade);
     _stats = GetNode<BattleStats>("CanvasLayer/Results/GameStats");
     _dimmer = GetNode<ColorRect>("CanvasLayer/Dimmer");
     _decksHandler = GetNode<DecksHandler>("CanvasLayer/SelectionUi/HBoxContainer/DecksHandler");
@@ -171,7 +178,7 @@ public partial class World : Node2D
     _worldBar.Visible = _turnTimeline.Visible;
     _unitOutlines.SetData(_board.Units);
     _unitOutlines.Visible = _battle.Playing;
-    _dimmer.Visible = _popup.Visible || _stats.Visible;
+    _dimmer.Visible = _popup.Visible || _stats.Visible || _trade.Visible;
   }
 
   // ---- World map
@@ -199,10 +206,12 @@ public partial class World : Node2D
 
   private void ShowLevelInfo(LevelInfo level)
   {
-    int tier = WorldGenerator.GetTier(level.Layer);
-    string lockedText = Map.IsOpen(level)
-      ? ""
-      : $"Beat the tier {tier} gatekeepers of {WorldMap.GatekeepersPerTier} sections first ({Map.CountGatekeepersBeaten(tier - 1)}/{WorldMap.GatekeepersPerTier}).";
+    int tier = level.Tier;
+    string lockedText = !Map.IsOpen(level)
+      ? $"Beat the tier {tier} gatekeepers of {WorldMap.GatekeepersPerTier} sections first ({Map.CountGatekeepersBeaten(tier - 1)}/{WorldMap.GatekeepersPerTier})."
+      : Map.IsClosed(level)
+        ? "You took the other branch here. This place opens again once you beat this tier's gatekeeper."
+        : "";
     _levelInfo.DisplayInfo(level, lockedText);
   }
 
@@ -234,10 +243,14 @@ public partial class World : Node2D
 
   private void OnStartLevelPressed(LevelInfo level)
   {
-    if (!_decksHandler.HasSelectedDeck)
+    if (level.Kind == LevelKind.Hub)
+      OpenHub();
+    else if (level.Kind == LevelKind.Recruit)
+      VisitRecruitCamp(level);
+    else if (level.Kind == LevelKind.Shop)
+      VisitShop(level);
+    else if (!_decksHandler.HasSelectedDeck)
       _popup.ShowMessage("Create or select a deck first, so you have units to fight with.", ("Okay", _popup.Close));
-    else if (level.Completed)
-      AskToRedoLevel(level);
     else
       StartLevel(level);
   }
@@ -250,32 +263,115 @@ public partial class World : Node2D
       EnterLevel(level);
   }
 
-  private void AskToRedoLevel(LevelInfo level)
-  {
-    CloseMap();
+  // ---- Places without a battle
 
-    int cost = level.Gauntlet || level.Tournament ? Mathf.FloorToInt(LevelRedoCost * GauntletRedoCostFactor) : LevelRedoCost;
-    if (Coins < cost)
+  // A recruit camp lets one unit of its section join, once
+  private void VisitRecruitCamp(LevelInfo camp)
+  {
+    if (camp.Completed)
     {
-      _popup.ShowMessage($"You have already completed this level. You do not have the required {cost} coins to repeat this level.", ("Okay", Cancel));
+      _popup.ShowMessage("You already recruited here.", ("Okay", _popup.Close));
       return;
     }
 
-    _popup.ShowMessage($"You have already completed this level. Do you want to repeat the level for {cost} coins?",
-      ("Yes", Confirm), ("No", Cancel));
-
-    void Confirm()
+    _popup.ShowRewards("Recruit camp: choose a unit to join you", camp.Rewards, unit =>
     {
       _popup.Close();
-      UpdateCoins(-cost);
-      StartLevel(level);
+      _decksHandler.AddUnit(unit);
+      FinishPlace(camp);
+    }, "Recruit");
+  }
+
+  // A shop on the map sells a few units of its section. The first visit counts as finishing the place.
+  private void VisitShop(LevelInfo shop)
+  {
+    if (!shop.Completed)
+      FinishPlace(shop);
+
+    List<TradePanel.Row> rows = shop.Rewards.Select(unit => new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Buy", Coins >= Hub.Price(unit), () =>
+    {
+      UpdateCoins(-Hub.Price(unit));
+      _decksHandler.AddUnit(unit);
+      shop.Rewards.Remove(unit);
+      VisitShop(shop);
+    })).ToList();
+    string hint = rows.Count == 0 ? "Sold out." : "";
+    _trade.Open(shop.Name, $"You have {Coins} coins", [new TradePanel.Section("For sale", hint, rows)], "Leave", CloseTrade);
+  }
+
+  private void CloseTrade()
+  {
+    _trade.Hide();
+    _decksHandler.RefreshSelection();
+  }
+
+  // ---- Hub
+
+  private void OpenHub()
+  {
+    if (Hub.ScoutOffer.Count == 0 && Hub.Scouting == null)
+      Hub.RefreshScoutOffer(Map);
+
+    List<TradePanel.Row> market = Hub.Market.Select(unit => new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Buy", Coins >= Hub.Price(unit), () =>
+    {
+      UpdateCoins(-Hub.Price(unit));
+      _decksHandler.AddUnit(unit);
+      Hub.Market.Remove(unit);
+      OpenHub();
+    })).ToList();
+
+    int ownedUnits = _decksHandler.AvailableUnits.Sum(u => _decksHandler.AmountPerUnit[u.Id]);
+    List<TradePanel.Row> sell = _decksHandler.AvailableUnits.Select(unit => new TradePanel.Row(unit, $"x{_decksHandler.AmountPerUnit[unit.Id]}, {Hub.SellPrice(unit)} coins", "Sell", ownedUnits > 1, () =>
+    {
+      UpdateCoins(Hub.SellPrice(unit));
+      _decksHandler.RemoveUnit(unit);
+      OpenHub();
+    })).ToList();
+
+    List<TradePanel.Row> scout;
+    string scoutHint;
+    if (Hub.ScoutReady)
+    {
+      UnitInfo unit = Hub.Scouting!;
+      scoutHint = "Your scout is back.";
+      scout = [new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Recruit", Coins >= Hub.Price(unit), () =>
+      {
+        UpdateCoins(-Hub.Price(unit));
+        _decksHandler.AddUnit(unit);
+        Hub.FinishScouting(Map);
+        OpenHub();
+      })];
+    }
+    else if (Hub.Scouting != null)
+    {
+      scoutHint = $"Scouting a {Hub.Scouting.Name}. It arrives after {Hub.ScoutReadyAt - Hub.Clock} more finished places.";
+      scout = [];
+    }
+    else
+    {
+      scoutHint = $"Choose a unit to scout. It arrives after {Hub.ScoutTime} finished places, and then you can recruit it.";
+      scout = Hub.ScoutOffer.Select(unit => new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Scout", true, () =>
+      {
+        Hub.StartScouting(unit);
+        OpenHub();
+      })).ToList();
     }
 
-    void Cancel()
-    {
-      _popup.Close();
-      OpenMap();
-    }
+    _trade.Open("Hub", $"You have {Coins} coins. The Market restocks in {Hub.RestockAt - Hub.Clock} finished places.",
+      [
+        new TradePanel.Section("Market", Hub.Market.Count == 0 ? "Sold out until it restocks." : "", market),
+        new TradePanel.Section("Scout", scoutHint, scout),
+        new TradePanel.Section("Sell units", "For half of what they cost.", sell),
+      ], "Close", CloseTrade);
+  }
+
+  // Every finished place moves the hub's clock, a replayed fight too
+  private void FinishPlace(LevelInfo place)
+  {
+    _activeLevel = place;
+    if (!place.Completed)
+      CompleteLevel();
+    Hub.Advance(Map);
   }
 
   // ---- Level
@@ -561,7 +657,19 @@ public partial class World : Node2D
       return;
     }
 
-    bool gainsSlot = WorldGenerator.IsGatekeeper(_activeLevel) && !_activeLevel.Completed;
+    bool firstWin = !_activeLevel.Completed;
+    int coins = firstWin ? _activeLevel.CoinsReward : _activeLevel.CoinsReward / 2;
+    if (_activeLevel.Kind == LevelKind.Fight || !firstWin)
+    {
+      if (_activeLevel.Tournament)
+        EndTournament();
+      UpdateCoins(coins);
+      FinishPlace(_activeLevel);
+      _popup.ShowMessage($"Victory! You get {coins} coins.", ("Okay", () => LeaveLevel()));
+      return;
+    }
+
+    bool gainsSlot = WorldGenerator.IsGatekeeper(_activeLevel);
     string title = gainsSlot ? "Gatekeeper beaten! You gain a unit slot. Choose your reward" : "Victory! Choose your reward";
     if (_activeLevel.Tournament)
       EndTournament();
@@ -570,8 +678,8 @@ public partial class World : Node2D
       _decksHandler.AddUnit(reward);
       LeaveLevel();
     });
-    UpdateCoins(_activeLevel.CoinsReward);
-    CompleteLevel();
+    UpdateCoins(coins);
+    FinishPlace(_activeLevel);
   }
 
   private void ShowNextGauntletLevel()

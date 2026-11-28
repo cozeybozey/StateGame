@@ -11,6 +11,10 @@ public partial class LevelInfoContainer : PanelContainer
   private HFlowContainer _tags;
   private VBoxContainer _units;
   private VBoxContainer _rewards;
+  private Control _unitsLabel;
+  private Control _unitsPanel;
+  private Control _rewardsLabel;
+  private Control _rewardsPanel;
   private Button _startLevelButton;
   private string _unitsSelectionScenePath = "res://scenes/units/unit_selection.tscn";
   private LevelInfo _activeLevel;
@@ -27,6 +31,10 @@ public partial class LevelInfoContainer : PanelContainer
     _details = GetNode<VBoxContainer>("Content/Details");
     _tags = GetNode<HFlowContainer>("Content/Details/Tags");
     _units = GetNode<VBoxContainer>("Content/Details/UnitsPanel/Units/VBoxContainer");
+    _unitsLabel = GetNode<Control>("Content/Details/UnitsLabel");
+    _unitsPanel = GetNode<Control>("Content/Details/UnitsPanel");
+    _rewardsLabel = GetNode<Control>("Content/Details/RewardsLabel");
+    _rewardsPanel = GetNode<Control>("Content/Details/RewardsPanel");
     _rewards = GetNode<VBoxContainer>("Content/Details/RewardsPanel/Rewards/VBoxContainer");
     _startLevelButton = GetNode<Button>("Content/StartLevelButton");
 
@@ -103,22 +111,18 @@ public partial class LevelInfoContainer : PanelContainer
     foreach (Node child in _rewards.GetChildren())
       child.Free();
 
-    Label coinsRewardLabel = new();
-    coinsRewardLabel.Text = $"{levelInfo.CoinsReward} coins";
-    coinsRewardLabel.AutowrapMode = TextServer.AutowrapMode.Word;
-    _rewards.AddChild(coinsRewardLabel);
-
-    if (levelInfo.Rewards.Count == 0)
+    if (levelInfo.HasBattle)
     {
-      Label unitRewardsLabel = new();
-      unitRewardsLabel.Text = "Plus one of 3 random units from this level";
-      unitRewardsLabel.AutowrapMode = TextServer.AutowrapMode.Word;
-      _rewards.AddChild(unitRewardsLabel);
+      Label coinsRewardLabel = new();
+      coinsRewardLabel.Text = levelInfo.Completed ? $"{levelInfo.CoinsReward / 2} coins for a replay" : $"{levelInfo.CoinsReward} coins";
+      coinsRewardLabel.AutowrapMode = TextServer.AutowrapMode.Word;
+      _rewards.AddChild(coinsRewardLabel);
     }
-    else
+
+    if (levelInfo.Rewards.Count > 0 && !(levelInfo.HasBattle && levelInfo.Completed))
     {
       Label unitRewardsLabel = new();
-      unitRewardsLabel.Text = "One of these units:";
+      unitRewardsLabel.Text = levelInfo.Kind == LevelKind.Shop ? "For sale:" : levelInfo.HasBattle ? "Plus one of these units:" : "One of these units joins you:";
       unitRewardsLabel.AutowrapMode = TextServer.AutowrapMode.Word;
       _rewards.AddChild(unitRewardsLabel);
 
@@ -160,9 +164,18 @@ public partial class LevelInfoContainer : PanelContainer
     _hint.Text = locked ? lockedText : _mapHint;
     _details.Show();
     _startLevelButton.Disabled = locked;
-    _startLevelButton.Text = levelInfo.Completed ? "Replay level" : "Start level";
+    _startLevelButton.Text = levelInfo.Kind switch
+    {
+      LevelKind.Hub => "Open hub",
+      LevelKind.Recruit or LevelKind.Shop => "Visit",
+      _ => levelInfo.Completed ? "Replay level" : "Start level",
+    };
+    _unitsLabel.Visible = levelInfo.HasBattle;
+    _unitsPanel.Visible = levelInfo.HasBattle;
+    _rewardsLabel.Visible = levelInfo.Kind != LevelKind.Hub;
+    _rewardsPanel.Visible = levelInfo.Kind != LevelKind.Hub;
 
-    string type = levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Regular";
+    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];
     if (levelInfo.Tournament)
       tags.Add($"Submit {levelInfo.Units.Count} decks without shared units");

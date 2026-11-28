@@ -275,6 +275,8 @@ public partial class MainMenu : Control
             { "boss", level.Value.Boss },
             { "gauntlet", level.Value.Gauntlet },
             { "tournament", level.Value.Tournament },
+            { "kind", level.Value.Kind },
+            { "tier", level.Value.Tier },
             { "rewards", rewardsList },
             { "coinsReward", level.Value.CoinsReward},
             { "levelSection", level.Value.LevelSection},
@@ -297,6 +299,7 @@ public partial class MainMenu : Control
     }
     saveData["amountOfNodesPerLayerPerSection"] = amountOfNodesPerLayerPerSection;
     saveData["coins"] = _world.Coins;
+    saveData["hub"] = _world.Hub.Save();
 
     // Write to file
     string json = Json.Stringify(saveData, "\t");
@@ -434,6 +437,14 @@ public partial class MainMenu : Control
           units: units,
           tournament: levelData.ContainsKey("tournament") && levelData["tournament"].AsBool()
       );
+      LevelInfo loaded = _world.Map.Levels[levelId];
+      if (levelData.ContainsKey("kind"))
+      {
+        loaded.Kind = levelData["kind"].AsString();
+        loaded.Tier = levelData["tier"].AsInt32();
+      }
+      else
+        ReadOldPlace(loaded);
     }
 
     var amountOfNodesPerLayerPerSection = saveData["amountOfNodesPerLayerPerSection"].AsGodotArray();
@@ -444,11 +455,28 @@ public partial class MainMenu : Control
         _world.Map.NodesPerLayer[layer, section] = sectionArray[section].AsInt32();
     }
 
-    _world.UpdateCoins(saveData["coins"].AsInt32());
+    _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins);
+    _world.Hub = saveData.ContainsKey("hub") ? Hub.Load(saveData["hub"].AsGodotDictionary()) : new Hub();
+    if (!saveData.ContainsKey("hub"))
+    {
+      _world.Hub.Restock(_world.Map);
+      _world.Hub.RefreshScoutOffer(_world.Map);
+    }
     _world.LoadLevels();
 
     GD.Print("Game loaded.");
     _mainMenuPanel.Visible = false;
+  }
+
+  // Saves from before places had kinds: layers alternated between a choice of fights and a gatekeeper, with the boss on layer 9
+  private static void ReadOldPlace(LevelInfo level)
+  {
+    const int oldBossLayer = 9;
+    level.Tier = level.Layer >= oldBossLayer ? WorldGenerator.NumTiers : Mathf.Max(0, level.Layer - 1) / 2;
+    level.Kind = level.Layer == 0 ? LevelKind.Hub
+      : level.Boss ? LevelKind.Boss
+      : level.Layer % 2 == 0 ? LevelKind.Gatekeeper
+      : LevelKind.Fight;
   }
 
   private void OnCancelSaveGamesButtonPressed()

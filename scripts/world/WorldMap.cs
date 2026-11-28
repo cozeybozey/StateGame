@@ -6,7 +6,8 @@ using System.Linq;
 // The map of all levels. Sits inside a ScrollContainer, which is shown and hidden as a whole.
 public partial class WorldMap : Panel
 {
-  private const float RingSpacing = 150f; // pixels between rings
+  private const float RingSpacing = 110f; // pixels between rings
+  private const float InnerRadius = 190f; // pixels from the hub to the first ring
   private const int ButtonWidth = 84;
   private const int ButtonHeight = 48;
 
@@ -41,7 +42,7 @@ public partial class WorldMap : Panel
 
     if (!_openedOnce)
     {
-      int scroll = Mathf.FloorToInt(WorldGenerator.NumLayers * RingSpacing - 134);
+      int scroll = Mathf.FloorToInt(MapRadius - 134);
       _scroll.SetDeferred("scroll_vertical", scroll);
       _scroll.SetDeferred("scroll_horizontal", scroll);
       _openedOnce = true;
@@ -64,7 +65,7 @@ public partial class WorldMap : Panel
   public int CountGatekeepersBeaten(int tier)
   {
     return Levels.Values
-      .Where(l => l.Completed && WorldGenerator.IsGatekeeper(l) && WorldGenerator.GetTier(l.Layer) == tier)
+      .Where(l => l.Completed && WorldGenerator.IsGatekeeper(l) && l.Tier == tier)
       .Select(l => l.LevelSection)
       .Distinct()
       .Count();
@@ -77,7 +78,31 @@ public partial class WorldMap : Panel
 
   public bool IsOpen(LevelInfo level)
   {
-    return level.Completed || IsTierOpen(WorldGenerator.GetTier(level.Layer));
+    return level.Completed || IsTierOpen(level.Tier);
+  }
+
+  // Taking one branch of a fork closes the others until the tier's gatekeeper of that section is beaten.
+  // Forks right after the hub or a gatekeeper never close.
+  public bool IsClosed(LevelInfo level)
+  {
+    if (level.Completed || level.Kind is LevelKind.Hub or LevelKind.Gatekeeper or LevelKind.Boss)
+      return false;
+
+    List<LevelInfo> before = Levels.Values
+      .Where(l => l.Completed && l.NextNodes.Contains(level.Id) && l.Kind != LevelKind.Hub && l.Kind != LevelKind.Gatekeeper)
+      .ToList();
+    if (before.Count == 0)
+      return false;
+    bool gateBeaten = Levels.Values.Any(l => l.Completed && l.Kind == LevelKind.Gatekeeper && l.LevelSection == level.LevelSection && l.Tier == level.Tier);
+    if (gateBeaten)
+      return false;
+    return before.All(l => l.NextNodes.Any(id => id != level.Id && Levels[id].Completed));
+  }
+
+  // Can be played or visited now
+  public bool IsAvailable(LevelInfo level)
+  {
+    return level.Unlocked && IsOpen(level) && !IsClosed(level);
   }
 
   // Create the UI for the current contents of Levels
@@ -87,7 +112,7 @@ public partial class WorldMap : Panel
     foreach (Node child in GetChildren())
       child.QueueFree();
 
-    float diameter = WorldGenerator.NumLayers * RingSpacing * 2 + 300;
+    float diameter = MapRadius * 2 + 300;
     CustomMinimumSize = new Vector2(diameter, diameter);
     _center = CustomMinimumSize / 2.0f;
 
@@ -125,6 +150,7 @@ public partial class WorldMap : Panel
     Button button = new();
     button.Text = GetButtonText(level);
     button.Visible = level.Unlocked;
+    button.TooltipText = level.Name;
     button.CustomMinimumSize = size;
     button.Position = GetLevelPosition(level) - size / 2.0f; // center the button on the position
     button.AddThemeFontSizeOverride("font_size", 13);
@@ -148,12 +174,18 @@ public partial class WorldMap : Panel
   // Map nodes only have room for a short name; the full one is in the level panel
   private static string GetButtonText(LevelInfo level)
   {
-    if (level.Layer == 0)
-      return "Start";
+    if (level.Kind == LevelKind.Hub)
+      return "Hub";
+    if (level.Kind == LevelKind.Recruit)
+      return "Recruit";
+    if (level.Kind == LevelKind.Shop)
+      return "Shop";
     if (level.Boss)
       return $"BOSS\n{level.Name}";
     if (WorldGenerator.IsGatekeeper(level))
-      return level.Tournament ? $"Gate {WorldGenerator.GetTier(level.Layer) + 1}\nTournament" : $"Gate {WorldGenerator.GetTier(level.Layer) + 1}";
+      return level.Tournament ? $"Gate {level.Tier + 1}\nTournament" : $"Gate {level.Tier + 1}";
+    if (level.Kind == LevelKind.Fight)
+      return "Fight";
     string number = $"{level.Layer + 1}-{level.LayerIndex + 1}";
     return level.Gauntlet ? $"Gauntlet\n{number}" : number;
   }
@@ -164,7 +196,7 @@ public partial class WorldMap : Panel
   {
     Button button = _buttons[level.Id];
     Color color = level.Layer == 0 ? GamePalette.Gold : level.Boss ? GamePalette.Enemy : GamePalette.Section(level.LevelSection);
-    bool open = IsOpen(level);
+    bool open = IsOpen(level) && !IsClosed(level);
     if (!open)
       color = GamePalette.Border;
     bool selected = level == SelectedLevel;
@@ -214,19 +246,20 @@ public partial class WorldMap : Panel
     PlaceSectionLabels();
   }
 
-  // A name is centered in its section on the first ring, and moves behind the section's first levels once those are open
+  // A name is centered in its section between the hub and the first ring
   private void PlaceSectionLabels()
   {
     for (int section = 0; section < _sectionLabels.Count; section++)
     {
       Label label = _sectionLabels[section];
-      float radius = RingSpacing;
-      if (Levels.Values.Any(l => l.Layer == 1 && l.LevelSection == section && l.Unlocked))
-        radius *= 1.5f;
+      float radius = InnerRadius * 0.55f;
       Vector2 center = _center + Vector2.FromAngle(GetSectionAngle(section)) * radius;
       label.Position = center - label.GetCombinedMinimumSize() / 2;
     }
   }
+
+  private static float RingRadius(int layer) => layer == 0 ? 0 : InnerRadius + (layer - 1) * RingSpacing;
+  private static float MapRadius => RingRadius(WorldGenerator.NumLayers - 1) + RingSpacing;
 
   private static float GetSectionAngle(int section)
   {
@@ -239,7 +272,7 @@ public partial class WorldMap : Panel
       return _center;
 
     int nodesInLayer = NodesPerLayer[level.Layer, level.LevelSection];
-    float radius = level.Layer * RingSpacing;
+    float radius = RingRadius(level.Layer);
     float nodeAngle = GetSectionAngle(level.LevelSection);
 
     if (nodesInLayer > 1)
@@ -258,7 +291,7 @@ public partial class WorldMap : Panel
   // Backdrop: a tinted wedge per section, a ring per layer, and a gate after every tier that is still closed
   public override void _Draw()
   {
-    float radius = (WorldGenerator.NumLayers - 0.5f) * RingSpacing;
+    float radius = RingRadius(WorldGenerator.NumLayers - 1) + RingSpacing / 2;
     float half = Mathf.Tau / WorldGenerator.NumSections / 2.0f;
 
     for (int section = 0; section < WorldGenerator.NumSections; section++)
@@ -271,7 +304,7 @@ public partial class WorldMap : Panel
     }
 
     for (int layer = 1; layer < WorldGenerator.NumLayers; layer++)
-      DrawArc(_center, layer * RingSpacing, 0, Mathf.Tau, 128, new Color(GamePalette.Border, 0.35f), 1.0f, true);
+      DrawArc(_center, RingRadius(layer), 0, Mathf.Tau, 128, new Color(GamePalette.Border, 0.35f), 1.0f, true);
 
     Font font = GetThemeDefaultFont();
     for (int tier = 1; tier <= WorldGenerator.NumTiers; tier++)
@@ -279,7 +312,9 @@ public partial class WorldMap : Panel
       if (IsTierOpen(tier))
         continue;
 
-      float gateRadius = (tier * WorldGenerator.LayersPerTier + 0.5f) * RingSpacing;
+      // Just outside the ring of the previous tier's gatekeepers
+      int gateLayer = Levels.Values.Where(l => l.Kind == LevelKind.Gatekeeper && l.Tier == tier - 1).Select(l => l.Layer).DefaultIfEmpty(0).Max();
+      float gateRadius = RingRadius(gateLayer) + RingSpacing / 2;
       DrawArc(_center, gateRadius, 0, Mathf.Tau, 192, new Color(GamePalette.Gold, 0.55f), 3.0f, true);
       for (int section = 0; section < WorldGenerator.NumSections; section++)
       {

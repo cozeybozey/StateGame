@@ -12,9 +12,9 @@ public partial class LevelEditor : PanelContainer
   private const string UnitRowScenePath = "res://scenes/units/unit_selection.tscn";
   private static readonly int[] BrushSizes = [1, 3, 5];
 
-  // Layers where designed levels can replace random ones: all except the start and the boss
+  // Places a designed level can have in a section: a fight or the gatekeeper of each tier
   private const int FirstLayer = 1;
-  private const int LastLayer = WorldGenerator.NumLayers - 2;
+  private const int LastLayer = WorldGenerator.DesignLayers;
   private const int MaxRounds = 3;
 
   public event Action? Closed;
@@ -169,7 +169,7 @@ public partial class LevelEditor : PanelContainer
     foreach (string section in WorldGenerator.SectionNames)
       _sectionButton.AddItem(section);
     for (int layer = FirstLayer; layer <= LastLayer; layer++)
-      _layerButton.AddItem($"Layer {layer + 1}", layer);
+      _layerButton.AddItem(WorldGenerator.DescribeDesignLayer(layer), layer);
     _roundButton.AddItem("Single", 0);
     for (int round = 1; round <= MaxRounds; round++)
       _roundButton.AddItem($"Round {round}", round);
@@ -367,7 +367,7 @@ public partial class LevelEditor : PanelContainer
     else
     {
       int layer = _layerButton.GetSelectedId();
-      int room = WorldGenerator.GetNodesInLayer(layer);
+      int room = WorldGenerator.IsGateDesignLayer(layer) ? 1 : WorldGenerator.FightsInTier(WorldGenerator.GetDesignTier(layer));
       List<DesignedLevel> here = _store.Levels.Where(l => l.Id != _levelId && l.Section == _sectionButton.Selected - 1 && l.Layer == layer).ToList();
       bool tournament = here.Any(l => l.Round > 0);
       int used = here.Count(l => l.Round == 0) + (tournament ? 1 : 0);

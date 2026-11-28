@@ -293,7 +293,7 @@ public partial class DecksHandler : PanelContainer
 
   public void LoadAfterLevel()
   {
-    if (Decks.ContainsKey(_selectedDeck))
+    if (HasSelectedDeck)
     {
       ResetUnitsSelection(Decks[_selectedDeck], false);
       _gridOverlay.LoadDeck(Decks[_selectedDeck]);
@@ -329,6 +329,34 @@ public partial class DecksHandler : PanelContainer
   public bool IsEmpty(string deckName)
   {
     return Decks[deckName].Cast<UnitInfo>().All(unit => unit == null);
+  }
+
+  // One unit less in the collection. Decks that now use it more often than you own it lose one.
+  public void RemoveUnit(UnitInfo unitInfo)
+  {
+    if (!AmountPerUnit.ContainsKey(unitInfo.Id))
+      return;
+    AmountPerUnit[unitInfo.Id]--;
+    if (AmountPerUnit[unitInfo.Id] <= 0)
+    {
+      AmountPerUnit.Remove(unitInfo.Id);
+      AvailableUnits.RemoveAll(u => u.Id == unitInfo.Id);
+    }
+
+    int owned = AmountPerUnit.GetValueOrDefault(unitInfo.Id);
+    foreach (UnitInfo[,] deck in Decks.Values)
+    {
+      List<Vector2I> cells = Board.Cells.Where(c => deck[c.X, c.Y]?.Id == unitInfo.Id).ToList();
+      if (cells.Count > owned)
+        deck[cells[^1].X, cells[^1].Y] = null!;
+    }
+  }
+
+  // Shows the selected deck again, after units were added to or taken out of the collection
+  public void RefreshSelection()
+  {
+    if (HasSelectedDeck && _unitsSelectionContainer.Visible)
+      SwitchDeck(_selectedDeck);
   }
 
   public void AddUnit(UnitInfo unitInfo)

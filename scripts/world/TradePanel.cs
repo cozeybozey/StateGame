@@ -1,0 +1,90 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+// A window over the board with lists of units to buy, sell or pick, used by the hub and by shops on the map.
+// Whoever opens it builds its sections, and builds them again after every change.
+public partial class TradePanel : PanelContainer
+{
+  public record Row(UnitInfo Unit, string Note, string Action, bool Enabled, Action OnPressed);
+  public record Section(string Title, string Hint, List<Row> Rows);
+
+  private Label _title = null!;
+  private Label _subtitle = null!;
+  private VBoxContainer _sections = null!;
+  private Button _close = null!;
+  private Action _onClose = () => { };
+
+  public override void _Ready()
+  {
+    ThemeTypeVariation = "ModalPanel";
+    CustomMinimumSize = new Vector2(520, 0);
+    SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+    Visible = false;
+
+    VBoxContainer content = new();
+    content.AddThemeConstantOverride("separation", 10);
+    AddChild(content);
+
+    _title = new Label { ThemeTypeVariation = "HeaderLabel", HorizontalAlignment = HorizontalAlignment.Center };
+    _subtitle = new Label { ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center, AutowrapMode = TextServer.AutowrapMode.Word };
+    content.AddChild(_title);
+    content.AddChild(_subtitle);
+
+    ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(0, 360), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+    _sections = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    _sections.AddThemeConstantOverride("separation", 14);
+    scroll.AddChild(_sections);
+    content.AddChild(scroll);
+
+    _close = UiHelpers.MakeButton("Close", primary: true);
+    _close.Pressed += () => _onClose();
+    content.AddChild(_close);
+  }
+
+  public void Open(string title, string subtitle, List<Section> sections, string closeText, Action onClose)
+  {
+    _title.Text = title;
+    _subtitle.Text = subtitle;
+    _subtitle.Visible = subtitle != "";
+    _close.Text = closeText;
+    _onClose = onClose;
+
+    foreach (Node child in _sections.GetChildren())
+      child.QueueFree();
+    foreach (Section section in sections)
+      _sections.AddChild(MakeSection(section));
+    Show();
+  }
+
+  private static Control MakeSection(Section section)
+  {
+    VBoxContainer box = new();
+    box.AddThemeConstantOverride("separation", 4);
+    box.AddChild(new Label { Text = section.Title, ThemeTypeVariation = "ValueLabel" });
+    if (section.Hint != "")
+      box.AddChild(new Label { Text = section.Hint, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
+    foreach (Row row in section.Rows)
+      box.AddChild(MakeRow(row));
+    return box;
+  }
+
+  private static Control MakeRow(Row row)
+  {
+    HBoxContainer line = new() { TooltipText = row.Unit.Description };
+    line.AddThemeConstantOverride("separation", 10);
+    line.AddChild(new TextureRect { Texture = row.Unit.Texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(32, 32) });
+
+    Label name = new() { Text = row.Unit.Name, SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
+    name.AddThemeColorOverride("font_color", GamePalette.Rarity(row.Unit.Rarity));
+    line.AddChild(name);
+    line.AddChild(new Label { Text = row.Note, ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
+
+    Button button = UiHelpers.MakeButton(row.Action);
+    button.CustomMinimumSize = new Vector2(96, 0);
+    button.Disabled = !row.Enabled;
+    button.Pressed += row.OnPressed;
+    line.AddChild(button);
+    return line;
+  }
+}
