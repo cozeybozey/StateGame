@@ -73,10 +73,11 @@ public class WorldGenerator
   public static int FirstLayer(int tier) => 1 + tier * (RowsPerTier + 1);
   public static int GateLayer(int tier) => FirstLayer(tier) + RowsPerTier;
 
-  // What each row of a tier holds, from the hub outwards. Every path through a tier passes at least one fight.
+  // What each row of a tier holds, from the hub outwards. A tier opens with fights, so the recruit camps
+  // cannot all be visited right away, and every path through a tier passes at least two fights.
   private static List<string>[] TierRows(int tier) => tier == 0
-    ? [[LevelKind.Fight, LevelKind.Recruit], [LevelKind.Fight, LevelKind.Shop], [LevelKind.Fight]]
-    : [[LevelKind.Fight, LevelKind.Recruit], [LevelKind.Fight, LevelKind.Shop], [LevelKind.Fight, LevelKind.Fight]];
+    ? [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, LevelKind.Shop], [LevelKind.Fight]]
+    : [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, LevelKind.Shop], [LevelKind.Fight, LevelKind.Fight]];
 
   // A level outside the world, to try out a design
   public static LevelInfo CreateTestLevel(DesignedLevel level, int section)

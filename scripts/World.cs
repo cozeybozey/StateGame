@@ -48,6 +48,8 @@ public partial class World : Node2D
   // UI
   private MessagePopup _popup = null!;
   private TradePanel _trade = null!;
+  private HubArea _hubArea = null!;
+  private BoardSelection _selection = null!;
   private BattleStats _stats = null!;
   private ColorRect _dimmer = null!;
   private DecksHandler _decksHandler = null!;
@@ -131,10 +133,16 @@ public partial class World : Node2D
     _board.UnitRemoved += OnUnitRemoved;
     _board.UnitDied += OnUnitDied;
 
-    BoardSelection selection = new BoardSelection { Name = "BoardSelection" };
+    _selection = new BoardSelection { Name = "BoardSelection" };
+    BoardSelection selection = _selection;
     selection.Initialize(_board, _gridOverlay, GetNode<OverlayLayer>("SelectedUnitLayer"),
       GetNode<InfoGui>("CanvasLayer/SelectionUi/HBoxContainer/InfoContainer"));
     AddChild(selection);
+
+    _hubArea = new HubArea { Name = "HubArea" };
+    _hubArea.Initialize(_board, _gridOverlay);
+    _hubArea.BuildingOpened += OpenBuilding;
+    AddChild(_hubArea);
 
     SightPreview sightPreview = new SightPreview { Name = "SightPreview" };
     sightPreview.Initialize(_board, _gridOverlay);
@@ -200,6 +208,8 @@ public partial class World : Node2D
   // Called after the map's levels were replaced by those of a save file
   public void LoadLevels()
   {
+    if (_hubArea.Active)
+      LeaveHub();
     _levelInfo.ClearInfo();
     BuildMap();
   }
@@ -217,6 +227,8 @@ public partial class World : Node2D
 
   private void OnWorldMapPressed()
   {
+    if (_hubArea.Active)
+      LeaveHub();
     if (Map.IsShown)
       CloseMap();
     else
@@ -244,7 +256,7 @@ public partial class World : Node2D
   private void OnStartLevelPressed(LevelInfo level)
   {
     if (level.Kind == LevelKind.Hub)
-      OpenHub();
+      EnterHub();
     else if (level.Kind == LevelKind.Recruit)
       VisitRecruitCamp(level);
     else if (level.Kind == LevelKind.Shop)
@@ -302,22 +314,46 @@ public partial class World : Node2D
   private void CloseTrade()
   {
     _trade.Hide();
-    _decksHandler.RefreshSelection();
+    if (!_hubArea.Active)
+      _decksHandler.RefreshSelection();
   }
 
   // ---- Hub
 
-  private void OpenHub()
+  // The hub is an area on the board. Its buildings open their own window.
+  private void EnterHub()
   {
-    if (Hub.ScoutOffer.Count == 0 && Hub.Scouting == null)
-      Hub.RefreshScoutOffer(Map);
+    CloseMap();
+    _decksHandler.Suspend();
+    _selection.Enabled = false;
+    _hubArea.Open(Hub.Buildings);
+    ShowButtons(_worldMapButton);
+  }
 
+  private void LeaveHub()
+  {
+    CloseTrade();
+    _hubArea.Close();
+    _selection.Enabled = true;
+    _decksHandler.Resume();
+  }
+
+  private void OpenBuilding(string building)
+  {
+    if (building == "market")
+      OpenMarket();
+    else if (building == "scout")
+      OpenScout();
+  }
+
+  private void OpenMarket()
+  {
     List<TradePanel.Row> market = Hub.Market.Select(unit => new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Buy", Coins >= Hub.Price(unit), () =>
     {
       UpdateCoins(-Hub.Price(unit));
       _decksHandler.AddUnit(unit);
       Hub.Market.Remove(unit);
-      OpenHub();
+      OpenMarket();
     })).ToList();
 
     int ownedUnits = _decksHandler.AvailableUnits.Sum(u => _decksHandler.AmountPerUnit[u.Id]);
@@ -325,8 +361,20 @@ public partial class World : Node2D
     {
       UpdateCoins(Hub.SellPrice(unit));
       _decksHandler.RemoveUnit(unit);
-      OpenHub();
+      OpenMarket();
     })).ToList();
+
+    _trade.Open("Market", $"You have {Coins} coins. The Market restocks in {Hub.RestockAt - Hub.Clock} finished places.",
+      [
+        new TradePanel.Section("For sale", Hub.Market.Count == 0 ? "Sold out until it restocks." : "", market),
+        new TradePanel.Section("Sell units", "For half of what they cost.", sell),
+      ], "Close", CloseTrade);
+  }
+
+  private void OpenScout()
+  {
+    if (Hub.ScoutOffer.Count == 0 && Hub.Scouting == null)
+      Hub.RefreshScoutOffer(Map);
 
     List<TradePanel.Row> scout;
     string scoutHint;
@@ -339,7 +387,7 @@ public partial class World : Node2D
         UpdateCoins(-Hub.Price(unit));
         _decksHandler.AddUnit(unit);
         Hub.FinishScouting(Map);
-        OpenHub();
+        OpenScout();
       })];
     }
     else if (Hub.Scouting != null)
@@ -353,16 +401,11 @@ public partial class World : Node2D
       scout = Hub.ScoutOffer.Select(unit => new TradePanel.Row(unit, $"{Hub.Price(unit)} coins", "Scout", true, () =>
       {
         Hub.StartScouting(unit);
-        OpenHub();
+        OpenScout();
       })).ToList();
     }
 
-    _trade.Open("Hub", $"You have {Coins} coins. The Market restocks in {Hub.RestockAt - Hub.Clock} finished places.",
-      [
-        new TradePanel.Section("Market", Hub.Market.Count == 0 ? "Sold out until it restocks." : "", market),
-        new TradePanel.Section("Scout", scoutHint, scout),
-        new TradePanel.Section("Sell units", "For half of what they cost.", sell),
-      ], "Close", CloseTrade);
+    _trade.Open("Scout", $"You have {Coins} coins.", [new TradePanel.Section("Scouting", scoutHint, scout)], "Close", CloseTrade);
   }
 
   // Every finished place moves the hub's clock, a replayed fight too
@@ -503,7 +546,7 @@ public partial class World : Node2D
   // ---- Level editor
 
   // The editor uses the board, so it can only be opened from the deck screen or the map
-  public bool CanOpenEditor => _worldMapButton.Visible;
+  public bool CanOpenEditor => _worldMapButton.Visible && !_hubArea.Active;
   public bool IsEditing => _levelEditor.Visible || _testing;
 
   public void OpenEditor()

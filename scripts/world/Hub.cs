@@ -18,6 +18,8 @@ public class Hub
   public List<UnitInfo> ScoutOffer = new();
   public UnitInfo? Scouting = null;
   public int ScoutReadyAt = 0;
+  // Where each building stands in the hub area, by its top-left cell
+  public Dictionary<string, Vector2I> Buildings = new(HubArea.DefaultCells);
 
   private readonly Random _rng = new();
 
@@ -91,6 +93,7 @@ public class Hub
       { "scoutOffer", Ids(ScoutOffer) },
       { "scouting", Scouting?.Id ?? "" },
       { "scoutReadyAt", ScoutReadyAt },
+      { "buildings", SaveBuildings() },
     };
   }
 
@@ -105,7 +108,27 @@ public class Hub
       ScoutOffer = Units(data["scoutOffer"].AsGodotArray()),
       Scouting = scouting != "" ? GlobalConstants.UnitsData[scouting] : null,
       ScoutReadyAt = data["scoutReadyAt"].AsInt32(),
+      Buildings = data.ContainsKey("buildings") ? LoadBuildings(data["buildings"].AsGodotDictionary()) : new(HubArea.DefaultCells),
     };
+  }
+
+  private Godot.Collections.Dictionary SaveBuildings()
+  {
+    Godot.Collections.Dictionary cells = new();
+    foreach ((string id, Vector2I cell) in Buildings)
+      cells[id] = new Godot.Collections.Array { cell.X, cell.Y };
+    return cells;
+  }
+
+  private static Dictionary<string, Vector2I> LoadBuildings(Godot.Collections.Dictionary data)
+  {
+    Dictionary<string, Vector2I> cells = new();
+    foreach (KeyValuePair<Variant, Variant> entry in data)
+    {
+      Godot.Collections.Array cell = entry.Value.AsGodotArray();
+      cells[entry.Key.AsString()] = new Vector2I(cell[0].AsInt32(), cell[1].AsInt32());
+    }
+    return cells;
   }
 
   private static Godot.Collections.Array Ids(List<UnitInfo> units)
