@@ -118,8 +118,7 @@ public static class Relics
   }
 }
 
-// A rule can take units of one kind off the enemy half before you place yours. Quest rules only come from questlines.
-public record LevelRuleInfo(string Id, string Name, string Description, string Removes = "", bool Quest = false);
+public record LevelRuleInfo(string Id, string Name, string Description);
 
 // Rules a level can have, like relics for the enemy. Elites get one at random, and the level editor can add them to any level.
 public static class LevelRules
@@ -132,11 +131,6 @@ public static class LevelRules
     new("swift", "Swift", "Enemy units start with a quarter of their action bar filled."),
     new("blazing", "Blazing", "Fire on your half deals 2 more damage."),
     new("fortified", "Fortified", "Props on the enemy half have double health."),
-    new("no_shamans", "No shamans", "The shamans have left.", Removes: "shaman", Quest: true),
-    new("no_archangel", "No Archangel", "The Archangel no longer fights here.", Removes: "archangel", Quest: true),
-    new("no_sergeants", "No sergeants", "The sergeants are gone.", Removes: "sergeant", Quest: true),
-    new("rest_in_peace", "Rest in peace", "Enemy zombies do not come back.", Quest: true),
-    new("no_succubi", "No succubi", "The succubi have left.", Removes: "succubus", Quest: true),
   ];
 
   // The rules of the battle being fought
@@ -144,17 +138,6 @@ public static class LevelRules
 
   public static LevelRuleInfo Get(string id) => All.First(r => r.Id == id);
   public static bool Has(string id) => Active.Contains(id);
-
-  // Rules that elites can get at random
-  public static IEnumerable<LevelRuleInfo> Random => All.Where(r => !r.Quest);
-
-  // Before you place your units: rules that take enemy units away
-  public static void ApplySetup(Board board, IEnumerable<string> rules)
-  {
-    HashSet<string> removed = All.Where(r => rules.Contains(r.Id) && r.Removes != "").Select(r => r.Removes).ToHashSet();
-    foreach (Unit unit in board.Units.Where(u => !u.Side && removed.Contains(u.Id)).ToList())
-      unit.Remove();
-  }
 
   public static void ApplyBattleStart(Board board, IEnumerable<string> rules)
   {

@@ -87,6 +87,7 @@ public partial class World : Node2D
     UpdateCoins(StartingCoins);
     Relics.Owned.Clear();
     Effects.Clear();
+    Quests.LegendariesGiven.Clear();
     Hub.Restock(Map);
     Hub.RefreshScoutOffer(Map);
     BuildMap();
@@ -480,13 +481,32 @@ public partial class World : Node2D
     {
       Questline line = Quests.Line(place.LevelSection);
       news.Add($"Quest: {line.Steps[place.QuestStep]} is done.");
-      bool finished = Map.Levels.Values.Where(l => l.LevelSection == place.LevelSection && l.QuestStep >= 0).All(l => l.Completed);
-      LevelInfo? boss = Map.Levels.Values.FirstOrDefault(l => l.Boss && l.LevelSection == place.LevelSection);
-      if (finished && boss != null && !boss.Rules.Contains(line.BossRule))
+      if (Quests.StepGivesRelic(place.Tier))
       {
-        boss.Rules.Add(line.BossRule);
-        news.Add($"{line.Name} is finished: {line.Finished}");
+        RelicInfo? relic = GainRelic(place);
+        if (relic != null)
+          news.Add($"You get a relic: {relic.Name}. {relic.Description}");
       }
+      else
+      {
+        UnitInfo unit = SectionUnit(place, 2);
+        GainUnit(unit);
+        news.Add($"{unit.Name} joins you.");
+      }
+    }
+
+    // The legendary unit comes once the questline is done and the boss is beaten, in either order
+    int section = place.LevelSection;
+    bool stepsDone = Map.Levels.Values.Where(l => l.LevelSection == section && l.QuestStep >= 0).All(l => l.Completed)
+      && Map.Levels.Values.Any(l => l.LevelSection == section && l.QuestStep >= 0);
+    bool bossBeaten = Map.Levels.Values.Any(l => l.Boss && l.LevelSection == section && l.Completed);
+    if (firstWin && stepsDone && bossBeaten && !Quests.LegendariesGiven.Contains(section))
+    {
+      Quests.LegendariesGiven.Add(section);
+      Questline line = Quests.Line(section);
+      UnitInfo legendary = GlobalConstants.UnitsData[line.Legendary];
+      GainUnit(legendary);
+      news.Add($"{line.Name} is finished: the legendary {legendary.Name} joins you!");
     }
     return news.Count == 0 ? "" : "\n\n" + string.Join("\n", news);
   }
@@ -498,9 +518,11 @@ public partial class World : Node2D
       List<LevelInfo> steps = Map.Levels.Values.Where(l => l.LevelSection == line.Section && l.QuestStep >= 0).OrderBy(l => l.QuestStep).ToList();
       int done = steps.Count(l => l.Completed);
       LevelInfo? next = steps.FirstOrDefault(l => !l.Completed);
-      string state = next == null
-        ? (steps.Count == 0 ? "Not in this world." : $"Finished: {line.Finished}")
-        : $"{done}/{steps.Count} done. Next: {line.Steps[next.QuestStep]}, on the quest fight of tier {next.Tier + 1}. When finished: {line.Finished}";
+      string legendary = GlobalConstants.UnitsData[line.Legendary].Name;
+      string state = steps.Count == 0 ? "Not in this world."
+        : Quests.LegendariesGiven.Contains(line.Section) ? $"Finished. The {legendary} is yours."
+        : next == null ? $"All steps done. Beat the boss for the legendary {legendary}."
+        : $"{done}/{steps.Count} done. Next: {line.Steps[next.QuestStep]}, on the quest fight of tier {next.Tier + 1}, for {Quests.StepReward(next.Tier)}. Finish all steps and beat the boss for the legendary {legendary}.";
       return ($"{WorldGenerator.SectionNames[line.Section]}: {line.Name}", state);
     }).ToList();
 
@@ -510,7 +532,7 @@ public partial class World : Node2D
       .Select(l => ($"{l.Name} ({WorldGenerator.SectionNames[l.LevelSection]}, tier {l.Tier + 1})", $"{Quests.Describe(l.Challenge, l.Tier)}: {Quests.ChallengeCoins(l.Tier)} coins."))
       .ToList();
 
-    _trade.Open("Quests", "Finishing a section's questline weakens its boss.",
+    _trade.Open("Quests", "Each step gives a reward. A finished questline and a beaten boss give the section's legendary unit.",
       [
         new TradePanel.Section("Questlines", "", [], lines),
         new TradePanel.Section("Challenges", challenges.Count == 0 ? "None open on places you can reach. Challenges sit on fights; replays count." : "On fights you can reach. Replays count.", [], challenges),
@@ -736,7 +758,6 @@ public partial class World : Node2D
     if (!keepPlacement)
       _decksHandler.LoadBeforeLevel();
     _board.SpawnLevel(_activeLevel.Terrains[_gauntletIndex], _activeLevel.Props[_gauntletIndex], _activeLevel.Units[_gauntletIndex]);
-    LevelRules.ApplySetup(_board, _activeLevel.Rules);
     if (!_testing)
       Effects.ApplySetup(_board);
     ShowButtons(_startButton, _quitButton);
@@ -965,13 +986,14 @@ public partial class World : Node2D
       title = $"The Scout opens in the hub.\n{title}";
     if (_activeLevel.Tournament)
       EndTournament();
-    _popup.ShowRewards(title, GetRewards(), reward =>
+    UpdateCoins(coins);
+    FinishPlace(_activeLevel);
+    string gateNews = QuestNews(_activeLevel, firstWin);
+    _popup.ShowRewards($"{title}{gateNews}", GetRewards(), reward =>
     {
       _decksHandler.AddUnit(reward);
       LeaveLevel();
     });
-    UpdateCoins(coins);
-    FinishPlace(_activeLevel);
   }
 
   private void ShowNextGauntletLevel()

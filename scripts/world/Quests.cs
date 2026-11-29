@@ -2,26 +2,30 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// A section's questline: one step on a fight of each tier. Finishing all steps changes the section's boss.
-public record Questline(int Section, string Name, string[] Steps, string BossRule, string Finished);
+// A section's questline: one step on a fight of each tier, each with its own reward.
+// Once every step is done and the section's boss is beaten, the section's legendary unit joins you.
+public record Questline(int Section, string Name, string[] Steps, string Legendary);
 
 public static class Quests
 {
   public static readonly Questline[] Lines =
   [
-    new(0, "The Earth Mother's shamans", ["Follow the drums", "Find the shamans' camp", "Break the totem circle", "Drive out the shamans"],
-      "no_shamans", "The Earth Mother's shamans have left her."),
-    new(1, "Michael's Archangel", ["Meet the fallen warden", "Free the chained priest", "Find the broken halo", "Turn the Archangel"],
-      "no_archangel", "The Archangel no longer fights for Michael."),
-    new(2, "The Nuke's commanders", ["Intercept the orders", "Find the command post", "Jam the signal", "Remove the sergeants"],
-      "no_sergeants", "The sergeants are gone, so the Nuke charges slower."),
-    new(3, "The Blob's crypts", ["Find the first crypt", "Seal the crypt", "Bless the grounds", "Lay the dead to rest"],
-      "rest_in_peace", "The Blob's zombies no longer come back."),
-    new(4, "Lucifer's succubi", ["Hear the whispers", "Find the pleasure garden", "Break the charm", "Free the succubi"],
-      "no_succubi", "The succubi have left Lucifer."),
+    new(0, "The Avatar's grove", ["Follow the drums", "Find the shamans' camp", "Break the totem circle", "Wake the old grove"], "avatar_of_nature"),
+    new(1, "The fallen Archangel", ["Meet the fallen warden", "Free the chained priest", "Find the broken halo", "Mend the halo"], "archangel"),
+    new(2, "Project Nuke", ["Intercept the orders", "Find the command post", "Steal the core", "Jam the launch codes"], "nuke"),
+    new(3, "The Blob's crypts", ["Find the first crypt", "Seal the crypt", "Bless the grounds", "Feed the hungry dark"], "blob"),
+    new(4, "The Archdemon's pact", ["Hear the whispers", "Find the pleasure garden", "Break the charm", "Sign in blood"], "archdemon"),
   ];
 
+  // Sections whose legendary unit already joined you
+  public static readonly HashSet<int> LegendariesGiven = new();
+
   public static Questline Line(int section) => Lines.First(l => l.Section == section);
+
+  // Steps on tiers 1 and 3 give a unit of the section, steps on tiers 2 and 4 a relic
+  public static bool StepGivesRelic(int tier) => tier % 2 == 1;
+
+  public static string StepReward(int tier) => StepGivesRelic(tier) ? "a relic" : "a unit of the section";
 
   // ---- Challenges: side quests on fights that pay coins when you win under a condition
 

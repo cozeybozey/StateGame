@@ -242,7 +242,7 @@ public class WorldGenerator
     }
 
     LevelInfo elite = MakePlace(id, $"Elite: {designed.Name}", LevelKind.Elite, section, tier, layer, index, [], [board with { Units = units }], (CoinsPerWin + tier * CoinsPerTier) * 2);
-    List<LevelRuleInfo> rules = LevelRules.Random.ToList();
+    List<LevelRuleInfo> rules = LevelRules.All.ToList();
     elite.Rules = designed.Rules.Append(rules[_rng.Next(rules.Count)].Id).Distinct().ToList();
     return elite;
   }
