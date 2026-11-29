@@ -54,6 +54,8 @@ public partial class World : Node2D
   private Button _questsButton = null!;
   // Unit slots the player used when the battle started, for challenges
   private int _slotsAtStart = 0;
+  // Your kinds of units on the board when the battle started
+  private HashSet<string> _unitsAtStart = new();
   private Button _relicsButton = null!;
   private BattleStats _stats = null!;
   private ColorRect _dimmer = null!;
@@ -504,6 +506,8 @@ public partial class World : Node2D
           Quests.Ready[section] = Quests.Collected[section] >= quest.Count;
         }
       }
+      else if (quest.Kind == QuestKind.WinWith && counts)
+        Quests.Ready[section] = _unitsAtStart.Contains(quest.Target);
       else if (quest.Kind == QuestKind.Feat && counts)
         Quests.Ready[section] = Quests.FeatDone(quest, _slotsAtStart, lostUnits, _battle.MostFires);
       else if (Quests.IsTarget(place))
@@ -526,7 +530,7 @@ public partial class World : Node2D
       QuestKind.Collect => $"Win battles {where} to find {quest.Count} {quest.Items} ({Quests.Collected[section]}/{quest.Count}).",
       QuestKind.Slay => $"Defeat {quest.Count} {quest.Items} in battles {where.TrimEnd(',')} ({Quests.Collected[section]}/{quest.Count}).",
       QuestKind.Feat => $"Win a battle {where} {DescribeFeat(quest)}.",
-      QuestKind.Own => $"Have {Quests.A(GlobalConstants.UnitsData[quest.Target].Name)} among your units. Recruit camps, shops and the Market sell units.",
+      QuestKind.WinWith => $"Win a battle {where} with {Quests.A(GlobalConstants.UnitsData[quest.Target].Name)} on your side. Recruit camps, shops and the Market sell units.",
       QuestKind.Pay => $"Bring {quest.Count} coins to {Quests.Line(section).Npc}. You have {Coins}.",
       QuestKind.Fight => $"Win the quest fight in tier {quest.Tier + 1} of {name}. Replays count.",
       _ => $"Beat {BossName(section)} at the edge of {name}.",
@@ -542,7 +546,6 @@ public partial class World : Node2D
 
   // Whether the quest under way can be handed in
   private bool IsQuestReady(int section, Quest quest) => Quests.Ready[section]
-    || quest.Kind == QuestKind.Own && Owns(u => u.Id == quest.Target)
     || quest.Kind == QuestKind.Pay && Coins >= quest.Count;
 
   private void ShowQuests()
@@ -680,15 +683,13 @@ public partial class World : Node2D
       ("Accept", () =>
       {
         Quests.Taken[section] = true;
-        // A quest place you already won, or a unit you already have, counts right away
+        // A quest place you already won counts right away
         LevelInfo? target = Map.Levels.Values.FirstOrDefault(l => l.LevelSection == section && l.QuestStep == Quests.Current[section]);
         if (quest.Kind is QuestKind.Fight or QuestKind.Boss && target != null && target.Completed)
         {
           Quests.Ready[section] = true;
           _popup.ShowMessage($"You already won {target.Name}. {Quests.Say(quest.Found, BossName(section))}", ("Tell them", () => TalkTo(section)));
         }
-        else if (quest.Kind == QuestKind.Own && IsQuestReady(section, quest))
-          _popup.ShowMessage($"You already have {Quests.A(GlobalConstants.UnitsData[quest.Target].Name)}.", ("Tell them", () => TalkTo(section)));
         else
           _popup.ShowMessage($"Quest: {quest.Name}. {QuestHint(section, quest)}", ("Okay", _popup.Close));
         Map.RefreshButtons();
@@ -1054,6 +1055,7 @@ public partial class World : Node2D
 
     _playerUnitsBeforeBattle = _board.GetUnits(playerSide: true);
     _slotsAtStart = _board.Units.Where(u => u.Side).Sum(u => u.GetOccupiedCells().Count);
+    _unitsAtStart = _board.Units.Where(u => u.Side).Select(u => u.Id).ToHashSet();
     _gridOverlay.SetInteractionLocked(true);
     ShowButtons(_pauseButton, _surrenderButton);
     _battle.Rules = _activeLevel.Rules;

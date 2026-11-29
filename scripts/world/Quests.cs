@@ -10,8 +10,8 @@ public enum QuestKind
   Slay,
   // Win a battle in the section, from the quest's tier on, while doing something special (a feat)
   Feat,
-  // Have a unit of a kind among your units
-  Own,
+  // Win a battle in the section, from the quest's tier on, with a unit of a kind on your side
+  WinWith,
   // Pay coins to the character
   Pay,
   // Win the fight marked for the quest
@@ -25,7 +25,7 @@ public enum QuestReward { Coins, Unit, Relic, Legendary }
 // One quest of a questline. Ask is what the character says when giving it, Found is shown when the quest is done in
 // the world, and Report is what the character says when you come back. "{boss}" stands for the section's boss.
 // Count is how many items, defeated units or coins the quest needs, or the feat's number. Target holds the unit ids
-// for Slay (comma separated) and Own, or the feat for Feat. Items names what is counted.
+// for Slay (comma separated) and WinWith, or the feat for Feat. Items names what is counted.
 public record Quest(string Name, QuestKind Kind, int Tier, QuestReward Reward, string Ask, string Found, string Report,
   string Item = "", string Items = "", int Count = 0, string Target = "");
 
@@ -58,10 +58,10 @@ public static class Quests
         "Follow the drums. Find out who is playing them, and for whom.",
         "The druids drum to a circle of totems, and every totem points to the old grove.",
         "The old grove... Its guardian, the Avatar of Nature, is drinking the land dry, and the druids feed it."),
-      new("A druid's welcome", QuestKind.Own, 3, QuestReward.Unit,
-        "The grove only opens for druids. Win one of them over: have a Druid among your units.",
-        "",
-        "With a druid at your side, the grove will let you in. But the Avatar has already gone to {boss}.",
+      new("A druid's welcome", QuestKind.WinWith, 3, QuestReward.Unit,
+        "The grove only lets druids pass. Win one of them over, and win a fight in Earth with a Druid on your side.",
+        "With the druid at your side, the grove's roots pull back. The way in is open.",
+        "The grove let you in. But the Avatar has already gone to {boss}.",
         Target: "druid"),
       new("Stop the Avatar", QuestKind.Boss, 3, QuestReward.Legendary,
         "End this. Beat {boss} and the Avatar of Nature at the edge of the world.",
@@ -110,9 +110,9 @@ public static class Quests
         "Track the signal to the command post and take it.",
         "The command post is empty. Its screens show one word: NUKE.",
         "The Nuke isn't a weapon they use. It's the one giving the orders, and it's counting down."),
-      new("Explosives on legs", QuestKind.Own, 3, QuestReward.Unit,
-        "To blow up its relay towers we need explosives that can walk. Have a Bomber among your units.",
-        "",
+      new("Explosives on legs", QuestKind.WinWith, 3, QuestReward.Unit,
+        "To blow up its relay towers we need explosives that can walk. Win a fight in the Future with a Bomber on your side.",
+        "The Bomber walks right up to a relay tower, and the tower goes up in flames.",
         "That'll do. With its towers gone, the Nuke is cut off at the edge of the world.",
         Target: "bomber"),
       new("Shut it down", QuestKind.Boss, 3, QuestReward.Legendary,
