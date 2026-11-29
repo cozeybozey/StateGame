@@ -51,6 +51,9 @@ public partial class World : Node2D
   private TradePanel _trade = null!;
   private HubArea _hubArea = null!;
   private BoardSelection _selection = null!;
+  private Button _questsButton = null!;
+  // Unit slots the player used when the battle started, for challenges
+  private int _slotsAtStart = 0;
   private Button _relicsButton = null!;
   private BattleStats _stats = null!;
   private ColorRect _dimmer = null!;
@@ -120,6 +123,10 @@ public partial class World : Node2D
     _relicsButton.Pressed += ShowRelics;
     bottomUi.AddChild(_relicsButton);
     bottomUi.MoveChild(_relicsButton, _worldMapButton.GetIndex());
+    _questsButton = UiHelpers.MakeButton("Quests");
+    _questsButton.Pressed += ShowQuests;
+    bottomUi.AddChild(_questsButton);
+    bottomUi.MoveChild(_questsButton, _relicsButton.GetIndex());
   }
 
   private void CreateBoardAndBattle()
@@ -150,6 +157,7 @@ public partial class World : Node2D
     _hubArea = new HubArea { Name = "HubArea" };
     _hubArea.Initialize(_board, _gridOverlay);
     _hubArea.BuildingOpened += OpenBuilding;
+    _hubArea.IsBuilt = building => building != "scout" || Map.CountGatekeepersBeaten() > 0;
     AddChild(_hubArea);
 
     SightPreview sightPreview = new SightPreview { Name = "SightPreview" };
@@ -456,6 +464,59 @@ public partial class World : Node2D
     _trade.Open("Relics and effects", $"You have {owned.Count} of {Relics.All.Length} relics.", sections, "Close", CloseTrade);
   }
 
+  // What a won fight did for quests: a met challenge pays, a questline step is done, and a finished questline changes its boss
+  private string QuestNews(LevelInfo place, bool firstWin)
+  {
+    List<string> news = new();
+    if (place.Challenge != "" && !place.ChallengeDone && Quests.Met(place.Challenge, place.Tier, _slotsAtStart, _board.RemovedUnits.Any(u => u.Side)))
+    {
+      place.ChallengeDone = true;
+      int coins = Quests.ChallengeCoins(place.Tier);
+      UpdateCoins(coins);
+      news.Add($"Challenge met: {Quests.Describe(place.Challenge, place.Tier)}. You get {coins} coins.");
+    }
+
+    if (firstWin && place.QuestStep >= 0)
+    {
+      Questline line = Quests.Line(place.LevelSection);
+      news.Add($"Quest: {line.Steps[place.QuestStep]} is done.");
+      bool finished = Map.Levels.Values.Where(l => l.LevelSection == place.LevelSection && l.QuestStep >= 0).All(l => l.Completed);
+      LevelInfo? boss = Map.Levels.Values.FirstOrDefault(l => l.Boss && l.LevelSection == place.LevelSection);
+      if (finished && boss != null && !boss.Rules.Contains(line.BossRule))
+      {
+        boss.Rules.Add(line.BossRule);
+        news.Add($"{line.Name} is finished: {line.Finished}");
+      }
+    }
+    return news.Count == 0 ? "" : "\n\n" + string.Join("\n", news);
+  }
+
+  private void ShowQuests()
+  {
+    List<(string, string)> lines = Quests.Lines.Select(line =>
+    {
+      List<LevelInfo> steps = Map.Levels.Values.Where(l => l.LevelSection == line.Section && l.QuestStep >= 0).OrderBy(l => l.QuestStep).ToList();
+      int done = steps.Count(l => l.Completed);
+      LevelInfo? next = steps.FirstOrDefault(l => !l.Completed);
+      string state = next == null
+        ? (steps.Count == 0 ? "Not in this world." : $"Finished: {line.Finished}")
+        : $"{done}/{steps.Count} done. Next: {line.Steps[next.QuestStep]}, on the quest fight of tier {next.Tier + 1}. When finished: {line.Finished}";
+      return ($"{WorldGenerator.SectionNames[line.Section]}: {line.Name}", state);
+    }).ToList();
+
+    List<(string, string)> challenges = Map.Levels.Values
+      .Where(l => l.Challenge != "" && !l.ChallengeDone && l.Unlocked)
+      .OrderBy(l => l.Tier)
+      .Select(l => ($"{l.Name} ({WorldGenerator.SectionNames[l.LevelSection]}, tier {l.Tier + 1})", $"{Quests.Describe(l.Challenge, l.Tier)}: {Quests.ChallengeCoins(l.Tier)} coins."))
+      .ToList();
+
+    _trade.Open("Quests", "Finishing a section's questline weakens its boss.",
+      [
+        new TradePanel.Section("Questlines", "", [], lines),
+        new TradePanel.Section("Challenges", challenges.Count == 0 ? "None open on places you can reach. Challenges sit on fights; replays count." : "On fights you can reach. Replays count.", [], challenges),
+      ], "Close", CloseTrade);
+  }
+
   private void UpdateRelicsButton()
   {
     _relicsButton.Text = Effects.HasCurse ? $"Relics {Relics.Owned.Count}, cursed" : $"Relics {Relics.Owned.Count}";
@@ -675,6 +736,7 @@ public partial class World : Node2D
     if (!keepPlacement)
       _decksHandler.LoadBeforeLevel();
     _board.SpawnLevel(_activeLevel.Terrains[_gauntletIndex], _activeLevel.Props[_gauntletIndex], _activeLevel.Units[_gauntletIndex]);
+    LevelRules.ApplySetup(_board, _activeLevel.Rules);
     if (!_testing)
       Effects.ApplySetup(_board);
     ShowButtons(_startButton, _quitButton);
@@ -771,6 +833,7 @@ public partial class World : Node2D
     }
 
     _playerUnitsBeforeBattle = _board.GetUnits(playerSide: true);
+    _slotsAtStart = _board.Units.Where(u => u.Side).Sum(u => u.GetOccupiedCells().Count);
     _gridOverlay.SetInteractionLocked(true);
     ShowButtons(_pauseButton, _surrenderButton);
     _battle.Rules = _activeLevel.Rules;
@@ -891,12 +954,15 @@ public partial class World : Node2D
         EndTournament();
       UpdateCoins(coins);
       FinishPlace(_activeLevel);
-      _popup.ShowMessage($"Victory! You get {coins} coins.", ("Okay", () => LeaveLevel()));
+      string news = QuestNews(_activeLevel, firstWin);
+      _popup.ShowMessage($"Victory! You get {coins} coins.{news}", ("Okay", () => LeaveLevel()));
       return;
     }
 
     bool gainsSlot = WorldGenerator.IsGatekeeper(_activeLevel);
     string title = gainsSlot ? "Gatekeeper beaten! You gain a unit slot. Choose your reward" : "Victory! Choose your reward";
+    if (gainsSlot && Map.CountGatekeepersBeaten() == 0)
+      title = $"The Scout opens in the hub.\n{title}";
     if (_activeLevel.Tournament)
       EndTournament();
     _popup.ShowRewards(title, GetRewards(), reward =>

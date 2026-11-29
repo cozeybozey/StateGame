@@ -238,7 +238,7 @@ public class Battle
 
   private void RespawnZombies()
   {
-    List<Unit> zombies = _board.RemovedUnits.Where(u => u.Id == "zombie").ToList();
+    List<Unit> zombies = _board.RemovedUnits.Where(u => u.Id == "zombie" && (u.Side || !LevelRules.Has("rest_in_peace"))).ToList();
     foreach (Unit zombie in zombies)
     {
       Vector2I? cell = GlobalFunctions.GetRandomGridEntitySpawnLocation(_board.UnitsGrid, _board.TerrainGrid, _board.PropsGrid, zombie.OccupiedCells, zombie.Side);

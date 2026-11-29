@@ -25,6 +25,11 @@ public partial class LevelInfo : RefCounted
   public List<string> Rules { get; set; } = new();
   // Which event an event place holds, from Events
   public string EventId { get; set; } = "";
+  // The step of its section's questline that winning this fight completes, or -1
+  public int QuestStep { get; set; } = -1;
+  // A side quest on a fight, from Quests, and whether it was met
+  public string Challenge { get; set; } = "";
+  public bool ChallengeDone { get; set; } = false;
 
 	public string Id { get; set; }
 	public string Name { get; set; }

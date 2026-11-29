@@ -126,6 +126,18 @@ public class WorldGenerator
       previous[0].NextNodes.Add(boss.Id);
     }
 
+    // Each section's questline has a step on one fight of every tier, and every tier has a challenge on another fight
+    for (int q = 0; q < NumSections; q++)
+    {
+      for (int tier = 0; tier < NumTiers; tier++)
+      {
+        List<LevelInfo> fights = tiers[q, tier].SelectMany(row => row).Where(p => p.Kind == LevelKind.Fight).OrderBy(_ => _rng.Next()).ToList();
+        fights[0].QuestStep = tier;
+        if (fights.Count > 1)
+          fights[1].Challenge = _rng.Next(2) == 0 ? Quests.Flawless : Quests.FewSlots;
+      }
+    }
+
     // One bridge per tier after the first: from a middle row into the next section's last row, across their border
     for (int tier = 1; tier < NumTiers; tier++)
     {
@@ -230,7 +242,8 @@ public class WorldGenerator
     }
 
     LevelInfo elite = MakePlace(id, $"Elite: {designed.Name}", LevelKind.Elite, section, tier, layer, index, [], [board with { Units = units }], (CoinsPerWin + tier * CoinsPerTier) * 2);
-    elite.Rules = designed.Rules.Append(LevelRules.All[_rng.Next(LevelRules.All.Length)].Id).Distinct().ToList();
+    List<LevelRuleInfo> rules = LevelRules.Random.ToList();
+    elite.Rules = designed.Rules.Append(rules[_rng.Next(rules.Count)].Id).Distinct().ToList();
     return elite;
   }
 

@@ -191,7 +191,7 @@ public partial class WorldMap : Panel
     if (WorldGenerator.IsGatekeeper(level))
       return level.Tournament ? $"Gate {level.Tier + 1}\nTournament" : $"Gate {level.Tier + 1}";
     if (level.Kind == LevelKind.Fight)
-      return "Fight";
+      return level.QuestStep >= 0 && !level.Completed ? "Quest" : "Fight";
     string number = $"{level.Layer + 1}-{level.LayerIndex + 1}";
     return level.Gauntlet ? $"Gauntlet\n{number}" : number;
   }
@@ -208,7 +208,9 @@ public partial class WorldMap : Panel
     bool selected = level == SelectedLevel;
     int borderWidth = level.Boss || level.Gauntlet || level.Kind == LevelKind.Elite || WorldGenerator.IsGatekeeper(level) ? 4 : 2;
     Color background = level.Completed ? GamePalette.Panel.Lerp(color, 0.45f) : GamePalette.Panel.Lerp(color, 0.1f);
-    Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : color;
+    Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : level.QuestStep >= 0 && open ? GamePalette.Gold : color;
+    if (level.QuestStep >= 0 && !level.Completed)
+      borderWidth = 4;
 
     button.AddThemeColorOverride("font_color", level.Completed ? GamePalette.Text : color.Lightened(open ? 0.3f : 0.15f));
     button.AddThemeStyleboxOverride("normal", GamePalette.Box(background, border, borderWidth, 14));

@@ -280,6 +280,9 @@ public partial class MainMenu : Control
             { "tournament", level.Value.Tournament },
             { "kind", level.Value.Kind },
             { "event", level.Value.EventId },
+            { "questStep", level.Value.QuestStep },
+            { "challenge", level.Value.Challenge },
+            { "challengeDone", level.Value.ChallengeDone },
             { "rules", new Godot.Collections.Array(level.Value.Rules.Select(r => Variant.From(r))) },
             { "tier", level.Value.Tier },
             { "rewards", rewardsList },
@@ -450,6 +453,9 @@ public partial class MainMenu : Control
         loaded.Kind = levelData["kind"].AsString();
         loaded.Tier = levelData["tier"].AsInt32();
         loaded.EventId = levelData.ContainsKey("event") ? levelData["event"].AsString() : "";
+        loaded.QuestStep = levelData.ContainsKey("questStep") ? levelData["questStep"].AsInt32() : -1;
+        loaded.Challenge = levelData.ContainsKey("challenge") ? levelData["challenge"].AsString() : "";
+        loaded.ChallengeDone = levelData.ContainsKey("challengeDone") && levelData["challengeDone"].AsBool();
         if (levelData.ContainsKey("rules"))
           loaded.Rules = levelData["rules"].AsGodotArray().Select(r => r.AsString()).ToList();
       }

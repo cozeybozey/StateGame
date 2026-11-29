@@ -22,6 +22,8 @@ public partial class HubArea : Node2D
   };
 
   public event Action<string>? BuildingOpened;
+  // Which buildings are built; the others are not shown
+  public Func<string, bool> IsBuilt = _ => true;
   public bool Active { get; private set; } = false;
 
   private const float DragDistance = 6f;
@@ -48,7 +50,7 @@ public partial class HubArea : Node2D
   public void Open(Dictionary<string, Vector2I> cells)
   {
     _cells = cells;
-    foreach (Building building in Buildings)
+    foreach (Building building in Built)
     {
       if (!_cells.ContainsKey(building.Id))
         _cells[building.Id] = DefaultCells[building.Id];
@@ -116,9 +118,11 @@ public partial class HubArea : Node2D
     QueueRedraw();
   }
 
+  private IEnumerable<Building> Built => Buildings.Where(b => IsBuilt(b.Id));
+
   private string? BuildingAt(Vector2I cell)
   {
-    return Buildings.FirstOrDefault(b => _cells.ContainsKey(b.Id) && CellsOf(b, _cells[b.Id]).Contains(cell))?.Id;
+    return Built.FirstOrDefault(b => _cells.ContainsKey(b.Id) && CellsOf(b, _cells[b.Id]).Contains(cell))?.Id;
   }
 
   private static IEnumerable<Vector2I> CellsOf(Building building, Vector2I topLeft)
@@ -132,7 +136,7 @@ public partial class HubArea : Node2D
   private bool Fits(string id, Vector2I topLeft)
   {
     Building building = Buildings.First(b => b.Id == id);
-    HashSet<Vector2I> taken = Buildings.Where(b => b.Id != id).SelectMany(b => CellsOf(b, _cells[b.Id])).ToHashSet();
+    HashSet<Vector2I> taken = Built.Where(b => b.Id != id).SelectMany(b => CellsOf(b, _cells[b.Id])).ToHashSet();
     return CellsOf(building, topLeft).All(c => GlobalFunctions.IsCellInsideGrid(c) && !taken.Contains(c) && _board.PropsGrid[c.X, c.Y] == null);
   }
 
@@ -146,7 +150,7 @@ public partial class HubArea : Node2D
     Vector2I mouseCell = _grid.GetCellUnderMouse(_grid.GetLocalMousePosition());
     string? hovered = _pressed ?? BuildingAt(mouseCell);
 
-    foreach (Building building in Buildings)
+    foreach (Building building in Built)
     {
       Vector2 topLeft = CombatFx.CellCenter(_cells[building.Id]) - new Vector2(tile, tile) / 2;
       Rect2 rect = new(topLeft, (Vector2)building.Size * tile);

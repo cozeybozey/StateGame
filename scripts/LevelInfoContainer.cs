@@ -176,8 +176,12 @@ public partial class LevelInfoContainer : PanelContainer
     _rewardsLabel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
     _rewardsPanel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
 
-    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Event ? "Event" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
+    string type = levelInfo.Kind == LevelKind.Hub ? "Your base" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Event ? "Event" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];
+    if (levelInfo.QuestStep >= 0)
+      tags.Add($"Quest: {Quests.Line(levelInfo.LevelSection).Steps[levelInfo.QuestStep]}");
+    if (levelInfo.Challenge != "")
+      tags.Add(levelInfo.ChallengeDone ? "Challenge met" : $"Challenge: {Quests.Describe(levelInfo.Challenge, levelInfo.Tier)}, {Quests.ChallengeCoins(levelInfo.Tier)} coins");
     tags.AddRange(levelInfo.Rules.Select(r => $"Rule: {LevelRules.Get(r).Name}, {LevelRules.Get(r).Description}"));
     if (levelInfo.Tournament)
       tags.Add($"Submit {levelInfo.Units.Count} decks without shared units");
