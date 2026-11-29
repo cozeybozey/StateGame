@@ -99,11 +99,7 @@ public partial class WorldMap : Panel
     return before.All(l => l.NextNodes.Any(id => id != level.Id && Levels[id].Completed));
   }
 
-  // A quest fight of an accepted questline that is not won yet
-  private static bool IsActiveQuest(LevelInfo level)
-  {
-    return level.QuestStep >= 0 && !level.Completed && Quests.Accepted.Contains(level.LevelSection);
-  }
+  private static bool IsActiveQuest(LevelInfo level) => Quests.IsTarget(level);
 
   // Shows every place again, after quests changed
   public void RefreshButtons()
@@ -227,7 +223,7 @@ public partial class WorldMap : Panel
     bool selected = level == SelectedLevel;
     int borderWidth = level.Boss || level.Gauntlet || level.Kind == LevelKind.Elite || WorldGenerator.IsGatekeeper(level) ? 4 : 2;
     Color background = level.Completed ? GamePalette.Panel.Lerp(color, 0.45f) : GamePalette.Panel.Lerp(color, 0.1f);
-    Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : IsActiveQuest(level) && open ? GamePalette.Gold : color;
+    Color border = selected ? Colors.White : IsActiveQuest(level) && open ? GamePalette.Gold : level.Completed ? new Color(color, 0.6f) : color;
     if (IsActiveQuest(level))
       borderWidth = 4;
 

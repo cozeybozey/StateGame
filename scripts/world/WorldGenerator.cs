@@ -121,18 +121,20 @@ public class WorldGenerator
       }
 
       LevelInfo boss = CreateBoss(q);
+      boss.QuestStep = Array.FindIndex(Quests.Line(q).Steps, s => s.Kind == QuestKind.Boss);
       levels[boss.Id] = boss;
       nodesPerLayer[boss.Layer, q] = 1;
       previous[0].NextNodes.Add(boss.Id);
     }
 
-    // Each section's questline has a step on one fight of every tier, and every tier has a challenge on another fight
+    // Each fight quest of a section's questline is marked on a fight of its tier, the boss quest on the boss, and
+    // every tier has a challenge on another fight
     for (int q = 0; q < NumSections; q++)
     {
       for (int tier = 0; tier < NumTiers; tier++)
       {
         List<LevelInfo> fights = tiers[q, tier].SelectMany(row => row).Where(p => p.Kind == LevelKind.Fight).OrderBy(_ => _rng.Next()).ToList();
-        fights[0].QuestStep = tier;
+        fights[0].QuestStep = Quests.Index(Quests.Line(q), QuestKind.Fight, tier);
         if (fights.Count > 1)
           fights[1].Challenge = _rng.Next(2) == 0 ? Quests.Flawless : Quests.FewSlots;
       }

@@ -178,8 +178,8 @@ public partial class LevelInfoContainer : PanelContainer
 
     string type = levelInfo.Kind == LevelKind.Hub ? "Your base" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Event ? "Event" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];
-    if (levelInfo.QuestStep >= 0 && Quests.Accepted.Contains(levelInfo.LevelSection))
-      tags.Add($"Quest: {Quests.Line(levelInfo.LevelSection).Steps[levelInfo.QuestStep]}, for {Quests.StepReward(levelInfo.Tier)}");
+    if (Quests.IsTarget(levelInfo))
+      tags.Add($"Quest: {Quests.Line(levelInfo.LevelSection).Steps[levelInfo.QuestStep].Name}");
     if (levelInfo.Challenge != "")
       tags.Add(levelInfo.ChallengeDone ? "Challenge met" : $"Challenge: {Quests.Describe(levelInfo.Challenge, levelInfo.Tier)}, {Quests.ChallengeCoins(levelInfo.Tier)} coins");
     tags.AddRange(levelInfo.Rules.Select(r => $"Rule: {LevelRules.Get(r).Name}, {LevelRules.Get(r).Description}"));

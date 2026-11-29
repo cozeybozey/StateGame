@@ -87,8 +87,7 @@ public partial class World : Node2D
     UpdateCoins(StartingCoins);
     Relics.Owned.Clear();
     Effects.Clear();
-    Quests.LegendariesGiven.Clear();
-    Quests.Accepted.Clear();
+    Quests.Clear();
     Hub.Restock(Map);
     Hub.RefreshScoutOffer(Map);
     BuildMap();
@@ -160,6 +159,7 @@ public partial class World : Node2D
     _hubArea.Initialize(_board, _gridOverlay);
     _hubArea.BuildingOpened += OpenBuilding;
     _hubArea.IsBuilt = building => building != "scout" || Map.CountGatekeepersBeaten() > 0;
+    _hubArea.HasNews = HasNews;
     AddChild(_hubArea);
 
     SightPreview sightPreview = new SightPreview { Name = "SightPreview" };
@@ -466,7 +466,7 @@ public partial class World : Node2D
     _trade.Open("Relics and effects", $"You have {owned.Count} of {Relics.All.Length} relics.", sections, "Close", CloseTrade);
   }
 
-  // What a won fight did for quests: a met challenge pays, a questline step is done, and a finished questline changes its boss
+  // What a won battle did for quests: a met challenge pays, and the section's quest under way may find an item or be done
   private string QuestNews(LevelInfo place, bool firstWin)
   {
     List<string> news = new();
@@ -478,51 +478,53 @@ public partial class World : Node2D
       news.Add($"Challenge met: {Quests.Describe(place.Challenge, place.Tier)}. You get {coins} coins.");
     }
 
-    if (firstWin && place.QuestStep >= 0 && Quests.Accepted.Contains(place.LevelSection))
-    {
-      Questline line = Quests.Line(place.LevelSection);
-      news.Add($"Quest: {line.Steps[place.QuestStep]} is done.");
-      if (Quests.StepGivesRelic(place.Tier))
-      {
-        RelicInfo? relic = GainRelic(place);
-        if (relic != null)
-          news.Add($"You get a relic: {relic.Name}. {relic.Description}");
-      }
-      else
-      {
-        UnitInfo unit = SectionUnit(place, 2);
-        GainUnit(unit);
-        news.Add($"{unit.Name} joins you.");
-      }
-    }
-
-    // The questline is finished once its steps are done and the boss is beaten, in either order
     int section = place.LevelSection;
-    bool stepsDone = Map.Levels.Values.Where(l => l.LevelSection == section && l.QuestStep >= 0).All(l => l.Completed)
-      && Map.Levels.Values.Any(l => l.LevelSection == section && l.QuestStep >= 0);
-    bool bossBeaten = Map.Levels.Values.Any(l => l.Boss && l.LevelSection == section && l.Completed);
-    if (firstWin && stepsDone && bossBeaten && Quests.Accepted.Contains(section) && !Quests.LegendariesGiven.Contains(section))
+    Quest? quest = section >= 0 && section < Quests.Lines.Length ? Quests.CurrentQuest(section) : null;
+    if (quest != null && Quests.Taken[section] && !Quests.Ready[section])
     {
       Questline line = Quests.Line(section);
-      news.Add($"{line.Name} is finished. Go back to {line.Npc} in the hub for the {GlobalConstants.UnitsData[line.Legendary].Name}.");
+      if (quest.Kind == QuestKind.Collect && place.HasBattle && place.Tier >= quest.Tier)
+      {
+        Quests.Collected[section]++;
+        string found = Quests.Collected[section] == 1 ? Quests.A(quest.Item) : $"another {quest.Item}";
+        news.Add($"You find {found} ({Quests.Collected[section]}/{quest.Count}).");
+        if (Quests.Collected[section] >= quest.Count)
+          Quests.Ready[section] = true;
+      }
+      else if (Quests.IsTarget(place))
+        Quests.Ready[section] = true;
+      if (Quests.Ready[section])
+        news.Add($"{Quests.Say(quest.Found, BossName(section))} Go back to {line.Npc} in the hub.");
     }
     return news.Count == 0 ? "" : "\n\n" + string.Join("\n", news);
+  }
+
+  private string BossName(int section) => Map.Levels.Values.FirstOrDefault(l => l.Boss && l.LevelSection == section)?.Name ?? "the boss";
+
+  // What to do for a quest, for the quest log and the character
+  private string QuestHint(int section, Quest quest)
+  {
+    string name = WorldGenerator.SectionNames[section];
+    return quest.Kind switch
+    {
+      QuestKind.Collect => $"Win battles in {name}, tier {quest.Tier + 1} or deeper, to find {quest.Count} {quest.Items} ({Quests.Collected[section]}/{quest.Count}).",
+      QuestKind.Fight => $"Win the quest fight in tier {quest.Tier + 1} of {name}. Replays count.",
+      _ => $"Beat {BossName(section)} at the edge of {name}.",
+    };
   }
 
   private void ShowQuests()
   {
     List<(string, string)> lines = Quests.Lines.Select(line =>
     {
-      List<LevelInfo> steps = Map.Levels.Values.Where(l => l.LevelSection == line.Section && l.QuestStep >= 0).OrderBy(l => l.QuestStep).ToList();
-      int done = steps.Count(l => l.Completed);
-      LevelInfo? next = steps.FirstOrDefault(l => !l.Completed);
-      string legendary = GlobalConstants.UnitsData[line.Legendary].Name;
-      string state = steps.Count == 0 ? "Not in this world."
-        : !Quests.Accepted.Contains(line.Section) ? $"Talk to {line.Npc} in the hub to start it."
-        : Quests.LegendariesGiven.Contains(line.Section) ? $"Finished. The {legendary} is yours."
-        : next == null ? $"All steps done. Beat the boss, then go back to {line.Npc} for the legendary {legendary}."
-        : $"{done}/{steps.Count} done. Next: {line.Steps[next.QuestStep]}, on the quest fight of tier {next.Tier + 1}, for {Quests.StepReward(next.Tier)}. Finish all steps and beat the boss for the legendary {legendary}.";
-      return ($"{WorldGenerator.SectionNames[line.Section]}: {line.Name}", state);
+      int section = line.Section;
+      Quest? quest = Quests.CurrentQuest(section);
+      string state = quest == null ? $"Done. The {GlobalConstants.UnitsData[line.Legendary].Name} fights for you."
+        : Quests.Ready[section] ? $"{quest.Name}: done. Go back to {line.Npc} in the hub."
+        : Quests.Taken[section] ? $"{quest.Name}: {QuestHint(section, quest)} Reward: {Quests.DescribeReward(line, quest)}."
+        : Map.IsTierOpen(quest.Tier) ? $"{line.Npc} in the hub has a quest for you."
+        : $"{line.Npc} has more for you once tier {quest.Tier + 1} is open.";
+      return ($"{WorldGenerator.SectionNames[section]}: {line.Name} ({Quests.Current[section]}/{line.Steps.Length})", state);
     }).ToList();
 
     List<(string, string)> challenges = Map.Levels.Values
@@ -531,7 +533,7 @@ public partial class World : Node2D
       .Select(l => ($"{l.Name} ({WorldGenerator.SectionNames[l.LevelSection]}, tier {l.Tier + 1})", $"{Quests.Describe(l.Challenge, l.Tier)}: {Quests.ChallengeCoins(l.Tier)} coins."))
       .ToList();
 
-    _trade.Open("Quests", "Characters in the hub give the questlines. Each step gives a reward, and a finished questline with a beaten boss gives the section's legendary unit.",
+    _trade.Open("Quests", "Characters in the hub give quests one at a time. Each pays a reward, and the last quest of a questline gives the section's legendary unit.",
       [
         new TradePanel.Section("Questlines", "", [], lines),
         new TradePanel.Section("Challenges", challenges.Count == 0 ? "None open on places you can reach. Challenges sit on fights; replays count." : "On fights you can reach. Replays count.", [], challenges),
@@ -599,51 +601,99 @@ public partial class World : Node2D
       TalkTo(Array.IndexOf(HubArea.SectionNpcs, building));
   }
 
-  // A section's character gives its questline, follows it, and hands over the legendary unit at the end
+  // A section's character gives its quests one at a time, and rewards each one you bring back
   private void TalkTo(int section)
   {
     Questline line = Quests.Line(section);
-    string legendary = GlobalConstants.UnitsData[line.Legendary].Name;
-    LevelInfo? boss = Map.Levels.Values.FirstOrDefault(l => l.Boss && l.LevelSection == section);
-    List<LevelInfo> steps = Map.Levels.Values.Where(l => l.LevelSection == section && l.QuestStep >= 0).OrderBy(l => l.QuestStep).ToList();
-    LevelInfo? next = steps.FirstOrDefault(l => !l.Completed);
+    Quest? quest = Quests.CurrentQuest(section);
+    string Say(string text) => $"{line.Npc}: \"{Quests.Say(text, BossName(section))}\"";
 
-    if (steps.Count == 0)
+    if (quest == null)
     {
-      _popup.ShowMessage($"{line.Npc}: \"I have nothing for you in this world.\"", ("Okay", _popup.Close));
+      _popup.ShowMessage(Say($"Thanks to you, {WorldGenerator.SectionNames[section]} is at peace again."), ("Okay", _popup.Close));
       return;
     }
-    if (!Quests.Accepted.Contains(section))
+    if (Quests.Ready[section])
     {
-      _popup.ShowMessage($"{line.Npc}: \"{line.Intro}\"\n\nQuest: {line.Name}. One fight in each tier of {WorldGenerator.SectionNames[section]}, each with a reward. Finish them all and beat {boss?.Name}, and the {legendary} joins you.",
-        ("Accept", () =>
+      string reward = GiveQuestReward(section, line, quest);
+      Quests.Current[section]++;
+      Quests.Taken[section] = false;
+      Quests.Ready[section] = false;
+      Quests.Collected[section] = 0;
+      Map.RefreshButtons();
+      _hubArea.QueueRedraw();
+      Quest? next = Quests.CurrentQuest(section);
+      string text = $"{Say(quest.Report)}\n\n{reward}";
+      if (next != null && Map.IsTierOpen(next.Tier))
+        _popup.ShowMessage(text, ("What now?", () => TalkTo(section)));
+      else
+        _popup.ShowMessage(next == null ? text : $"{text}\n\nCome back once tier {next.Tier + 1} is open.", ("Okay", _popup.Close));
+      return;
+    }
+    if (Quests.Taken[section])
+    {
+      _popup.ShowMessage($"{Say(quest.Ask)}\n\n{QuestHint(section, quest)}", ("Okay", _popup.Close));
+      return;
+    }
+    if (!Map.IsTierOpen(quest.Tier))
+    {
+      _popup.ShowMessage(Say($"Not yet. Come back once tier {quest.Tier + 1} is open."), ("Okay", _popup.Close));
+      return;
+    }
+
+    _popup.ShowMessage($"{Say(quest.Ask)}\n\nReward: {Quests.DescribeReward(line, quest)}.",
+      ("Accept", () =>
+      {
+        Quests.Taken[section] = true;
+        // A quest place you already won counts right away
+        LevelInfo? target = Map.Levels.Values.FirstOrDefault(l => l.LevelSection == section && l.QuestStep == Quests.Current[section]);
+        if (quest.Kind != QuestKind.Collect && target != null && target.Completed)
         {
-          Quests.Accepted.Add(section);
-          Map.RefreshButtons();
-          _popup.ShowMessage($"{line.Npc}: \"Good. First step: {line.Steps[0]}. Look for the quest fight in tier 1 of {WorldGenerator.SectionNames[section]}.\"", ("Okay", _popup.Close));
-        }),
-        ("Not now", _popup.Close));
-      return;
-    }
-    if (Quests.LegendariesGiven.Contains(section))
-    {
-      _popup.ShowMessage($"{line.Npc}: \"The {legendary} is yours. Use it well.\"", ("Okay", _popup.Close));
-      return;
-    }
-    if (next != null)
-    {
-      _popup.ShowMessage($"{line.Npc}: \"Next step: {line.Steps[next.QuestStep]}. The quest fight is in tier {next.Tier + 1}.\"\n\n{steps.Count(l => l.Completed)} of {steps.Count} steps done.", ("Okay", _popup.Close));
-      return;
-    }
-    if (boss == null || !boss.Completed)
-    {
-      _popup.ShowMessage($"{line.Npc}: \"Every step is done. Now beat {boss?.Name}, and come back to me.\"", ("Okay", _popup.Close));
-      return;
-    }
+          Quests.Ready[section] = true;
+          _popup.ShowMessage($"You already won {target.Name}. {Quests.Say(quest.Found, BossName(section))}", ("Tell them", () => TalkTo(section)));
+        }
+        else
+          _popup.ShowMessage($"Quest: {quest.Name}. {QuestHint(section, quest)}", ("Okay", _popup.Close));
+        Map.RefreshButtons();
+        _hubArea.QueueRedraw();
+      }),
+      ("Not now", _popup.Close));
+  }
 
-    Quests.LegendariesGiven.Add(section);
-    GainUnit(GlobalConstants.UnitsData[line.Legendary]);
-    _popup.ShowMessage($"{line.Npc}: \"You did it. The {legendary} joins you.\"", ("Okay", _popup.Close));
+  private string GiveQuestReward(int section, Questline line, Quest quest)
+  {
+    LevelInfo place = Map.Levels.Values.FirstOrDefault(l => l.LevelSection == section && l.Tier == quest.Tier) ?? Map.Levels.Values.First();
+    if (quest.Reward == QuestReward.Legendary)
+    {
+      UnitInfo legendary = GlobalConstants.UnitsData[line.Legendary];
+      GainUnit(legendary);
+      return $"The {legendary.Name} joins you!";
+    }
+    if (quest.Reward == QuestReward.Unit)
+    {
+      UnitInfo unit = SectionUnit(place, 2);
+      GainUnit(unit);
+      return $"{unit.Name} joins you.";
+    }
+    if (quest.Reward == QuestReward.Relic)
+    {
+      RelicInfo? relic = GainRelic(place);
+      if (relic != null)
+        return $"You get a relic: {relic.Name}. {relic.Description}";
+    }
+    int coins = Quests.RewardCoins(quest);
+    UpdateCoins(coins);
+    return $"You get {coins} coins.";
+  }
+
+  // Whether a character has something new: a quest to give or one to hand in
+  private bool HasNews(string building)
+  {
+    int section = Array.IndexOf(HubArea.SectionNpcs, building);
+    if (section < 0)
+      return false;
+    Quest? quest = Quests.CurrentQuest(section);
+    return quest != null && (Quests.Ready[section] || !Quests.Taken[section] && Map.IsTierOpen(quest.Tier));
   }
 
   // The Keeper tells what the campaign is about, and how far you are
@@ -651,12 +701,13 @@ public partial class World : Node2D
   {
     List<LevelInfo> bosses = Map.Levels.Values.Where(l => l.Boss).OrderBy(l => l.LevelSection).ToList();
     int beaten = bosses.Count(l => l.Completed);
-    int openTiers = Enumerable.Range(0, WorldGenerator.NumTiers + 1).Count(Map.IsTierOpen);
+    int peaceful = Quests.Lines.Count(l => Quests.Finished(l.Section));
     string names = string.Join(", ", bosses.Select(l => l.Name));
-    string advice = Quests.Accepted.Count < WorldGenerator.NumSections
-      ? "My friends around this square each have a quest for you. Their legendary units will be needed."
-      : "Gatekeepers stand between the tiers. Beat them in four of the five sections to go deeper.";
-    _popup.ShowMessage($"The Keeper: \"Five powers have turned on this world: {names}. Beat all five, and the world is saved.\"\n\n{advice}\n\nBosses beaten: {beaten} of {bosses.Count}. Gatekeepers beaten: {Map.CountGatekeepersBeaten()} of {WorldGenerator.NumTiers * WorldGenerator.NumSections}. Tiers open: {Mathf.Min(openTiers, WorldGenerator.NumTiers)} of {WorldGenerator.NumTiers}.", ("Okay", _popup.Close));
+    string news = peaceful == 0 ? "The others on this square have seen it too. Hear them out."
+      : peaceful == 1 ? "One of the five lands is at peace again. Keep going."
+      : peaceful < Quests.Lines.Length ? $"{peaceful} of the five lands are at peace again. Keep going."
+      : "Every land is at peace. You did what I could not.";
+    _popup.ShowMessage($"The Keeper: \"Five powers have turned on this world: {names}. Stop all five, and the world is saved. {news}\"\n\nBosses beaten: {beaten} of {bosses.Count}. Gatekeepers beaten: {Map.CountGatekeepersBeaten()} of {WorldGenerator.NumTiers * WorldGenerator.NumSections}.", ("Okay", _popup.Close));
   }
 
   private void OpenMarket()

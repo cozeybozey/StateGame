@@ -40,6 +40,8 @@ public partial class HubArea : Node2D
   public event Action<string>? BuildingOpened;
   // Which buildings are built; the others are not shown
   public Func<string, bool> IsBuilt = _ => true;
+  // Characters with something new for you get a mark above them
+  public Func<string, bool> HasNews = _ => false;
   public bool Active { get; private set; } = false;
 
   private const float DragDistance = 6f;
@@ -173,6 +175,12 @@ public partial class HubArea : Node2D
       DrawTextureRect(_textures[building.Id], rect, false);
       if (building.Id == hovered)
         DrawRect(rect, GamePalette.Gold, false, 2f);
+      if (HasNews(building.Id))
+      {
+        Vector2 mark = new(rect.GetCenter().X, rect.Position.Y - 4);
+        DrawCircle(mark, 9f, GamePalette.Gold);
+        DrawString(font, mark + new Vector2(-3, 6), "!", HorizontalAlignment.Left, -1, 16, GamePalette.Background);
+      }
 
       Vector2 size = font.GetStringSize(building.Name, HorizontalAlignment.Left, -1, 13);
       Vector2 at = new(rect.Position.X + (rect.Size.X - size.X) / 2, rect.End.Y + 14);
