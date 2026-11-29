@@ -60,18 +60,26 @@
 			{ "x": 11, "y": 0, "name": "priest" },
 			{ "x": 12, "y": 0, "name": "priest" },
 			{ "x": 14, "y": 0, "name": "tank" },
+			{ "x": 1, "y": 1, "name": "healer" },
 			{ "x": 3, "y": 1, "name": "healer" },
 			{ "x": 5, "y": 1, "name": "healer" },
 			{ "x": 7, "y": 1, "name": "healer" },
 			{ "x": 9, "y": 1, "name": "healer" },
 			{ "x": 11, "y": 1, "name": "healer" },
+			{ "x": 13, "y": 1, "name": "healer" },
 			{ "x": 5, "y": 2, "name": "booster" },
 			{ "x": 5, "y": 3, "name": "booster" },
 			{ "x": 5, "y": 4, "name": "booster" },
 			{ "x": 7, "y": 3, "name": "nuke" },
+			{ "x": 4, "y": 5, "name": "sergeant" },
 			{ "x": 7, "y": 5, "name": "sergeant" },
+			{ "x": 10, "y": 5, "name": "sergeant" },
+			{ "x": 2, "y": 6, "name": "tank" },
 			{ "x": 7, "y": 6, "name": "tank" },
-			{ "x": 7, "y": 7, "name": "tank" }
+			{ "x": 12, "y": 6, "name": "tank" },
+			{ "x": 4, "y": 7, "name": "tank" },
+			{ "x": 7, "y": 7, "name": "tank" },
+			{ "x": 10, "y": 7, "name": "tank" }
 		]
 	},
 	"lucifer": {
@@ -103,15 +111,18 @@
 	"michael": {
 		"id": 11,
 		"units": [
-			{ "x": 6, "y": 0, "name": "cleric" },
-			{ "x": 7, "y": 4, "name": "paladin" },
 			{ "x": 1, "y": 0, "name": "priest" },
 			{ "x": 2, "y": 0, "name": "templar" },
+			{ "x": 6, "y": 0, "name": "cleric" },
 			{ "x": 7, "y": 0, "name": "cleric" },
 			{ "x": 8, "y": 0, "name": "cleric" },
+			{ "x": 9, "y": 0, "name": "cleric" },
 			{ "x": 14, "y": 0, "name": "templar" },
 			{ "x": 15, "y": 0, "name": "priest" },
 			{ "x": 7, "y": 1, "name": "archangel" },
+			{ "x": 5, "y": 4, "name": "paladin" },
+			{ "x": 7, "y": 4, "name": "paladin" },
+			{ "x": 9, "y": 4, "name": "paladin" },
 			{ "x": 6, "y": 7, "name": "guardian" },
 			{ "x": 9, "y": 7, "name": "guardian" }
 		]
@@ -119,14 +130,22 @@
 	"earth_mother": {
 		"id": 12,
 		"units": [
-			{ "x": 8, "y": 0, "name": "shaman" },
 			{ "x": 4, "y": 0, "name": "shaman" },
+			{ "x": 8, "y": 0, "name": "shaman" },
 			{ "x": 12, "y": 0, "name": "shaman" },
+			{ "x": 1, "y": 2, "name": "booster" },
 			{ "x": 2, "y": 2, "name": "avatar_of_nature" },
+			{ "x": 1, "y": 3, "name": "booster" },
+			{ "x": 11, "y": 2, "name": "booster" },
 			{ "x": 12, "y": 2, "name": "avatar_of_nature" },
+			{ "x": 11, "y": 3, "name": "booster" },
+			{ "x": 6, "y": 4, "name": "lifebinder" },
 			{ "x": 7, "y": 4, "name": "lifebinder" },
 			{ "x": 8, "y": 4, "name": "lifebinder" },
+			{ "x": 9, "y": 4, "name": "lifebinder" },
 			{ "x": 3, "y": 5, "name": "druid" },
+			{ "x": 6, "y": 5, "name": "druid" },
+			{ "x": 9, "y": 5, "name": "druid" },
 			{ "x": 12, "y": 5, "name": "druid" },
 			{ "x": 3, "y": 7, "name": "earth_elemental" },
 			{ "x": 7, "y": 7, "name": "earth_elemental" },
@@ -1861,11 +1880,12 @@
 	"lantern_walk": {
 		"name": "Lantern Walk",
 		"units": [
+			{ "x": 8, "y": 4, "name": "small_slime" },
+			{ "x": 7, "y": 4, "name": "small_slime" },
 			{ "x": 3, "y": 6, "name": "ghoul" },
 			{ "x": 12, "y": 6, "name": "ghoul" },
 			{ "x": 6, "y": 2, "name": "wraith" },
-			{ "x": 9, "y": 2, "name": "wraith" },
-			{ "x": 7, "y": 4, "name": "bone_collector" }
+			{ "x": 9, "y": 2, "name": "wraith" }
 		],
 		"props": { "soul_lantern": [[2, 5], [13, 5]] },
 		"section": 3,
@@ -1874,8 +1894,7 @@
 	"ossuary": {
 		"name": "Ossuary",
 		"units": [
-			{ "x": 4, "y": 1, "name": "bone_collector" },
-			{ "x": 11, "y": 1, "name": "bone_collector" },
+			{ "x": 7, "y": 0, "name": "slime" },
 			{ "x": 2, "y": 5, "name": "zombie" },
 			{ "x": 13, "y": 5, "name": "zombie" },
 			{ "x": 6, "y": 6, "name": "zombie" },
@@ -1909,6 +1928,7 @@
 	"mass_grave": {
 		"name": "Mass Grave",
 		"units": [
+			{ "x": 7, "y": 1, "name": "slime" },
 			{ "x": 12, "y": 5, "name": "zombie" },
 			{ "x": 3, "y": 5, "name": "zombie" },
 			{ "x": 5, "y": 0, "name": "gravedigger" },
@@ -1918,9 +1938,7 @@
 			{ "x": 6, "y": 6, "name": "zombie" },
 			{ "x": 9, "y": 6, "name": "zombie" },
 			{ "x": 4, "y": 3, "name": "consumer" },
-			{ "x": 11, "y": 3, "name": "consumer" },
-			{ "x": 7, "y": 2, "name": "bone_collector" },
-			{ "x": 8, "y": 2, "name": "bone_collector" }
+			{ "x": 11, "y": 3, "name": "consumer" }
 		],
 		"props": { "cursed_grave": [[1, 3], [2, 1], [6, 3], [9, 3], [13, 1], [14, 3]] },
 		"section": 3,
@@ -1929,6 +1947,8 @@
 	"brood_lanterns": {
 		"name": "Brood Lanterns",
 		"units": [
+			{ "x": 9, "y": 3, "name": "slime", "upgraded": true },
+			{ "x": 5, "y": 3, "name": "slime", "upgraded": true },
 			{ "x": 9, "y": 6, "name": "wraith" },
 			{ "x": 6, "y": 6, "name": "wraith" },
 			{ "x": 13, "y": 5, "name": "ghoul" },
@@ -1943,8 +1963,6 @@
 			{ "x": 11, "y": 0, "name": "broodmother", "upgraded": true },
 			{ "x": 0, "y": 4, "name": "parasite" },
 			{ "x": 15, "y": 4, "name": "parasite" },
-			{ "x": 6, "y": 3, "name": "bone_collector", "upgraded": true },
-			{ "x": 9, "y": 3, "name": "bone_collector", "upgraded": true },
 			{ "x": 7, "y": 1, "name": "putrid_alchemist", "upgraded": true },
 			{ "x": 8, "y": 1, "name": "putrid_alchemist", "upgraded": true }
 		],
@@ -1955,16 +1973,14 @@
 	"charnel_house": {
 		"name": "Charnel House",
 		"units": [
+			{ "x": 11, "y": 4, "name": "slime" },
+			{ "x": 3, "y": 4, "name": "slime" },
 			{ "x": 4, "y": 0, "name": "abomination" },
 			{ "x": 10, "y": 0, "name": "abomination" },
 			{ "x": 1, "y": 2, "name": "consumer" },
 			{ "x": 14, "y": 2, "name": "consumer" },
 			{ "x": 6, "y": 2, "name": "consumer" },
 			{ "x": 9, "y": 2, "name": "consumer" },
-			{ "x": 3, "y": 4, "name": "bone_collector" },
-			{ "x": 12, "y": 4, "name": "bone_collector" },
-			{ "x": 6, "y": 5, "name": "bone_collector" },
-			{ "x": 9, "y": 5, "name": "bone_collector" },
 			{ "x": 1, "y": 6, "name": "zombie" },
 			{ "x": 14, "y": 6, "name": "zombie" },
 			{ "x": 4, "y": 7, "name": "zombie" },
@@ -1980,6 +1996,8 @@
 	"hungry_dark": {
 		"name": "Hungry Dark",
 		"units": [
+			{ "x": 13, "y": 2, "name": "slime" },
+			{ "x": 1, "y": 2, "name": "slime" },
 			{ "x": 2, "y": 0, "name": "broodmother" },
 			{ "x": 12, "y": 0, "name": "broodmother" },
 			{ "x": 0, "y": 4, "name": "ghoul" },
@@ -1991,9 +2009,7 @@
 			{ "x": 6, "y": 7, "name": "parasite" },
 			{ "x": 9, "y": 7, "name": "parasite" },
 			{ "x": 7, "y": 0, "name": "gravedigger" },
-			{ "x": 8, "y": 0, "name": "gravedigger" },
-			{ "x": 1, "y": 3, "name": "bone_collector" },
-			{ "x": 14, "y": 3, "name": "bone_collector" }
+			{ "x": 8, "y": 0, "name": "gravedigger" }
 		],
 		"props": { "cursed_grave": [[3, 4], [12, 4]], "gravestone": [[1, 1], [14, 1]], "soul_lantern": [[1, 6], [14, 6]] },
 		"section": 3,
@@ -2003,8 +2019,8 @@
 		"name": "Ember Road",
 		"units": [
 			{ "x": 1, "y": 6, "name": "imp" },
-			{ "x": 4, "y": 5, "name": "ember_fiend" },
-			{ "x": 11, "y": 5, "name": "ember_fiend" },
+			{ "x": 4, "y": 5, "name": "sadist" },
+			{ "x": 11, "y": 5, "name": "sadist" },
 			{ "x": 6, "y": 1, "name": "blood_priest" }
 		],
 		"props": { "brimstone_vent": [[2, 3], [13, 3]] },
@@ -2016,10 +2032,10 @@
 		"units": [
 			{ "x": 2, "y": 5, "name": "hellhound" },
 			{ "x": 13, "y": 5, "name": "hellhound" },
-			{ "x": 6, "y": 6, "name": "ember_fiend" },
-			{ "x": 9, "y": 6, "name": "ember_fiend" },
-			{ "x": 3, "y": 2, "name": "ember_fiend" },
-			{ "x": 12, "y": 2, "name": "ember_fiend" },
+			{ "x": 6, "y": 6, "name": "sadist" },
+			{ "x": 9, "y": 6, "name": "sadist" },
+			{ "x": 3, "y": 2, "name": "sadist" },
+			{ "x": 12, "y": 2, "name": "sadist" },
 			{ "x": 6, "y": 0, "name": "blood_priest" },
 			{ "x": 9, "y": 0, "name": "blood_priest" }
 		],
@@ -2054,10 +2070,10 @@
 			{ "x": 15, "y": 1, "name": "fire_enthusiast" },
 			{ "x": 6, "y": 3, "name": "fire_enthusiast" },
 			{ "x": 9, "y": 3, "name": "fire_enthusiast" },
-			{ "x": 3, "y": 5, "name": "ember_fiend" },
-			{ "x": 12, "y": 5, "name": "ember_fiend" },
-			{ "x": 6, "y": 6, "name": "ember_fiend" },
-			{ "x": 9, "y": 6, "name": "ember_fiend" },
+			{ "x": 3, "y": 5, "name": "sadist" },
+			{ "x": 12, "y": 5, "name": "sadist" },
+			{ "x": 6, "y": 6, "name": "sadist" },
+			{ "x": 9, "y": 6, "name": "sadist" },
 			{ "x": 2, "y": 2, "name": "blood_priest" },
 			{ "x": 13, "y": 2, "name": "blood_priest" }
 		],
@@ -2076,8 +2092,8 @@
 			{ "x": 9, "y": 5, "name": "hellhound" },
 			{ "x": 2, "y": 1, "name": "succubus" },
 			{ "x": 13, "y": 1, "name": "succubus" },
-			{ "x": 7, "y": 3, "name": "ember_fiend" },
-			{ "x": 8, "y": 3, "name": "ember_fiend" }
+			{ "x": 7, "y": 3, "name": "sadist" },
+			{ "x": 8, "y": 3, "name": "sadist" }
 		],
 		"props": { "statue": [[2, 2], [13, 2]] },
 		"section": 4,
@@ -2092,8 +2108,8 @@
 			{ "x": 12, "y": 2, "name": "conjurer" },
 			{ "x": 7, "y": 1, "name": "booster" },
 			{ "x": 8, "y": 1, "name": "booster" },
-			{ "x": 5, "y": 5, "name": "ember_fiend" },
-			{ "x": 10, "y": 5, "name": "ember_fiend" },
+			{ "x": 5, "y": 5, "name": "sadist" },
+			{ "x": 10, "y": 5, "name": "sadist" },
 			{ "x": 2, "y": 6, "name": "hellhound" },
 			{ "x": 13, "y": 6, "name": "hellhound" },
 			{ "x": 6, "y": 7, "name": "vampire" },
@@ -2119,8 +2135,8 @@
 			{ "x": 9, "y": 6, "name": "succubus" },
 			{ "x": 3, "y": 0, "name": "blood_priest" },
 			{ "x": 12, "y": 0, "name": "blood_priest" },
-			{ "x": 1, "y": 6, "name": "ember_fiend" },
-			{ "x": 14, "y": 6, "name": "ember_fiend" }
+			{ "x": 1, "y": 6, "name": "sadist" },
+			{ "x": 14, "y": 6, "name": "sadist" }
 		],
 		"props": { "pool_of_blood": [[1, 3], [3, 1], [6, 3], [9, 3], [12, 1], [14, 3]] },
 		"section": 4,

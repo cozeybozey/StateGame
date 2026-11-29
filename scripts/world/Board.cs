@@ -291,7 +291,10 @@ public class Board
     if (!InBattle)
       _turnOrderDirty = true;
 
-    Put(UnitsGrid, unit.GetOccupiedCells(), null);
+    // A unit that splits on death already stands new units on these cells
+    foreach (Vector2I cell in unit.GetOccupiedCells())
+      if (UnitsGrid[cell.X, cell.Y] == unit)
+        UnitsGrid[cell.X, cell.Y] = null!;
 
     // ^ = xor, which switches the condition if switched sides is true
     if (unit.Side ^ unit.SwitchedSides)

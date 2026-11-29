@@ -1306,37 +1306,55 @@
 			"machinery"
 		]
 	},
-	"bone_collector": {
-		"display_name": "Bone Collector",
-		"texture": "res://sprites/units/bone_collector.png",
-		"scene": "res://scenes/units/bone_collector.tscn",
-		"cells": [[0, 0]],
+	"slime": {
+		"display_name": "Slime",
+		"texture": "res://sprites/units/slime.png",
+		"scene": "res://scenes/units/slime.tscn",
+		"cells": [[0, 0], [1, 0], [0, 1], [1, 1]],
 		"stage": 2,
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Attack the closest enemy it can see. Gain +1 max health whenever another unit dies.",
-		"health": 9,
+		"description": "Attack the closest enemy it can see. When it dies, split into 4 small slimes, one on each of its cells.",
+		"health": 12,
 		"damage": 2,
 		"armor": 0,
-		"speed": 5,
+		"speed": 4,
 		"rarity": "rare",
 		"types": [
 			"rotten"
 		]
 	},
-	"ember_fiend": {
-		"display_name": "Ember Fiend",
-		"texture": "res://sprites/units/ember_fiend.png",
-		"scene": "res://scenes/units/ember_fiend.tscn",
+	"small_slime": {
+		"display_name": "Small Slime",
+		"texture": "res://sprites/units/small_slime.png",
+		"scene": "res://scenes/units/small_slime.tscn",
+		"cells": [[0, 0]],
+		"stage": 1,
+		"cost": 1,
+		"targeting": "closest",
+		"description": "Attack the closest enemy it can see.",
+		"health": 3,
+		"damage": 1,
+		"armor": 0,
+		"speed": 6,
+		"rarity": "common",
+		"types": [
+			"rotten"
+		]
+	},
+	"sadist": {
+		"display_name": "Sadist",
+		"texture": "res://sprites/units/sadist.png",
+		"scene": "res://scenes/units/sadist.tscn",
 		"cells": [[0, 0]],
 		"stage": 2,
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Attack the closest enemy it can see, and set the cell it hits on fire.",
+		"description": "Attack the closest enemy it can see. Gain +1 speed for every 4 times an ally takes damage.",
 		"health": 8,
 		"damage": 2,
 		"armor": 0,
-		"speed": 6,
+		"speed": 4,
 		"rarity": "common",
 		"types": [
 			"demonic"
