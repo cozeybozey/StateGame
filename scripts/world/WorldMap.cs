@@ -99,6 +99,25 @@ public partial class WorldMap : Panel
     return before.All(l => l.NextNodes.Any(id => id != level.Id && Levels[id].Completed));
   }
 
+  // A quest fight of an accepted questline that is not won yet
+  private static bool IsActiveQuest(LevelInfo level)
+  {
+    return level.QuestStep >= 0 && !level.Completed && Quests.Accepted.Contains(level.LevelSection);
+  }
+
+  // Shows every place again, after quests changed
+  public void RefreshButtons()
+  {
+    foreach (LevelInfo level in Levels.Values)
+    {
+      if (_buttons.TryGetValue(level.Id, out Button? button))
+      {
+        button.Text = GetButtonText(level);
+        StyleButton(level);
+      }
+    }
+  }
+
   // Can be played or visited now
   public bool IsAvailable(LevelInfo level)
   {
@@ -191,7 +210,7 @@ public partial class WorldMap : Panel
     if (WorldGenerator.IsGatekeeper(level))
       return level.Tournament ? $"Gate {level.Tier + 1}\nTournament" : $"Gate {level.Tier + 1}";
     if (level.Kind == LevelKind.Fight)
-      return level.QuestStep >= 0 && !level.Completed ? "Quest" : "Fight";
+      return IsActiveQuest(level) ? "Quest" : "Fight";
     string number = $"{level.Layer + 1}-{level.LayerIndex + 1}";
     return level.Gauntlet ? $"Gauntlet\n{number}" : number;
   }
@@ -208,8 +227,8 @@ public partial class WorldMap : Panel
     bool selected = level == SelectedLevel;
     int borderWidth = level.Boss || level.Gauntlet || level.Kind == LevelKind.Elite || WorldGenerator.IsGatekeeper(level) ? 4 : 2;
     Color background = level.Completed ? GamePalette.Panel.Lerp(color, 0.45f) : GamePalette.Panel.Lerp(color, 0.1f);
-    Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : level.QuestStep >= 0 && open ? GamePalette.Gold : color;
-    if (level.QuestStep >= 0 && !level.Completed)
+    Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : IsActiveQuest(level) && open ? GamePalette.Gold : color;
+    if (IsActiveQuest(level))
       borderWidth = 4;
 
     button.AddThemeColorOverride("font_color", level.Completed ? GamePalette.Text : color.Lightened(open ? 0.3f : 0.15f));

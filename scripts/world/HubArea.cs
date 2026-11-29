@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// The hub as a place on the board. Its buildings stand on the grid: a click opens one, and a drag moves it.
+// The hub as a place on the board. Its buildings and characters stand on the grid: a click opens a building or
+// talks to a character, and a drag moves either.
 public partial class HubArea : Node2D
 {
   public record Building(string Id, string Name, string TexturePath, Vector2I Size);
@@ -12,13 +13,28 @@ public partial class HubArea : Node2D
   [
     new("market", "Market", "res://sprites/hub/market.png", new Vector2I(2, 2)),
     new("scout", "Scout", "res://sprites/hub/scout.png", new Vector2I(2, 2)),
+    new("npc_keeper", "The Keeper", "res://sprites/hub/npc_keeper.png", Vector2I.One),
+    new("npc_earth", "Fern", "res://sprites/hub/npc_earth.png", Vector2I.One),
+    new("npc_heaven", "Aurel", "res://sprites/hub/npc_heaven.png", Vector2I.One),
+    new("npc_future", "Volt", "res://sprites/hub/npc_future.png", Vector2I.One),
+    new("npc_graveyard", "Mort", "res://sprites/hub/npc_graveyard.png", Vector2I.One),
+    new("npc_hell", "Ash", "res://sprites/hub/npc_hell.png", Vector2I.One),
   ];
+
+  // The characters who give a section's questline, in section order
+  public static readonly string[] SectionNpcs = ["npc_earth", "npc_heaven", "npc_future", "npc_graveyard", "npc_hell"];
 
   // Where buildings stand in a new world
   public static readonly Dictionary<string, Vector2I> DefaultCells = new()
   {
     ["market"] = new Vector2I(5, 7),
     ["scout"] = new Vector2I(9, 7),
+    ["npc_keeper"] = new Vector2I(7, 5),
+    ["npc_earth"] = new Vector2I(4, 5),
+    ["npc_heaven"] = new Vector2I(11, 5),
+    ["npc_future"] = new Vector2I(4, 10),
+    ["npc_graveyard"] = new Vector2I(11, 10),
+    ["npc_hell"] = new Vector2I(7, 10),
   };
 
   public event Action<string>? BuildingOpened;

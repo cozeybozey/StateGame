@@ -309,6 +309,7 @@ public partial class MainMenu : Control
     saveData["coins"] = _world.Coins;
     saveData["hub"] = _world.Hub.Save();
     saveData["effects"] = Effects.Save();
+    saveData["questsAccepted"] = new Godot.Collections.Array(Quests.Accepted.Select(s => Variant.From(s)));
     saveData["legendaries"] = new Godot.Collections.Array(Quests.LegendariesGiven.Select(s => Variant.From(s)));
     saveData["relics"] = new Godot.Collections.Array(Relics.Owned.Select(r => Variant.From(r)));
 
@@ -474,6 +475,9 @@ public partial class MainMenu : Control
 
     _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins);
     Quests.LegendariesGiven.Clear();
+    Quests.Accepted.Clear();
+    if (saveData.ContainsKey("questsAccepted"))
+      Quests.Accepted.UnionWith(saveData["questsAccepted"].AsGodotArray().Select(s => s.AsInt32()));
     if (saveData.ContainsKey("legendaries"))
       Quests.LegendariesGiven.UnionWith(saveData["legendaries"].AsGodotArray().Select(s => s.AsInt32()));
     if (saveData.ContainsKey("effects"))
