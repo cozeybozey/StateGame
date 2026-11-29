@@ -10,6 +10,7 @@ public static class LevelKind
   public const string Shop = "shop";
   public const string Elite = "elite";
   public const string Treasure = "treasure";
+  public const string Event = "event";
   public const string Gatekeeper = "gatekeeper";
   public const string Boss = "boss";
 }
@@ -22,6 +23,8 @@ public partial class LevelInfo : RefCounted
   public bool HasBattle => Kind is LevelKind.Fight or LevelKind.Elite or LevelKind.Gatekeeper or LevelKind.Boss;
   // Ids from LevelRules that apply in its battles
   public List<string> Rules { get; set; } = new();
+  // Which event an event place holds, from Events
+  public string EventId { get; set; } = "";
 
 	public string Id { get; set; }
 	public string Name { get; set; }

@@ -184,6 +184,8 @@ public partial class WorldMap : Panel
       return "Treasure";
     if (level.Kind == LevelKind.Elite)
       return "Elite";
+    if (level.Kind == LevelKind.Event)
+      return "Event";
     if (level.Boss)
       return $"BOSS\n{level.Name}";
     if (WorldGenerator.IsGatekeeper(level))

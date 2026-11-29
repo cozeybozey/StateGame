@@ -83,6 +83,7 @@ public partial class World : Node2D
     new WorldGenerator(_rng).Generate(Map.Levels, Map.NodesPerLayer);
     UpdateCoins(StartingCoins);
     Relics.Owned.Clear();
+    Effects.Clear();
     Hub.Restock(Map);
     Hub.RefreshScoutOffer(Map);
     BuildMap();
@@ -271,6 +272,8 @@ public partial class World : Node2D
       VisitShop(level);
     else if (level.Kind == LevelKind.Treasure)
       OpenTreasure(level);
+    else if (level.Kind == LevelKind.Event)
+      VisitEvent(level);
     else if (!_decksHandler.HasSelectedDeck)
       _popup.ShowMessage("Create or select a deck first, so you have units to fight with.", ("Okay", _popup.Close));
     else
@@ -302,6 +305,96 @@ public partial class World : Node2D
       _decksHandler.AddUnit(unit);
       FinishPlace(camp);
     }, "Recruit");
+  }
+
+  // An event shows its story and the choices you can take now. Choosing counts as finishing the place.
+  private void VisitEvent(LevelInfo place)
+  {
+    if (place.Completed)
+    {
+      _popup.ShowMessage("There is nothing more here.", ("Okay", _popup.Close));
+      return;
+    }
+
+    EventInfo info = Events.Get(place.EventId);
+    (string, Action)[] buttons = info.Options
+      .Where(option => option.Available(this, place))
+      .Select(option => (option.Label, (Action)(() =>
+      {
+        string result = option.Choose(this, place);
+        FinishPlace(place);
+        _decksHandler.RefreshSelection();
+        UpdateRelicsButton();
+        _popup.ShowMessage(result, ("Okay", _popup.Close));
+      })))
+      .ToArray();
+    _popup.ShowMessage($"{info.Title}\n\n{info.Text}", buttons);
+  }
+
+  // ---- What events can do
+
+  public int UnitCount => _decksHandler.AvailableUnits.Sum(u => _decksHandler.AmountPerUnit[u.Id]);
+
+  public void GainCoins(int amount) => UpdateCoins(amount);
+
+  public void GainUnit(UnitInfo unit) => _decksHandler.AddUnit(unit);
+
+  public bool Owns(Func<UnitInfo, bool> which) => _decksHandler.AvailableUnits.Any(which);
+
+  public UnitInfo? LoseRandomUnit() => LoseUnit(_ => true);
+
+  public UnitInfo? LoseUnit(Func<UnitInfo, bool> which)
+  {
+    UnitInfo? unit = _decksHandler.AvailableUnits.Where(which).OrderBy(_ => _rng.Next()).FirstOrDefault();
+    if (unit != null)
+      _decksHandler.RemoveUnit(unit);
+    return unit;
+  }
+
+  // A unit from the place's section, at most `stronger` stages above the place's tier
+  public UnitInfo SectionUnit(LevelInfo place, int stronger, Func<UnitInfo, bool>? which = null)
+  {
+    List<UnitInfo> pool = new LevelStore().Levels
+      .Where(l => l.Section == place.LevelSection)
+      .SelectMany(l => l.Units.Cast<UnitInfo>())
+      .Where(u => u != null && u.Stage <= place.Tier + stronger && (which == null || which(u)))
+      .DistinctBy(u => u.Id)
+      .ToList();
+    if (pool.Count == 0)
+      pool = GlobalConstants.UnitsData.Values.Where(u => u.Stage <= place.Tier + stronger && u.Texture != null && (which == null || which(u))).ToList();
+    return GlobalConstants.UnitsData[pool[_rng.Next(pool.Count)].Id];
+  }
+
+  // A hired unit is in your collection until you have won that many fights
+  public void HireUnit(UnitInfo unit, int fights)
+  {
+    _decksHandler.AddUnit(unit);
+    Effects.HiredUnits.Add(new Effects.Hired { Unit = unit, FightsLeft = fights });
+  }
+
+  public RelicInfo? GainRelic(LevelInfo place)
+  {
+    RelicInfo? relic = Relics.Offer(place.LevelSection, 1, _rng).FirstOrDefault();
+    if (relic != null)
+    {
+      Relics.Owned.Add(relic.Id);
+      UpdateRelicsButton();
+    }
+    return relic;
+  }
+
+  // A new link from this place into the last row of the next section's tier
+  public bool RevealBridge(LevelInfo place)
+  {
+    int next = (place.LevelSection + 1) % WorldGenerator.NumSections;
+    LevelInfo? target = Map.Levels.Values
+      .Where(l => l.LevelSection == next && l.Tier == place.Tier && l.Layer == WorldGenerator.FirstLayer(place.Tier) + WorldGenerator.RowsPerTier - 1)
+      .OrderBy(l => l.LayerIndex)
+      .FirstOrDefault();
+    if (target == null || place.NextNodes.Contains(target.Id))
+      return false;
+    place.NextNodes.Add(target.Id);
+    return true;
   }
 
   // Treasure gives a relic the first time, or coins when every relic is owned
@@ -347,13 +440,25 @@ public partial class World : Node2D
   private void ShowRelics()
   {
     List<(string, string)> owned = Relics.All.Where(r => Relics.Has(r.Id)).Select(r => (r.Name, r.Description)).ToList();
-    _trade.Open("Relics", owned.Count == 0 ? "You have no relics yet. Elites and treasure give them." : $"You have {owned.Count} of {Relics.All.Length} relics.",
-      [new TradePanel.Section("", "", [], owned)], "Close", CloseTrade);
+    List<(string, string)> effects = Effects.Current.Where(e => !Effects.Get(e.Id).Curse)
+      .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} For {e.FightsLeft} more won fights.")).ToList();
+    List<(string, string)> curses = Effects.Current.Where(e => Effects.Get(e.Id).Curse)
+      .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} Until a curse is lifted.")).ToList();
+    List<(string, string)> hired = Effects.HiredUnits.Select(h => (h.Unit.Name, $"Hired for {h.FightsLeft} more won fights.")).ToList();
+
+    List<TradePanel.Section> sections = [new TradePanel.Section("Relics", owned.Count == 0 ? "None yet. Elites, treasure and some events give them." : "", [], owned)];
+    if (effects.Count > 0)
+      sections.Add(new TradePanel.Section("Effects", "", [], effects));
+    if (curses.Count > 0)
+      sections.Add(new TradePanel.Section("Curses", "", [], curses));
+    if (hired.Count > 0)
+      sections.Add(new TradePanel.Section("Hired units", "", [], hired));
+    _trade.Open("Relics and effects", $"You have {owned.Count} of {Relics.All.Length} relics.", sections, "Close", CloseTrade);
   }
 
   private void UpdateRelicsButton()
   {
-    _relicsButton.Text = $"Relics {Relics.Owned.Count}";
+    _relicsButton.Text = Effects.HasCurse ? $"Relics {Relics.Owned.Count}, cursed" : $"Relics {Relics.Owned.Count}";
   }
 
   // A shop on the map sells a few units of its section. The first visit counts as finishing the place.
@@ -477,6 +582,11 @@ public partial class World : Node2D
     if (!place.Completed)
       CompleteLevel();
     Hub.Advance(Map);
+    if (place.HasBattle)
+    {
+      foreach (UnitInfo leaving in Effects.FightWon())
+        _decksHandler.RemoveUnit(leaving);
+    }
   }
 
   // ---- Level
@@ -565,6 +675,8 @@ public partial class World : Node2D
     if (!keepPlacement)
       _decksHandler.LoadBeforeLevel();
     _board.SpawnLevel(_activeLevel.Terrains[_gauntletIndex], _activeLevel.Props[_gauntletIndex], _activeLevel.Units[_gauntletIndex]);
+    if (!_testing)
+      Effects.ApplySetup(_board);
     ShowButtons(_startButton, _quitButton);
   }
 

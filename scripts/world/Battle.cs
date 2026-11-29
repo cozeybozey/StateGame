@@ -62,6 +62,7 @@ public class Battle
 
     Relics.ApplyBattleStart(_board);
     LevelRules.ApplyBattleStart(_board, Rules);
+    Effects.ApplyBattleStart(_board);
 
     _tick = 0;
     _tickAccumulator = 0;

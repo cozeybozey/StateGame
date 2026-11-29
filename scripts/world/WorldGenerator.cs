@@ -31,6 +31,8 @@ public class WorldGenerator
   private readonly Random _rng;
   private readonly LevelGenerator _levelGenerator;
   private readonly LevelStore _levelStore = new();
+  // Events already used per section, so a section's events differ while there are enough
+  private readonly Dictionary<int, HashSet<string>> _usedEvents = new();
 
   public WorldGenerator(Random rng)
   {
@@ -75,10 +77,10 @@ public class WorldGenerator
 
   // What each row of a tier holds, from the hub outwards. A tier opens with fights, so the recruit camps
   // cannot all be visited right away, and every path through a tier passes at least two fights.
-  // From tier 2 on the middle row also has an elite, and sometimes treasure instead of the shop.
+  // The middle row also has an event, and from tier 2 on an elite and sometimes treasure instead of the shop.
   private List<string>[] TierRows(int tier) => tier == 0
-    ? [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, LevelKind.Shop], [LevelKind.Fight]]
-    : [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, _rng.NextDouble() < TreasureChance ? LevelKind.Treasure : LevelKind.Shop, LevelKind.Elite], [LevelKind.Fight, LevelKind.Fight]];
+    ? [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, LevelKind.Shop, LevelKind.Event], [LevelKind.Fight]]
+    : [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, _rng.NextDouble() < TreasureChance ? LevelKind.Treasure : LevelKind.Shop, LevelKind.Elite, LevelKind.Event], [LevelKind.Fight, LevelKind.Fight]];
 
   private const double TreasureChance = 0.3;
   // Part of an elite's units that are upgraded
@@ -150,6 +152,7 @@ public class WorldGenerator
           LevelKind.Recruit => MakePlace(id, "Recruit camp", kind, section, tier, layer, index, PickUnits(pool), [], 0),
           LevelKind.Elite => CreateElite(id, section, tier, layer, index),
           LevelKind.Treasure => MakePlace(id, "Treasure", kind, section, tier, layer, index, [], [], 0),
+          LevelKind.Event => CreateEvent(id, section, tier, layer, index),
           _ => MakePlace(id, "Shop", kind, section, tier, layer, index, PickUnits(pool), [], 0),
         };
         levels[id] = place;
@@ -200,6 +203,17 @@ public class WorldGenerator
     LevelInfo fight = MakePlace(id, designed.Name, LevelKind.Fight, section, tier, layer, index, [], [board], CoinsPerWin + tier * CoinsPerTier);
     fight.Rules = designed.Rules.ToList();
     return fight;
+  }
+
+  private LevelInfo CreateEvent(string id, int section, int tier, int layer, int index)
+  {
+    if (!_usedEvents.ContainsKey(section))
+      _usedEvents[section] = new();
+    EventInfo picked = Events.Pick(section, _rng, _usedEvents[section]);
+    _usedEvents[section].Add(picked.Id);
+    LevelInfo place = MakePlace(id, picked.Title, LevelKind.Event, section, tier, layer, index, [], [], 0);
+    place.EventId = picked.Id;
+    return place;
   }
 
   // A fight of the tier made harder: some of its units are upgraded and it gets a rule. Beating it gives a relic.

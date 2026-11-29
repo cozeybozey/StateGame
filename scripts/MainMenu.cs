@@ -279,6 +279,7 @@ public partial class MainMenu : Control
             { "gauntlet", level.Value.Gauntlet },
             { "tournament", level.Value.Tournament },
             { "kind", level.Value.Kind },
+            { "event", level.Value.EventId },
             { "rules", new Godot.Collections.Array(level.Value.Rules.Select(r => Variant.From(r))) },
             { "tier", level.Value.Tier },
             { "rewards", rewardsList },
@@ -304,6 +305,7 @@ public partial class MainMenu : Control
     saveData["amountOfNodesPerLayerPerSection"] = amountOfNodesPerLayerPerSection;
     saveData["coins"] = _world.Coins;
     saveData["hub"] = _world.Hub.Save();
+    saveData["effects"] = Effects.Save();
     saveData["relics"] = new Godot.Collections.Array(Relics.Owned.Select(r => Variant.From(r)));
 
     // Write to file
@@ -447,6 +449,7 @@ public partial class MainMenu : Control
       {
         loaded.Kind = levelData["kind"].AsString();
         loaded.Tier = levelData["tier"].AsInt32();
+        loaded.EventId = levelData.ContainsKey("event") ? levelData["event"].AsString() : "";
         if (levelData.ContainsKey("rules"))
           loaded.Rules = levelData["rules"].AsGodotArray().Select(r => r.AsString()).ToList();
       }
@@ -463,6 +466,10 @@ public partial class MainMenu : Control
     }
 
     _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins);
+    if (saveData.ContainsKey("effects"))
+      Effects.Load(saveData["effects"].AsGodotDictionary());
+    else
+      Effects.Clear();
     Relics.Owned.Clear();
     if (saveData.ContainsKey("relics"))
       Relics.Owned.UnionWith(saveData["relics"].AsGodotArray().Select(r => r.AsString()));

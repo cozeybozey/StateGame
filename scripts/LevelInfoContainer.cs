@@ -168,15 +168,15 @@ public partial class LevelInfoContainer : PanelContainer
     _startLevelButton.Text = levelInfo.Kind switch
     {
       LevelKind.Hub => "Open hub",
-      LevelKind.Recruit or LevelKind.Shop or LevelKind.Treasure => "Visit",
+      LevelKind.Recruit or LevelKind.Shop or LevelKind.Treasure or LevelKind.Event => "Visit",
       _ => levelInfo.Completed ? "Replay level" : "Start level",
     };
     _unitsLabel.Visible = levelInfo.HasBattle;
     _unitsPanel.Visible = levelInfo.HasBattle;
-    _rewardsLabel.Visible = levelInfo.Kind != LevelKind.Hub;
-    _rewardsPanel.Visible = levelInfo.Kind != LevelKind.Hub;
+    _rewardsLabel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
+    _rewardsPanel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
 
-    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
+    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Event ? "Event" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];
     tags.AddRange(levelInfo.Rules.Select(r => $"Rule: {LevelRules.Get(r).Name}, {LevelRules.Get(r).Description}"));
     if (levelInfo.Tournament)
