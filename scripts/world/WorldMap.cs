@@ -233,19 +233,41 @@ public partial class WorldMap : Panel
     button.AddThemeStyleboxOverride("pressed", GamePalette.Box(background.Darkened(0.2f), Colors.White, borderWidth, 14));
   }
 
+  // Opens the section's places next to the hub
+  public void OpenSection(int section)
+  {
+    LevelInfo hub = Levels.Values.First(l => l.Kind == LevelKind.Hub);
+    foreach (string id in hub.NextNodes)
+    {
+      LevelInfo place = Levels[id];
+      if (place.LevelSection != section || place.Unlocked)
+        continue;
+      place.Unlocked = true;
+      if (_buttons.TryGetValue(id, out Button? button))
+      {
+        button.Visible = true;
+        ConnectTo(hub, place);
+      }
+    }
+  }
+
+  // Lines only lead to places that are unlocked
   private void ConnectToNextLevels(LevelInfo level)
   {
     foreach (string nextNodeId in level.NextNodes)
-    {
-      LevelInfo next = Levels[nextNodeId];
-      Line2D line = new();
-      line.Points = [GetLevelPosition(level), GetLevelPosition(next)];
-      line.Width = 3.0f;
-      line.Antialiased = true;
-      line.DefaultColor = new Color(GamePalette.Section(next.LevelSection), 0.6f);
-      AddChild(line);
-      MoveChild(line, 0); // Make sure lines appear behind buttons
-    }
+      if (Levels[nextNodeId].Unlocked)
+        ConnectTo(level, Levels[nextNodeId]);
+  }
+
+  private void ConnectTo(LevelInfo level, LevelInfo next)
+  {
+    Line2D line = new();
+    line.Points = [GetLevelPosition(level), GetLevelPosition(next)];
+    line.Width = 3.0f;
+    line.Antialiased = true;
+    line.DefaultColor = new Color(GamePalette.Section(next.LevelSection), 0.6f);
+    AddChild(line);
+    MoveChild(line, 0); // Make sure lines appear behind buttons
   }
 
   private void AddSectionLabels()

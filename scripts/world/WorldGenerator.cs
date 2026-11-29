@@ -174,11 +174,10 @@ public class WorldGenerator
       }).ToList();
     }).ToArray();
 
-    // The previous tier's gatekeeper (or the hub) opens every place of the first row
+    // The previous tier's gatekeeper opens every place of the first row. After the hub they open when you
+    // first talk to the section's character (see WorldMap.OpenSection).
     foreach (LevelInfo before in previous)
       before.NextNodes.AddRange(rows[0].Select(place => place.Id));
-    if (previous.Any(before => before.Kind == LevelKind.Hub))
-      rows[0].ForEach(place => place.Unlocked = true);
     for (int row = 1; row < rows.Length; row++)
       ConnectRows(rows[row - 1], rows[row]);
     return rows;

@@ -74,8 +74,9 @@ public class Hub
       .Where(l => l.Unlocked && l.Kind != LevelKind.Hub)
       .Select(l => l.LevelSection)
       .ToHashSet();
+    // Before any section is open, the hub sells from all of them
     List<UnitInfo> pool = new LevelStore().Levels
-      .Where(l => reached.Contains(l.Section))
+      .Where(l => reached.Count == 0 ? l.Section >= 0 : reached.Contains(l.Section))
       .SelectMany(l => l.Units.Cast<UnitInfo>())
       .Where(u => u != null && u.Stage <= maxStage)
       .DistinctBy(u => u.Id)

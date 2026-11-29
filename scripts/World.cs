@@ -636,9 +636,10 @@ public partial class World : Node2D
       TalkTo(Array.IndexOf(HubArea.SectionNpcs, building));
   }
 
-  // A section's character gives its quests one at a time, and rewards each one you bring back
+  // A section's character opens the section's first places, gives its quests one at a time, and rewards each one you bring back
   private void TalkTo(int section)
   {
+    Map.OpenSection(section);
     Questline line = Quests.Line(section);
     Quest? quest = Quests.CurrentQuest(section);
     string Say(string text) => $"{line.Npc}: \"{Quests.Say(text, BossName(section))}\"";
