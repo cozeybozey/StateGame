@@ -218,12 +218,15 @@ public partial class MainMenu : Control
             UnitInfo unit = level.Value.Units[gauntletIndex][x, y];
             if (unit != null)
             {
-              unitsGrid.Add(new Godot.Collections.Dictionary()
+              Godot.Collections.Dictionary unitEntry = new()
               {
                   { "x", x },
                   { "y", y },
                   { "id", unit.Id },
-              });
+              };
+              if (unit.Upgraded)
+                unitEntry["upgraded"] = true;
+              unitsGrid.Add(unitEntry);
             }
 
             // Save terrain
@@ -276,6 +279,7 @@ public partial class MainMenu : Control
             { "gauntlet", level.Value.Gauntlet },
             { "tournament", level.Value.Tournament },
             { "kind", level.Value.Kind },
+            { "rules", new Godot.Collections.Array(level.Value.Rules.Select(r => Variant.From(r))) },
             { "tier", level.Value.Tier },
             { "rewards", rewardsList },
             { "coinsReward", level.Value.CoinsReward},
@@ -300,6 +304,7 @@ public partial class MainMenu : Control
     saveData["amountOfNodesPerLayerPerSection"] = amountOfNodesPerLayerPerSection;
     saveData["coins"] = _world.Coins;
     saveData["hub"] = _world.Hub.Save();
+    saveData["relics"] = new Godot.Collections.Array(Relics.Owned.Select(r => Variant.From(r)));
 
     // Write to file
     string json = Json.Stringify(saveData, "\t");
@@ -382,7 +387,7 @@ public partial class MainMenu : Control
           int x = unitData["x"].AsInt32();
           int y = unitData["y"].AsInt32();
           string id = unitData["id"].AsString();
-          grid[x, y] = GlobalConstants.UnitsData[id];
+          grid[x, y] = unitData.ContainsKey("upgraded") && unitData["upgraded"].AsBool() ? GlobalConstants.UnitsData[id].Upgrade() : GlobalConstants.UnitsData[id];
         }
         units.Add(grid);
       }
@@ -442,6 +447,8 @@ public partial class MainMenu : Control
       {
         loaded.Kind = levelData["kind"].AsString();
         loaded.Tier = levelData["tier"].AsInt32();
+        if (levelData.ContainsKey("rules"))
+          loaded.Rules = levelData["rules"].AsGodotArray().Select(r => r.AsString()).ToList();
       }
       else
         ReadOldPlace(loaded);
@@ -456,6 +463,9 @@ public partial class MainMenu : Control
     }
 
     _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins);
+    Relics.Owned.Clear();
+    if (saveData.ContainsKey("relics"))
+      Relics.Owned.UnionWith(saveData["relics"].AsGodotArray().Select(r => r.AsString()));
     _world.Hub = saveData.ContainsKey("hub") ? Hub.Load(saveData["hub"].AsGodotDictionary()) : new Hub();
     if (!saveData.ContainsKey("hub"))
     {

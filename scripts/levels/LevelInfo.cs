@@ -1,13 +1,15 @@
 using Godot;
 using System.Collections.Generic;
 
-// What a place on the world map is. Only fights, gatekeepers and bosses have a battle.
+// What a place on the world map is. Only fights, elites, gatekeepers and bosses have a battle.
 public static class LevelKind
 {
   public const string Hub = "hub";
   public const string Fight = "fight";
   public const string Recruit = "recruit";
   public const string Shop = "shop";
+  public const string Elite = "elite";
+  public const string Treasure = "treasure";
   public const string Gatekeeper = "gatekeeper";
   public const string Boss = "boss";
 }
@@ -17,7 +19,9 @@ public partial class LevelInfo : RefCounted
   public string Kind { get; set; } = LevelKind.Fight;
   // Counted from 0; the bosses are in tier WorldGenerator.NumTiers
   public int Tier { get; set; }
-  public bool HasBattle => Kind is LevelKind.Fight or LevelKind.Gatekeeper or LevelKind.Boss;
+  public bool HasBattle => Kind is LevelKind.Fight or LevelKind.Elite or LevelKind.Gatekeeper or LevelKind.Boss;
+  // Ids from LevelRules that apply in its battles
+  public List<string> Rules { get; set; } = new();
 
 	public string Id { get; set; }
 	public string Name { get; set; }

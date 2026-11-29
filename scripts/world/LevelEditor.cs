@@ -32,6 +32,8 @@ public partial class LevelEditor : PanelContainer
   private OptionButton _layerButton = null!;
   private OptionButton _roundButton = null!;
   private LineEdit _search = null!;
+  private CheckBox _upgradedToggle = null!;
+  private MenuButton _rulesButton = null!;
   private Control _brushRow = null!;
   private OptionButton _brushSizeButton = null!;
   private VBoxContainer _unitList = null!;
@@ -68,6 +70,7 @@ public partial class LevelEditor : PanelContainer
     _brushRow = GetNode<Control>("Content/BrushRow");
     _brushSizeButton = GetNode<OptionButton>("Content/BrushRow/Size");
     _unitList = GetNode<VBoxContainer>("Content/Scroll/Lists/Units");
+    CreateRulesAndUpgradeControls();
     _terrainList = GetNode<VBoxContainer>("Content/Scroll/Lists/Terrain");
     _propList = GetNode<VBoxContainer>("Content/Scroll/Lists/Props");
     _status = GetNode<Label>("Content/Status");
@@ -210,6 +213,10 @@ public partial class LevelEditor : PanelContainer
     _sectionButton.Select(level.Section + 1);
     _layerButton.Select(_layerButton.GetItemIndex(level.Layer));
     _roundButton.Select(_roundButton.GetItemIndex(level.Round));
+    PopupMenu rules = _rulesButton.GetPopup();
+    for (int i = 0; i < rules.ItemCount; i++)
+      rules.SetItemChecked(i, level.Rules.Contains(LevelRules.All[i].Id));
+    ShowRulesText();
     _deleteButton.Disabled = _levelId == "" || WorldGenerator.IsBossLevel(_levelId);
     SelectCurrentLevel();
 
@@ -260,6 +267,7 @@ public partial class LevelEditor : PanelContainer
       Section = _sectionButton.Selected - 1,
       Layer = _layerButton.GetSelectedId(),
       Round = _roundButton.GetSelectedId(),
+      Rules = SelectedRules(),
       Units = _board.GetUnits(playerSide: false),
     };
     foreach (Vector2I cell in Board.Cells)
@@ -280,7 +288,7 @@ public partial class LevelEditor : PanelContainer
     DesignedLevel level = ReadLevel();
     IEnumerable<string> cells = Board.Cells
       .Select(c => $"{level.Units[c.X, c.Y]?.Id},{level.Terrain[c.X, c.Y]?.Id},{level.Props[c.X, c.Y]?.Id}");
-    return $"{level.Name}|{level.Section}|{level.Layer}|{level.Round}|{string.Join(";", cells)}";
+    return $"{level.Name}|{level.Section}|{level.Layer}|{level.Round}|{string.Join(",", level.Rules)}|{string.Join(";", cells)}";
   }
 
   private void ConfirmDiscard(Action onConfirmed, Action onCanceled)
@@ -421,6 +429,7 @@ public partial class LevelEditor : PanelContainer
     _terrainList.Visible = tool == Tool.Terrain;
     _propList.Visible = tool == Tool.Props;
     _search.Visible = tool == Tool.Units;
+    _upgradedToggle.Visible = tool == Tool.Units;
     _brushRow.Visible = tool != Tool.Units;
 
     // While drawing, the mouse neither drags units nor selects cells
@@ -441,6 +450,48 @@ public partial class LevelEditor : PanelContainer
     }
     foreach (Vector2I cell in Board.Cells)
       Erase(cell);
+  }
+
+  // A menu of level rules under the place row, and a toggle to place upgraded units under the search field
+  private void CreateRulesAndUpgradeControls()
+  {
+    Control place = GetNode<Control>("Content/Place");
+    _rulesButton = new MenuButton { Text = "Rules: none", Flat = false, TooltipText = "Rules work like relics for the enemy" };
+    PopupMenu rules = _rulesButton.GetPopup();
+    rules.HideOnCheckableItemSelection = false;
+    for (int i = 0; i < LevelRules.All.Length; i++)
+    {
+      rules.AddCheckItem(LevelRules.All[i].Name, i);
+      rules.SetItemTooltip(i, LevelRules.All[i].Description);
+    }
+    rules.IdPressed += id =>
+    {
+      rules.SetItemChecked((int)id, !rules.IsItemChecked((int)id));
+      ShowRulesText();
+    };
+    place.GetParent().AddChild(_rulesButton);
+    place.GetParent().MoveChild(_rulesButton, place.GetIndex() + 1);
+
+    _upgradedToggle = new CheckBox { Text = "Place upgraded units", TooltipText = "Upgraded units have half again as much health and 1 more damage" };
+    _upgradedToggle.Toggled += upgraded =>
+    {
+      foreach (UnitGui row in _unitList.GetChildren().Cast<UnitGui>())
+        row.Info = upgraded ? GlobalConstants.UnitsData[row.Info.Id].Upgrade() : GlobalConstants.UnitsData[row.Info.Id];
+    };
+    _search.GetParent().AddChild(_upgradedToggle);
+    _search.GetParent().MoveChild(_upgradedToggle, _search.GetIndex() + 1);
+  }
+
+  private List<string> SelectedRules()
+  {
+    PopupMenu rules = _rulesButton.GetPopup();
+    return Enumerable.Range(0, rules.ItemCount).Where(rules.IsItemChecked).Select(i => LevelRules.All[i].Id).ToList();
+  }
+
+  private void ShowRulesText()
+  {
+    List<string> names = SelectedRules().Select(id => LevelRules.Get(id).Name).ToList();
+    _rulesButton.Text = names.Count == 0 ? "Rules: none" : $"Rules: {string.Join(", ", names)}";
   }
 
   private void FillUnits()

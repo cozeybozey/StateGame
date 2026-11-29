@@ -16,6 +16,7 @@ public partial class World : Node2D
   public Hub Hub { get; set; } = new();
 
   private const int StartingCoins = 100;
+  private const int TreasureCoins = 100;
 
   private readonly Random _rng = new Random();
   private Board _board = null!;
@@ -50,6 +51,7 @@ public partial class World : Node2D
   private TradePanel _trade = null!;
   private HubArea _hubArea = null!;
   private BoardSelection _selection = null!;
+  private Button _relicsButton = null!;
   private BattleStats _stats = null!;
   private ColorRect _dimmer = null!;
   private DecksHandler _decksHandler = null!;
@@ -80,6 +82,7 @@ public partial class World : Node2D
 
     new WorldGenerator(_rng).Generate(Map.Levels, Map.NodesPerLayer);
     UpdateCoins(StartingCoins);
+    Relics.Owned.Clear();
     Hub.Restock(Map);
     Hub.RefreshScoutOffer(Map);
     BuildMap();
@@ -112,6 +115,10 @@ public partial class World : Node2D
     _surrenderButton = bottomUi.GetNode<Button>("SurrenderButton");
     _startButton = bottomUi.GetNode<Button>("StartButton");
     _quitButton = bottomUi.GetNode<Button>("QuitButton");
+    _relicsButton = UiHelpers.MakeButton("Relics 0");
+    _relicsButton.Pressed += ShowRelics;
+    bottomUi.AddChild(_relicsButton);
+    bottomUi.MoveChild(_relicsButton, _worldMapButton.GetIndex());
   }
 
   private void CreateBoardAndBattle()
@@ -208,6 +215,7 @@ public partial class World : Node2D
   // Called after the map's levels were replaced by those of a save file
   public void LoadLevels()
   {
+    UpdateRelicsButton();
     if (_hubArea.Active)
       LeaveHub();
     _levelInfo.ClearInfo();
@@ -261,6 +269,8 @@ public partial class World : Node2D
       VisitRecruitCamp(level);
     else if (level.Kind == LevelKind.Shop)
       VisitShop(level);
+    else if (level.Kind == LevelKind.Treasure)
+      OpenTreasure(level);
     else if (!_decksHandler.HasSelectedDeck)
       _popup.ShowMessage("Create or select a deck first, so you have units to fight with.", ("Okay", _popup.Close));
     else
@@ -292,6 +302,58 @@ public partial class World : Node2D
       _decksHandler.AddUnit(unit);
       FinishPlace(camp);
     }, "Recruit");
+  }
+
+  // Treasure gives a relic the first time, or coins when every relic is owned
+  private void OpenTreasure(LevelInfo treasure)
+  {
+    if (treasure.Completed)
+    {
+      _popup.ShowMessage("The chest is empty.", ("Okay", _popup.Close));
+      return;
+    }
+
+    FinishPlace(treasure);
+    RelicInfo? relic = Relics.Offer(treasure.LevelSection, 1, _rng).FirstOrDefault();
+    if (relic == null)
+    {
+      UpdateCoins(TreasureCoins);
+      _popup.ShowMessage($"You found {TreasureCoins} coins.", ("Okay", _popup.Close));
+      return;
+    }
+    Relics.Owned.Add(relic.Id);
+    UpdateRelicsButton();
+    _popup.ShowMessage($"You found a relic: {relic.Name}\n{relic.Description}", ("Okay", _popup.Close));
+  }
+
+  // An elite pays with a choice of two relics
+  private void OfferRelics(LevelInfo level, Action done)
+  {
+    List<RelicInfo> offer = Relics.Offer(level.LevelSection, 2, _rng);
+    if (offer.Count == 0)
+    {
+      done();
+      return;
+    }
+    string text = string.Join("\n", offer.Select(r => $"{r.Name}: {r.Description}"));
+    _popup.ShowMessage($"Elite beaten! Choose a relic.\n\n{text}", offer.Select(r => (r.Name, (Action)(() =>
+    {
+      Relics.Owned.Add(r.Id);
+      UpdateRelicsButton();
+      done();
+    }))).ToArray());
+  }
+
+  private void ShowRelics()
+  {
+    List<(string, string)> owned = Relics.All.Where(r => Relics.Has(r.Id)).Select(r => (r.Name, r.Description)).ToList();
+    _trade.Open("Relics", owned.Count == 0 ? "You have no relics yet. Elites and treasure give them." : $"You have {owned.Count} of {Relics.All.Length} relics.",
+      [new TradePanel.Section("", "", [], owned)], "Close", CloseTrade);
+  }
+
+  private void UpdateRelicsButton()
+  {
+    _relicsButton.Text = $"Relics {Relics.Owned.Count}";
   }
 
   // A shop on the map sells a few units of its section. The first visit counts as finishing the place.
@@ -599,6 +661,7 @@ public partial class World : Node2D
     _playerUnitsBeforeBattle = _board.GetUnits(playerSide: true);
     _gridOverlay.SetInteractionLocked(true);
     ShowButtons(_pauseButton, _surrenderButton);
+    _battle.Rules = _activeLevel.Rules;
     _battle.Start();
 
     // Immediately win or lose when you or the enemy has no units
@@ -702,6 +765,14 @@ public partial class World : Node2D
 
     bool firstWin = !_activeLevel.Completed;
     int coins = firstWin ? _activeLevel.CoinsReward : _activeLevel.CoinsReward / 2;
+    if (_activeLevel.Kind == LevelKind.Elite && firstWin)
+    {
+      UpdateCoins(coins);
+      FinishPlace(_activeLevel);
+      OfferRelics(_activeLevel, () => LeaveLevel());
+      return;
+    }
+
     if (_activeLevel.Kind == LevelKind.Fight || !firstWin)
     {
       if (_activeLevel.Tournament)

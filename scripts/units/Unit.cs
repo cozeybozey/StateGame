@@ -62,6 +62,18 @@ public partial class Unit : GridEntity
     _actionBar.MaxValue = GlobalConstants.ActionBarSize;
     _actionBar.Visible = Speed > 0;
     ResetActionBar();
+    if (unitInfo.Upgraded)
+      ShowUpgradeBadge();
+  }
+
+  // A small gold star in the unit's top-right corner
+  private void ShowUpgradeBadge()
+  {
+    Vector2 corner = new Vector2(GetPixelSize().X / 2 - 7, -GetPixelSize().Y / 2 + 7);
+    Vector2[] points = new Vector2[10];
+    for (int i = 0; i < points.Length; i++)
+      points[i] = corner + Vector2.FromAngle(-Mathf.Pi / 2 + i * Mathf.Pi / 5) * (i % 2 == 0 ? 6 : 2.6f);
+    AddChild(new Polygon2D { Polygon = points, Color = GamePalette.Gold, ZIndex = 20 });
   }
 
   // The action bar mirrors the health bar along the bottom edge
@@ -440,6 +452,7 @@ public partial class Unit : GridEntity
     {
       Targeting = StartUnitInfo.Targeting,
       ScorePlacement = StartUnitInfo.ScorePlacement,
+      Upgraded = StartUnitInfo.Upgraded,
     };
 	}
 

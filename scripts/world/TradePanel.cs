@@ -2,12 +2,13 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// A window over the board with lists of units to buy, sell or pick, used by the hub and by shops on the map.
+// A window over the board with lists of units to buy, sell or pick, and of plain entries like relics.
+// The hub, the shops on the map and the relic list use it.
 // Whoever opens it builds its sections, and builds them again after every change.
 public partial class TradePanel : PanelContainer
 {
   public record Row(UnitInfo Unit, string Note, string Action, bool Enabled, Action OnPressed);
-  public record Section(string Title, string Hint, List<Row> Rows);
+  public record Section(string Title, string Hint, List<Row> Rows, List<(string Name, string Text)>? Entries = null);
 
   private Label _title = null!;
   private Label _subtitle = null!;
@@ -61,11 +62,17 @@ public partial class TradePanel : PanelContainer
   {
     VBoxContainer box = new();
     box.AddThemeConstantOverride("separation", 4);
-    box.AddChild(new Label { Text = section.Title, ThemeTypeVariation = "ValueLabel" });
+    if (section.Title != "")
+      box.AddChild(new Label { Text = section.Title, ThemeTypeVariation = "ValueLabel" });
     if (section.Hint != "")
       box.AddChild(new Label { Text = section.Hint, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
     foreach (Row row in section.Rows)
       box.AddChild(MakeRow(row));
+    foreach ((string name, string text) in section.Entries ?? [])
+    {
+      box.AddChild(new Label { Text = name, ThemeTypeVariation = "ValueLabel" });
+      box.AddChild(new Label { Text = text, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
+    }
     return box;
   }
 

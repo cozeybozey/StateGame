@@ -359,8 +359,10 @@ public partial class DecksHandler : PanelContainer
       SwitchDeck(_selectedDeck);
   }
 
+  // The collection holds the plain units; an upgraded enemy unit joins as its plain version
   public void AddUnit(UnitInfo unitInfo)
   {
+    unitInfo = GlobalConstants.UnitsData[unitInfo.Id];
     if (AmountPerUnit.ContainsKey(unitInfo.Id))
       AmountPerUnit[unitInfo.Id]++;
     else

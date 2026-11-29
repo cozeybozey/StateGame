@@ -398,6 +398,8 @@ public class Board
     {
       RemoveUnit(unit);
       RemovedUnits.Add(unit);
+      if (InBattle)
+        Relics.OnUnitDied(unit, Units);
       UnitDied?.Invoke();
     }
     else if (entity is Terrain terrain)

@@ -17,6 +17,8 @@ public class DesignedLevel
 
   // Rounds of a tournament share their place in the world and are fought one after another. 0 is a single level.
   public int Round = 0;
+  // Ids from LevelRules
+  public List<string> Rules = new();
   public UnitInfo[,] Units = new UnitInfo[GlobalConstants.GridSize.X, GlobalConstants.GridSize.Y];
 
   // Cells without an entry have the section's base terrain, or no prop
@@ -80,8 +82,10 @@ public class LevelStore
     foreach (Dictionary unit in data["units"].AsGodotArray())
     {
       if (GlobalConstants.UnitsData.TryGetValue(unit["name"].AsString(), out UnitInfo unitInfo))
-        level.Units[unit["x"].AsInt32(), unit["y"].AsInt32()] = unitInfo;
+        level.Units[unit["x"].AsInt32(), unit["y"].AsInt32()] = unit.ContainsKey("upgraded") && unit["upgraded"].AsBool() ? unitInfo.Upgrade() : unitInfo;
     }
+    if (data.ContainsKey("rules"))
+      level.Rules = data["rules"].AsGodotArray().Select(r => r.AsString()).ToList();
     ReadCells(data, "terrain", GlobalConstants.TerrainsData, level.Terrain);
     ReadCells(data, "props", GlobalConstants.PropsData, level.Props);
     return level;
@@ -95,7 +99,12 @@ public class LevelStore
       for (int x = 0; x < GlobalConstants.GridSize.X; x++)
       {
         if (level.Units[x, y] != null)
-          units.Add(new Dictionary { { "x", x }, { "y", y }, { "name", level.Units[x, y].Id } });
+        {
+          Dictionary unit = new Dictionary { { "x", x }, { "y", y }, { "name", level.Units[x, y].Id } };
+          if (level.Units[x, y].Upgraded)
+            unit["upgraded"] = true;
+          units.Add(unit);
+        }
       }
     }
 
@@ -114,6 +123,10 @@ public class LevelStore
       data["section"] = level.Section;
       data["layer"] = level.Layer;
     }
+    if (level.Rules.Count > 0)
+      data["rules"] = new Array(level.Rules.Select(r => Variant.From(r)));
+    else
+      data.Remove("rules");
     if (level.Round > 0 && level.Section != DesignedLevel.NoSection)
       data["round"] = level.Round;
     else

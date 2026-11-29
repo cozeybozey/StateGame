@@ -1,6 +1,7 @@
 using Godot;
 using Godot.NativeInterop;
 using System;
+using System.Linq;
 
 public partial class LevelInfoContainer : PanelContainer
 {
@@ -61,10 +62,10 @@ public partial class LevelInfoContainer : PanelContainer
         foreach (UnitInfo unit in grid)
         {
           if (unit == null) continue;
-          if (unitCounts.ContainsKey(unit.Id))
-            unitCounts[unit.Id] = (unit, unitCounts[unit.Id].count + 1);
+          if (unitCounts.ContainsKey(unit.Name))
+            unitCounts[unit.Name] = (unit, unitCounts[unit.Name].count + 1);
           else
-            unitCounts[unit.Id] = (unit, 1);
+            unitCounts[unit.Name] = (unit, 1);
         }
 
         foreach (var entry in unitCounts.Values)
@@ -86,10 +87,10 @@ public partial class LevelInfoContainer : PanelContainer
         foreach (UnitInfo unit in grid)
         {
           if (unit == null) continue;
-          if (unitCounts.ContainsKey(unit.Id))
-            unitCounts[unit.Id] = (unit, unitCounts[unit.Id].count + 1);
+          if (unitCounts.ContainsKey(unit.Name))
+            unitCounts[unit.Name] = (unit, unitCounts[unit.Name].count + 1);
           else
-            unitCounts[unit.Id] = (unit, 1);
+            unitCounts[unit.Name] = (unit, 1);
         }
       }
 
@@ -167,7 +168,7 @@ public partial class LevelInfoContainer : PanelContainer
     _startLevelButton.Text = levelInfo.Kind switch
     {
       LevelKind.Hub => "Open hub",
-      LevelKind.Recruit or LevelKind.Shop => "Visit",
+      LevelKind.Recruit or LevelKind.Shop or LevelKind.Treasure => "Visit",
       _ => levelInfo.Completed ? "Replay level" : "Start level",
     };
     _unitsLabel.Visible = levelInfo.HasBattle;
@@ -175,8 +176,9 @@ public partial class LevelInfoContainer : PanelContainer
     _rewardsLabel.Visible = levelInfo.Kind != LevelKind.Hub;
     _rewardsPanel.Visible = levelInfo.Kind != LevelKind.Hub;
 
-    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
+    string type = levelInfo.Kind == LevelKind.Hub ? "Market, Scout" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];
+    tags.AddRange(levelInfo.Rules.Select(r => $"Rule: {LevelRules.Get(r).Name}, {LevelRules.Get(r).Description}"));
     if (levelInfo.Tournament)
       tags.Add($"Submit {levelInfo.Units.Count} decks without shared units");
     if (levelInfo.Completed)

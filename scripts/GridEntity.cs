@@ -268,7 +268,13 @@ public partial class GridEntity : Node2D
       effectiveAmount = damageTaken;
       if (Health <= 0)
       {
-        Die();
+        if (this is Unit self && Relics.SavedByHalo(self))
+        {
+          Health = 1;
+          SpawnFloatingText("Saved by the Halo", GamePalette.Gold);
+        }
+        else
+          Die();
       }
     }
     else

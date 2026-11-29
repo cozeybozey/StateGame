@@ -180,6 +180,10 @@ public partial class WorldMap : Panel
       return "Recruit";
     if (level.Kind == LevelKind.Shop)
       return "Shop";
+    if (level.Kind == LevelKind.Treasure)
+      return "Treasure";
+    if (level.Kind == LevelKind.Elite)
+      return "Elite";
     if (level.Boss)
       return $"BOSS\n{level.Name}";
     if (WorldGenerator.IsGatekeeper(level))
@@ -200,7 +204,7 @@ public partial class WorldMap : Panel
     if (!open)
       color = GamePalette.Border;
     bool selected = level == SelectedLevel;
-    int borderWidth = level.Boss || level.Gauntlet || WorldGenerator.IsGatekeeper(level) ? 4 : 2;
+    int borderWidth = level.Boss || level.Gauntlet || level.Kind == LevelKind.Elite || WorldGenerator.IsGatekeeper(level) ? 4 : 2;
     Color background = level.Completed ? GamePalette.Panel.Lerp(color, 0.45f) : GamePalette.Panel.Lerp(color, 0.1f);
     Color border = selected ? Colors.White : level.Completed ? new Color(color, 0.6f) : color;
 

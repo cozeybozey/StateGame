@@ -17,6 +17,9 @@ public class Battle
   public bool Running => Playing && !Ended;
 
   public bool Paused = false;
+
+  // The rules of the level being fought, from LevelRules
+  public List<string> Rules = new();
   public double Speed = 1.0;
 
   // Units that became ready on the same tick, acting one by one
@@ -56,6 +59,9 @@ public class Battle
     foreach (Unit unit in _board.Units)
       unit.ResetActionBar();
     _board.HideTurnOrder();
+
+    Relics.ApplyBattleStart(_board);
+    LevelRules.ApplyBattleStart(_board, Rules);
 
     _tick = 0;
     _tickAccumulator = 0;
@@ -240,6 +246,8 @@ public class Battle
 
       Unit revived = _board.SpawnUnit(zombie.GetStartInfo(), zombie.Side, cell.Value, beforeAdd: SetPlayData);
       revived.SpawnFloatingText("Revived", Colors.Green);
+      if (revived.Side && Relics.Has("grave_dirt"))
+        revived.ChangeDamage(2);
     }
 
     foreach (Unit zombie in zombies)

@@ -12,7 +12,8 @@ public partial class Betrayer : Unit
     List<Unit> availableUnits = new List<Unit>();
     foreach (Unit unit in units)
     {
-      if (unit != this && LineOfSight.CanSee(GetOccupiedCells(), unit.OccupiedMainCell, terrainGrid, propsGrid))
+      bool protectedByIronWill = !Side && unit.Side && Relics.Has("iron_will");
+      if (unit != this && !protectedByIronWill && LineOfSight.CanSee(GetOccupiedCells(), unit.OccupiedMainCell, terrainGrid, propsGrid))
         availableUnits.Add(unit);
     }
 

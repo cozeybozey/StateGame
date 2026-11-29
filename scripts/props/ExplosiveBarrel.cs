@@ -16,7 +16,7 @@ public partial class ExplosiveBarrel : Prop
           continue;
 
         Unit unit = unitsGrid[cell.X, cell.Y];
-        if (unit != null && IsInstanceValid(unit))
+        if (unit != null && IsInstanceValid(unit) && !(Side && unit.Side && Relics.Has("blast_padding")))
           unit.ChangeHealth(-Damage, this);
 
         Prop prop = propsGrid[cell.X, cell.Y];
