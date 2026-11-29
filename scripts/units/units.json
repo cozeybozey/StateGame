@@ -1236,7 +1236,20 @@
 		"types": [
 			"rotten"
 		]
+	},
+	"keeper": {
+		"display_name": "The Keeper",
+		"texture": "res://sprites/units/keeper.png",
+		"scene": "res://scenes/units/keeper.tscn",
+		"cells": [[0, 0], [1, 0], [0, 1], [1, 1]],
+		"stage": 10,
+		"cost": 4,
+		"description": "Deal damage to the 3 closest visible enemy units. Gain +1 damage whenever a friendly unit dies.",
+		"health": 45,
+		"damage": 3,
+		"armor": 2,
+		"speed": 5,
+		"rarity": "legendary",
+		"types": []
 	}
-
-
 }

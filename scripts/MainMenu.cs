@@ -476,10 +476,8 @@ public partial class MainMenu : Control
     if (saveData.ContainsKey("quests"))
       Quests.Load(saveData["quests"].AsGodotDictionary());
     else
-    {
       Quests.Clear();
-      Quests.MarkOldPlaces(_world.Map.Levels.Values);
-    }
+    Quests.MarkPlaces(_world.Map.Levels.Values);
     if (saveData.ContainsKey("effects"))
       Effects.Load(saveData["effects"].AsGodotDictionary());
     else

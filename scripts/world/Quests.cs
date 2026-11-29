@@ -6,6 +6,14 @@ public enum QuestKind
 {
   // Win battles in the section, from the quest's tier on, to find items
   Collect,
+  // Defeat enemy units of some kinds in battles of the section, from the quest's tier on
+  Slay,
+  // Win a battle in the section, from the quest's tier on, while doing something special (a feat)
+  Feat,
+  // Have a unit of a kind among your units
+  Own,
+  // Pay coins to the character
+  Pay,
   // Win the fight marked for the quest
   Fight,
   // Beat the section's boss, which holds the section's legendary unit
@@ -16,48 +24,57 @@ public enum QuestReward { Coins, Unit, Relic, Legendary }
 
 // One quest of a questline. Ask is what the character says when giving it, Found is shown when the quest is done in
 // the world, and Report is what the character says when you come back. "{boss}" stands for the section's boss.
+// Count is how many items, defeated units or coins the quest needs, or the feat's number. Target holds the unit ids
+// for Slay (comma separated) and Own, or the feat for Feat. Items names what is counted.
 public record Quest(string Name, QuestKind Kind, int Tier, QuestReward Reward, string Ask, string Found, string Report,
-  string Item = "", string Items = "", int Count = 0);
+  string Item = "", string Items = "", int Count = 0, string Target = "");
 
-// A section's questline: a character in the hub gives its quests one at a time
-public record Questline(int Section, string Name, string Legendary, string Npc, Quest[] Steps);
+// A section's questline: a character in the hub gives its quests one at a time. Once Reveal quests are handed in,
+// the character knows the legendary unit is behind the trouble.
+public record Questline(int Section, string Name, string Legendary, string Npc, int Reveal, Quest[] Steps);
 
 public static class Quests
 {
+  // Feats
+  public const string Flawless = "flawless";
+  public const string FewSlots = "slots";
+  public const string Fires = "fires";
+
   public static readonly Questline[] Lines =
   [
-    new(0, "The Avatar's grove", "avatar_of_nature", "Fern the druid",
+    new(0, "The Avatar's grove", "avatar_of_nature", "Fern the druid", 3,
     [
       new("Earth samples", QuestKind.Collect, 0, QuestReward.Coins,
         "Something is wrong with the nature of things. I need some samples of earth to look into it. Will you find them for me?",
         "That should be enough earth for Fern.",
-        "This soil is dry to the roots, as if something drank the life out of it. And at night I hear drums.",
-        "earth sample", "earth samples", 3),
-      new("Follow the drums", QuestKind.Fight, 1, QuestReward.Unit,
-        "Follow the drums. Find out who is playing them.",
-        "The drummers were shamans, singing to a circle of totems.",
-        "Shamans feeding totems? Totems carry life somewhere. We need to know where to."),
-      new("Totem shards", QuestKind.Collect, 2, QuestReward.Relic,
-        "Bring me shards of their totems. I can read where the life goes.",
-        "That should be enough shards for Fern.",
-        "Every shard points the same way: to the old grove, and its guardian, the Avatar of Nature.",
-        "totem shard", "totem shards", 3),
-      new("Break the circle", QuestKind.Fight, 3, QuestReward.Unit,
-        "The Avatar is drinking the land dry. Break the great totem circle, so it cannot feed.",
-        "The great circle falls. Far away, something roars.",
-        "It is weaker now, but awake and angry. It went to {boss}."),
+        "This soil is dry to the roots, as if something drank the life out of it. And the elementals have gone wild.",
+        Item: "earth sample", Items: "earth samples", Count: 3),
+      new("Wild elementals", QuestKind.Slay, 1, QuestReward.Unit,
+        "The elementals are attacking anyone they see. Calm 5 of them, and tell me what you find.",
+        "The elementals fall apart. Their cores are hollow, drained like the soil.",
+        "Hollow cores... Something is drinking their life. And at night I hear drums, out where the druids gather.",
+        Items: "elementals", Count: 5, Target: "earth_elemental,water_elemental,fire_elemental"),
+      new("Follow the drums", QuestKind.Fight, 2, QuestReward.Relic,
+        "Follow the drums. Find out who is playing them, and for whom.",
+        "The druids drum to a circle of totems, and every totem points to the old grove.",
+        "The old grove... Its guardian, the Avatar of Nature, is drinking the land dry, and the druids feed it."),
+      new("A druid's welcome", QuestKind.Own, 3, QuestReward.Unit,
+        "The grove only opens for druids. Win one of them over: have a Druid among your units.",
+        "",
+        "With a druid at your side, the grove will let you in. But the Avatar has already gone to {boss}.",
+        Target: "druid"),
       new("Stop the Avatar", QuestKind.Boss, 3, QuestReward.Legendary,
         "End this. Beat {boss} and the Avatar of Nature at the edge of the world.",
         "The Avatar falls, and the land breathes again.",
         "Without all that stolen life, the Avatar is a guardian again. It wants to make things right, and it will fight for you."),
     ]),
-    new(1, "The fallen Archangel", "archangel", "Sister Aurel",
+    new(1, "The fallen Archangel", "archangel", "Sister Aurel", 3,
     [
-      new("Fallen feathers", QuestKind.Collect, 0, QuestReward.Coins,
-        "The light above us flickers. Bring me feathers from the angels you fight, so I can see why.",
-        "That should be enough feathers for Aurel.",
-        "These feathers are burnt at the tips. Angels do not burn themselves. A priest in chains was seen nearby. He may know more.",
-        "burnt feather", "burnt feathers", 3),
+      new("Show mercy", QuestKind.Feat, 0, QuestReward.Coins,
+        "The angels fight without mercy lately. Show them another way: win a fight in Heaven without losing a single unit.",
+        "Not one of yours fell. The angels watch you differently now.",
+        "They talked to me afterwards. Their feathers are burnt at the tips, and they will not say why. A priest in chains was seen nearby.",
+        Target: Flawless),
       new("The chained priest", QuestKind.Fight, 1, QuestReward.Unit,
         "Free the chained priest. I want to hear what he saw.",
         "The priest whispers one word before he faints: \"Archangel.\"",
@@ -65,58 +82,61 @@ public static class Quests
       new("The broken halo", QuestKind.Collect, 2, QuestReward.Relic,
         "Her halo cracked when she started burning her own. Bring me its pieces.",
         "That should be every piece of the halo.",
-        "She broke her halo herself. A halo judges the one who wears it, and she wants no judge.",
-        "halo fragment", "halo fragments", 3),
-      new("The high temple", QuestKind.Fight, 3, QuestReward.Unit,
-        "She hides in the high temple. Clear the way there.",
-        "The temple doors open. Behind them burns a fire that never goes out.",
-        "She stands at {boss}'s side now. Both must fall."),
+        "She broke her halo herself. A halo judges the one who wears it, and the Archangel wants no judge.",
+        Item: "halo fragment", Items: "halo fragments", Count: 3),
+      new("The temple guard", QuestKind.Slay, 3, QuestReward.Unit,
+        "Her templars guard the high temple. Get through 8 of them.",
+        "The temple guard is broken. Behind its doors burns a fire that never goes out.",
+        "She has fled to {boss}'s side. Both must fall.",
+        Items: "templars", Count: 8, Target: "templar"),
       new("Bring her down", QuestKind.Boss, 3, QuestReward.Legendary,
         "Bring her down. Beat {boss} and the Archangel.",
         "The Archangel falls, and her fire goes out.",
         "I mended her halo. She remembers who she was, and she asked to fight with you."),
     ]),
-    new(2, "Project Nuke", "nuke", "Engineer Volt",
+    new(2, "Project Nuke", "nuke", "Engineer Volt", 3,
     [
-      new("Circuit boards", QuestKind.Collect, 0, QuestReward.Coins,
-        "The machines march in step, as if they follow one clock. Bring me circuit boards from their wrecks.",
-        "That should be enough boards for Volt.",
-        "Every board carries the same signal: orders, from one place, counting down.",
-        "circuit board", "circuit boards", 3),
-      new("The command post", QuestKind.Fight, 1, QuestReward.Unit,
-        "Track the signal back. It comes from a command post.",
+      new("Scrap the turrets", QuestKind.Slay, 0, QuestReward.Coins,
+        "The machines march in step, as if they follow one clock. Take down 4 of their turrets, so I can read their chips.",
+        "That should be enough wrecked turrets for Volt.",
+        "Every chip carries the same signal: orders, from one place. I need a scanner to trace it.",
+        Items: "turrets", Count: 4, Target: "turret"),
+      new("The scanner", QuestKind.Pay, 1, QuestReward.Unit,
+        "The parts for a scanner cost 100 coins. Pay for them, and I'll throw in one of my own machines.",
+        "",
+        "The scanner works! The signal comes from a command post, deep in the machine city.",
+        Count: 100),
+      new("The command post", QuestKind.Fight, 2, QuestReward.Relic,
+        "Track the signal to the command post and take it.",
         "The command post is empty. Its screens show one word: NUKE.",
-        "The Nuke isn't a weapon they use. It's the one giving the orders."),
-      new("Power cores", QuestKind.Collect, 2, QuestReward.Relic,
-        "Steal power cores from their machines. With enough of them I can trace its power.",
-        "That should be enough cores for Volt.",
-        "These cores are charged for a launch. The countdown is real.",
-        "power core", "power cores", 3),
-      new("Jam the codes", QuestKind.Fight, 3, QuestReward.Unit,
-        "Jam the launch codes at their relay tower, before the count runs out.",
-        "The countdown stops at three.",
-        "It knows we're coming. It pulled back to the edge of the world, where it is strongest."),
+        "The Nuke isn't a weapon they use. It's the one giving the orders, and it's counting down."),
+      new("Explosives on legs", QuestKind.Own, 3, QuestReward.Unit,
+        "To blow up its relay towers we need explosives that can walk. Have a Bomber among your units.",
+        "",
+        "That'll do. With its towers gone, the Nuke is cut off at the edge of the world.",
+        Target: "bomber"),
       new("Shut it down", QuestKind.Boss, 3, QuestReward.Legendary,
         "Shut it down. Beat the Nuke at the edge of the world.",
         "The Nuke goes quiet.",
         "I rewired it. No more orders, no more countdown. It's on our side now."),
     ]),
-    new(3, "The Blob's crypts", "blob", "Mort the gravedigger",
+    new(3, "The Blob's crypts", "blob", "Mort the gravedigger", 2,
     [
       new("Grave dirt", QuestKind.Collect, 0, QuestReward.Coins,
         "The dead won't stay buried. Bring me dirt from the graves they crawl out of, and I'll find out why.",
         "That should be enough dirt for Mort.",
         "This isn't dirt, it's slime. Something wet is moving under the graves.",
-        "jar of grave dirt", "jars of grave dirt", 3),
-      new("The first crypt", QuestKind.Fight, 1, QuestReward.Unit,
-        "Open the first crypt and look inside.",
-        "The crypt is empty. The walls are wet, and the bones are gone.",
-        "Something is eating the dead. No wonder they get up and run."),
-      new("Slime", QuestKind.Collect, 2, QuestReward.Relic,
-        "Bring me some of that slime. I want to know what it eats.",
-        "That should be enough slime for Mort.",
-        "It eats everything, and it grows. The old gravediggers called it the Blob.",
-        "blob of slime", "blobs of slime", 3),
+        Item: "jar of grave dirt", Items: "jars of grave dirt", Count: 3),
+      new("Sneak in", QuestKind.Feat, 1, QuestReward.Unit,
+        "Sneak a small party into the crypts: win a fight in the Graveyard with at most 6 unit slots.",
+        "You slip into the crypts unseen. The bones are gone, and the walls are wet.",
+        "Something is eating the dead. The old gravediggers had a name for it: the Blob.",
+        Count: 6, Target: FewSlots),
+      new("Put them to rest", QuestKind.Slay, 2, QuestReward.Relic,
+        "The dead run from the Blob, straight at us. Put 10 of them back to rest.",
+        "The graves are quiet again.",
+        "With the dead at rest, the Blob is starving. Soon it will come up for the living.",
+        Items: "zombies, ghouls or wraiths", Count: 10, Target: "zombie,ghoul,wraith"),
       new("Seal the crypts", QuestKind.Fight, 3, QuestReward.Unit,
         "Seal the deep crypts, so it can't feed.",
         "The crypts are sealed. Below, something hungry pounds the stone.",
@@ -126,26 +146,27 @@ public static class Quests
         "The Blob splits apart and stops moving.",
         "One small piece was left, and it follows me around like a dog. Take it. It eats whatever you point it at."),
     ]),
-    new(4, "The Archdemon's pact", "archdemon", "Ash the demon",
+    new(4, "The Archdemon's pact", "archdemon", "Ash the demon", 3,
     [
-      new("Brimstone", QuestKind.Collect, 0, QuestReward.Coins,
-        "I need brimstone. A small favour between friends. Bring me some, and I'll tell you a secret.",
-        "That should be enough brimstone for Ash.",
-        "The secret: I made a pact with the Archdemon. Now it wants more than I promised.",
-        "lump of brimstone", "lumps of brimstone", 3),
+      new("A small loan", QuestKind.Pay, 0, QuestReward.Coins,
+        "Lend me 50 coins. A small debt, nothing to worry about. I'll pay you back, I swear.",
+        "",
+        "See? Paid back, with interest. Now, the truth: I owe more than coins. I made a pact, and something is collecting.",
+        Count: 50),
       new("The whispers", QuestKind.Fight, 1, QuestReward.Unit,
         "Its whispers come from the deep pits. Find out what it is planning.",
         "The whispers repeat one thing, over and over: you.",
-        "It wants you, not me. Well. That changes things."),
-      new("The torn pact", QuestKind.Collect, 2, QuestReward.Relic,
-        "Our pact was torn up and scattered all over Hell. Bring me the pieces.",
-        "That should be the whole pact.",
-        "With the pact whole, I can see its weak spot: it is bound by its own word.",
-        "piece of the pact", "pieces of the pact", 3),
-      new("Break the charm", QuestKind.Fight, 3, QuestReward.Unit,
-        "Its succubi keep its army charmed. Break their charm.",
+        "It wants you, not me. Well. That changes things. Its fire burns differently from the rest; I would know it anywhere."),
+      new("Read the flames", QuestKind.Feat, 2, QuestReward.Relic,
+        "Hellfire burns differently. Set 8 cells burning at once in a fight in Hell, and I'll read the flames.",
+        "The flames twist into a name.",
+        "The flames spell it out: the Archdemon. My partner in the pact.",
+        Count: 8, Target: Fires),
+      new("Break the charm", QuestKind.Slay, 3, QuestReward.Unit,
+        "Its succubi keep its army charmed. Defeat 5 of them.",
         "The charm breaks, and its army scatters.",
-        "It ran to {boss}. Cornered demons fight the hardest."),
+        "It ran to {boss}. Cornered demons fight the hardest.",
+        Items: "succubi", Count: 5, Target: "succubus"),
       new("Break the pact", QuestKind.Boss, 3, QuestReward.Legendary,
         "Beat {boss} and the Archdemon. I'll handle the paperwork.",
         "The Archdemon falls to its knees.",
@@ -154,17 +175,23 @@ public static class Quests
   ];
 
   // Per section: the quest the character gives next or that is under way (Steps.Length once the questline is done),
-  // whether you took it, how many items it found, and whether it waits to be handed in
+  // whether you took it, how many items or defeated units it counted, and whether it waits to be handed in
   public static readonly int[] Current = new int[Lines.Length];
   public static readonly bool[] Taken = new bool[Lines.Length];
   public static readonly int[] Collected = new int[Lines.Length];
   public static readonly bool[] Ready = new bool[Lines.Length];
+
+  // Whether you beat the Keeper, the final boss
+  public static bool KeeperBeaten = false;
 
   public static Questline Line(int section) => Lines.First(l => l.Section == section);
 
   public static Quest? CurrentQuest(int section) => Finished(section) ? null : Line(section).Steps[Current[section]];
 
   public static bool Finished(int section) => Current[section] >= Line(section).Steps.Length;
+
+  // Whether the character knows the legendary unit is behind the trouble
+  public static bool Revealed(int section) => Current[section] >= Line(section).Reveal;
 
   public static int Index(Questline line, QuestKind kind, int tier) => Array.FindIndex(line.Steps, q => q.Kind == kind && q.Tier == tier);
 
@@ -175,7 +202,15 @@ public static class Quests
     return level.QuestStep >= 0 && section >= 0 && section < Lines.Length && Taken[section] && !Ready[section] && level.QuestStep == Current[section];
   }
 
-  public static int RewardCoins(Quest quest) => 50 + 25 * quest.Tier;
+  // Whether a won battle did the quest's feat
+  public static bool FeatDone(Quest quest, int slotsUsed, bool lostUnits, int mostFires) => quest.Target switch
+  {
+    Flawless => !lostUnits,
+    FewSlots => slotsUsed <= quest.Count,
+    _ => mostFires >= quest.Count,
+  };
+
+  public static int RewardCoins(Quest quest) => quest.Kind == QuestKind.Pay ? 2 * quest.Count + 20 : 50 + 25 * quest.Tier;
 
   public static string DescribeReward(Questline line, Quest quest) => quest.Reward switch
   {
@@ -187,7 +222,7 @@ public static class Quests
 
   public static string Say(string text, string boss) => text.Replace("{boss}", boss);
 
-  public static string A(string item) => ("aeiou".Contains(item[0]) ? "an " : "a ") + item;
+  public static string A(string item) => ("aeiouAEIOU".Contains(item[0]) ? "an " : "a ") + item;
 
   public static void Clear()
   {
@@ -195,6 +230,7 @@ public static class Quests
     Array.Clear(Taken);
     Array.Clear(Collected);
     Array.Clear(Ready);
+    KeeperBeaten = false;
   }
 
   public static Godot.Collections.Dictionary Save()
@@ -202,7 +238,7 @@ public static class Quests
     Godot.Collections.Array lines = new();
     for (int s = 0; s < Lines.Length; s++)
       lines.Add(new Godot.Collections.Dictionary { { "current", Current[s] }, { "taken", Taken[s] }, { "collected", Collected[s] }, { "ready", Ready[s] } });
-    return new Godot.Collections.Dictionary { { "lines", lines } };
+    return new Godot.Collections.Dictionary { { "lines", lines }, { "keeperBeaten", KeeperBeaten } };
   }
 
   public static void Load(Godot.Collections.Dictionary data)
@@ -212,31 +248,46 @@ public static class Quests
     for (int s = 0; s < Math.Min(lines.Count, Lines.Length); s++)
     {
       Godot.Collections.Dictionary line = lines[s].AsGodotDictionary();
-      Current[s] = line["current"].AsInt32();
+      Current[s] = Math.Min(line["current"].AsInt32(), Lines[s].Steps.Length);
       Taken[s] = line["taken"].AsBool();
       Collected[s] = line["collected"].AsInt32();
       Ready[s] = line["ready"].AsBool();
     }
+    KeeperBeaten = data.ContainsKey("keeperBeaten") && data["keeperBeaten"].AsBool();
   }
 
-  // Saves from before quest chains marked one fight per tier: those of a tier with a fight quest point to it, and
-  // the bosses point to the last quest
-  public static void MarkOldPlaces(IEnumerable<LevelInfo> levels)
+  // Makes the marks on places match the questlines, for saves made with other questlines: each fight quest keeps
+  // one fight of its section and tier (one that was marked before if there is one), and each boss points to its
+  // boss quest
+  public static void MarkPlaces(IEnumerable<LevelInfo> levels)
   {
-    foreach (LevelInfo level in levels.Where(l => l.LevelSection >= 0 && l.LevelSection < Lines.Length))
+    List<LevelInfo> places = levels.Where(l => l.LevelSection >= 0 && l.LevelSection < Lines.Length).ToList();
+    foreach (Questline line in Lines)
     {
-      Questline line = Line(level.LevelSection);
-      if (level.Boss)
-        level.QuestStep = Array.FindIndex(line.Steps, q => q.Kind == QuestKind.Boss);
-      else if (level.QuestStep >= 0)
-        level.QuestStep = Index(line, QuestKind.Fight, level.Tier);
+      List<LevelInfo> own = places.Where(l => l.LevelSection == line.Section).ToList();
+      Dictionary<LevelInfo, int> marks = new();
+      for (int i = 0; i < line.Steps.Length; i++)
+      {
+        Quest quest = line.Steps[i];
+        if (quest.Kind == QuestKind.Boss)
+        {
+          foreach (LevelInfo boss in own.Where(l => l.Boss))
+            marks[boss] = i;
+        }
+        else if (quest.Kind == QuestKind.Fight)
+        {
+          List<LevelInfo> fights = own.Where(l => l.Kind == LevelKind.Fight && l.Tier == quest.Tier && !marks.ContainsKey(l)).ToList();
+          LevelInfo? fight = fights.FirstOrDefault(l => l.QuestStep == i) ?? fights.FirstOrDefault(l => l.QuestStep >= 0) ?? fights.FirstOrDefault();
+          if (fight != null)
+            marks[fight] = i;
+        }
+      }
+      foreach (LevelInfo place in own)
+        place.QuestStep = marks.TryGetValue(place, out int step) ? step : -1;
     }
   }
 
   // ---- Challenges: side quests on fights that pay coins when you win under a condition
-
-  public const string Flawless = "flawless";
-  public const string FewSlots = "slots";
 
   // At most this many unit slots for a few-slots challenge, per tier
   public static readonly int[] SlotLimits = [4, 7, 11, 15];

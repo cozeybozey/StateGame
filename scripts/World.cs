@@ -158,7 +158,7 @@ public partial class World : Node2D
     _hubArea = new HubArea { Name = "HubArea" };
     _hubArea.Initialize(_board, _gridOverlay);
     _hubArea.BuildingOpened += OpenBuilding;
-    _hubArea.IsBuilt = building => building != "scout" || Map.CountGatekeepersBeaten() > 0;
+    _hubArea.IsBuilt = building => building == "scout" ? Map.CountGatekeepersBeaten() > 0 : building != "npc_keeper" || !Quests.KeeperBeaten;
     _hubArea.HasNews = HasNews;
     AddChild(_hubArea);
 
@@ -338,7 +338,8 @@ public partial class World : Node2D
         _popup.ShowMessage(result, ("Okay", _popup.Close));
       })))
       .ToArray();
-    _popup.ShowMessage($"{info.Title}\n\n{info.Text}", buttons);
+    IEnumerable<string> details = info.Options.Where(o => o.Details != "").Select(o => $"{o.Label}: {o.Details}");
+    _popup.ShowMessage($"{info.Title}\n\n{info.Text}\n\n{string.Join("\n", details)}", buttons);
   }
 
   // ---- What events can do
@@ -466,11 +467,12 @@ public partial class World : Node2D
     _trade.Open("Relics and effects", $"You have {owned.Count} of {Relics.All.Length} relics.", sections, "Close", CloseTrade);
   }
 
-  // What a won battle did for quests: a met challenge pays, and the section's quest under way may find an item or be done
+  // What a won battle did for quests: a met challenge pays, and the section's quest under way may count something or be done
   private string QuestNews(LevelInfo place, bool firstWin)
   {
     List<string> news = new();
-    if (place.Challenge != "" && !place.ChallengeDone && Quests.Met(place.Challenge, place.Tier, _slotsAtStart, _board.RemovedUnits.Any(u => u.Side)))
+    bool lostUnits = _board.RemovedUnits.Any(u => u.Side);
+    if (place.Challenge != "" && !place.ChallengeDone && Quests.Met(place.Challenge, place.Tier, _slotsAtStart, lostUnits))
     {
       place.ChallengeDone = true;
       int coins = Quests.ChallengeCoins(place.Tier);
@@ -483,14 +485,27 @@ public partial class World : Node2D
     if (quest != null && Quests.Taken[section] && !Quests.Ready[section])
     {
       Questline line = Quests.Line(section);
-      if (quest.Kind == QuestKind.Collect && place.HasBattle && place.Tier >= quest.Tier)
+      bool counts = place.HasBattle && place.Tier >= quest.Tier;
+      if (quest.Kind == QuestKind.Collect && counts)
       {
         Quests.Collected[section]++;
         string found = Quests.Collected[section] == 1 ? Quests.A(quest.Item) : $"another {quest.Item}";
         news.Add($"You find {found} ({Quests.Collected[section]}/{quest.Count}).");
-        if (Quests.Collected[section] >= quest.Count)
-          Quests.Ready[section] = true;
+        Quests.Ready[section] = Quests.Collected[section] >= quest.Count;
       }
+      else if (quest.Kind == QuestKind.Slay && counts)
+      {
+        HashSet<string> targets = quest.Target.Split(',').ToHashSet();
+        int defeated = _board.RemovedUnits.Count(u => !u.Side && targets.Contains(u.Id));
+        if (defeated > 0)
+        {
+          Quests.Collected[section] = Math.Min(quest.Count, Quests.Collected[section] + defeated);
+          news.Add($"{quest.Name}: {Quests.Collected[section]}/{quest.Count} {quest.Items} defeated.");
+          Quests.Ready[section] = Quests.Collected[section] >= quest.Count;
+        }
+      }
+      else if (quest.Kind == QuestKind.Feat && counts)
+        Quests.Ready[section] = Quests.FeatDone(quest, _slotsAtStart, lostUnits, _battle.MostFires);
       else if (Quests.IsTarget(place))
         Quests.Ready[section] = true;
       if (Quests.Ready[section])
@@ -505,13 +520,30 @@ public partial class World : Node2D
   private string QuestHint(int section, Quest quest)
   {
     string name = WorldGenerator.SectionNames[section];
+    string where = quest.Tier == 0 ? $"in {name}" : $"in {name}, tier {quest.Tier + 1} or deeper,";
     return quest.Kind switch
     {
-      QuestKind.Collect => $"Win battles in {name}, tier {quest.Tier + 1} or deeper, to find {quest.Count} {quest.Items} ({Quests.Collected[section]}/{quest.Count}).",
+      QuestKind.Collect => $"Win battles {where} to find {quest.Count} {quest.Items} ({Quests.Collected[section]}/{quest.Count}).",
+      QuestKind.Slay => $"Defeat {quest.Count} {quest.Items} in battles {where.TrimEnd(',')} ({Quests.Collected[section]}/{quest.Count}).",
+      QuestKind.Feat => $"Win a battle {where} {DescribeFeat(quest)}.",
+      QuestKind.Own => $"Have {Quests.A(GlobalConstants.UnitsData[quest.Target].Name)} among your units. Recruit camps, shops and the Market sell units.",
+      QuestKind.Pay => $"Bring {quest.Count} coins to {Quests.Line(section).Npc}. You have {Coins}.",
       QuestKind.Fight => $"Win the quest fight in tier {quest.Tier + 1} of {name}. Replays count.",
       _ => $"Beat {BossName(section)} at the edge of {name}.",
     };
   }
+
+  private static string DescribeFeat(Quest quest) => quest.Target switch
+  {
+    Quests.Flawless => "without losing a unit",
+    Quests.FewSlots => $"with at most {quest.Count} unit slots",
+    _ => $"with {quest.Count} cells burning at once",
+  };
+
+  // Whether the quest under way can be handed in
+  private bool IsQuestReady(int section, Quest quest) => Quests.Ready[section]
+    || quest.Kind == QuestKind.Own && Owns(u => u.Id == quest.Target)
+    || quest.Kind == QuestKind.Pay && Coins >= quest.Count;
 
   private void ShowQuests()
   {
@@ -520,7 +552,7 @@ public partial class World : Node2D
       int section = line.Section;
       Quest? quest = Quests.CurrentQuest(section);
       string state = quest == null ? $"Done. The {GlobalConstants.UnitsData[line.Legendary].Name} fights for you."
-        : Quests.Ready[section] ? $"{quest.Name}: done. Go back to {line.Npc} in the hub."
+        : Quests.Taken[section] && IsQuestReady(section, quest) ? $"{quest.Name}: done. Go back to {line.Npc} in the hub."
         : Quests.Taken[section] ? $"{quest.Name}: {QuestHint(section, quest)} Reward: {Quests.DescribeReward(line, quest)}."
         : Map.IsTierOpen(quest.Tier) ? $"{line.Npc} in the hub has a quest for you."
         : $"{line.Npc} has more for you once tier {quest.Tier + 1} is open.";
@@ -613,21 +645,12 @@ public partial class World : Node2D
       _popup.ShowMessage(Say($"Thanks to you, {WorldGenerator.SectionNames[section]} is at peace again."), ("Okay", _popup.Close));
       return;
     }
-    if (Quests.Ready[section])
+    if (Quests.Taken[section] && IsQuestReady(section, quest))
     {
-      string reward = GiveQuestReward(section, line, quest);
-      Quests.Current[section]++;
-      Quests.Taken[section] = false;
-      Quests.Ready[section] = false;
-      Quests.Collected[section] = 0;
-      Map.RefreshButtons();
-      _hubArea.QueueRedraw();
-      Quest? next = Quests.CurrentQuest(section);
-      string text = $"{Say(quest.Report)}\n\n{reward}";
-      if (next != null && Map.IsTierOpen(next.Tier))
-        _popup.ShowMessage(text, ("What now?", () => TalkTo(section)));
+      if (quest.Kind == QuestKind.Pay)
+        _popup.ShowMessage($"{Say(quest.Ask)}\n\nYou have {Coins} coins.", ($"Pay {quest.Count} coins", () => HandInQuest(section)), ("Not now", _popup.Close));
       else
-        _popup.ShowMessage(next == null ? text : $"{text}\n\nCome back once tier {next.Tier + 1} is open.", ("Okay", _popup.Close));
+        HandInQuest(section);
       return;
     }
     if (Quests.Taken[section])
@@ -641,23 +664,60 @@ public partial class World : Node2D
       return;
     }
 
-    _popup.ShowMessage($"{Say(quest.Ask)}\n\nReward: {Quests.DescribeReward(line, quest)}.",
+    string offer = $"{Say(quest.Ask)}\n\nReward: {Quests.DescribeReward(line, quest)}.";
+    if (quest.Kind == QuestKind.Pay && Coins >= quest.Count)
+    {
+      _popup.ShowMessage($"{offer} You have {Coins} coins.",
+        ($"Pay {quest.Count} coins", () =>
+        {
+          Quests.Taken[section] = true;
+          HandInQuest(section);
+        }),
+        ("Not now", _popup.Close));
+      return;
+    }
+    _popup.ShowMessage(offer,
       ("Accept", () =>
       {
         Quests.Taken[section] = true;
-        // A quest place you already won counts right away
+        // A quest place you already won, or a unit you already have, counts right away
         LevelInfo? target = Map.Levels.Values.FirstOrDefault(l => l.LevelSection == section && l.QuestStep == Quests.Current[section]);
-        if (quest.Kind != QuestKind.Collect && target != null && target.Completed)
+        if (quest.Kind is QuestKind.Fight or QuestKind.Boss && target != null && target.Completed)
         {
           Quests.Ready[section] = true;
           _popup.ShowMessage($"You already won {target.Name}. {Quests.Say(quest.Found, BossName(section))}", ("Tell them", () => TalkTo(section)));
         }
+        else if (quest.Kind == QuestKind.Own && IsQuestReady(section, quest))
+          _popup.ShowMessage($"You already have {Quests.A(GlobalConstants.UnitsData[quest.Target].Name)}.", ("Tell them", () => TalkTo(section)));
         else
           _popup.ShowMessage($"Quest: {quest.Name}. {QuestHint(section, quest)}", ("Okay", _popup.Close));
         Map.RefreshButtons();
         _hubArea.QueueRedraw();
       }),
       ("Not now", _popup.Close));
+  }
+
+  // The character takes what the quest asked for, gives its reward and tells what comes next
+  private void HandInQuest(int section)
+  {
+    Questline line = Quests.Line(section);
+    Quest quest = Quests.CurrentQuest(section)!;
+    if (quest.Kind == QuestKind.Pay)
+      UpdateCoins(-quest.Count);
+    string reward = GiveQuestReward(section, line, quest);
+    Quests.Current[section]++;
+    Quests.Taken[section] = false;
+    Quests.Ready[section] = false;
+    Quests.Collected[section] = 0;
+    Map.RefreshButtons();
+    _hubArea.QueueRedraw();
+
+    Quest? next = Quests.CurrentQuest(section);
+    string text = $"{line.Npc}: \"{Quests.Say(quest.Report, BossName(section))}\"\n\n{reward}";
+    if (next != null && Map.IsTierOpen(next.Tier))
+      _popup.ShowMessage(text, ("What now?", () => TalkTo(section)));
+    else
+      _popup.ShowMessage(next == null ? text : $"{text}\n\nCome back once tier {next.Tier + 1} is open.", ("Okay", _popup.Close));
   }
 
   private string GiveQuestReward(int section, Questline line, Quest quest)
@@ -686,28 +746,53 @@ public partial class World : Node2D
     return $"You get {coins} coins.";
   }
 
-  // Whether a character has something new: a quest to give or one to hand in
+  // Whether a character has something new: a quest to give or one to hand in, or the Keeper's last words
   private bool HasNews(string building)
   {
+    if (building == "npc_keeper")
+      return AllBossesBeaten && !Quests.KeeperBeaten;
     int section = Array.IndexOf(HubArea.SectionNpcs, building);
     if (section < 0)
       return false;
     Quest? quest = Quests.CurrentQuest(section);
-    return quest != null && (Quests.Ready[section] || !Quests.Taken[section] && Map.IsTierOpen(quest.Tier));
+    return quest != null && (Quests.Taken[section] ? IsQuestReady(section, quest) : Map.IsTierOpen(quest.Tier));
   }
 
-  // The Keeper tells what the campaign is about, and how far you are
+  private bool AllBossesBeaten => Map.Levels.Values.Count(l => l.Boss && l.Completed) >= BossesToWin;
+
+  // The Keeper sends you to the others, names the culprits once they are known, and turns out to be the real enemy
   private void TalkToKeeper()
   {
-    List<LevelInfo> bosses = Map.Levels.Values.Where(l => l.Boss).OrderBy(l => l.LevelSection).ToList();
-    int beaten = bosses.Count(l => l.Completed);
-    int peaceful = Quests.Lines.Count(l => Quests.Finished(l.Section));
-    string names = string.Join(", ", bosses.Select(l => l.Name));
-    string news = peaceful == 0 ? "The others on this square have seen it too. Hear them out."
-      : peaceful == 1 ? "One of the five lands is at peace again. Keep going."
-      : peaceful < Quests.Lines.Length ? $"{peaceful} of the five lands are at peace again. Keep going."
-      : "Every land is at peace. You did what I could not.";
-    _popup.ShowMessage($"The Keeper: \"Five powers have turned on this world: {names}. Stop all five, and the world is saved. {news}\"\n\nBosses beaten: {beaten} of {bosses.Count}. Gatekeepers beaten: {Map.CountGatekeepersBeaten()} of {WorldGenerator.NumTiers * WorldGenerator.NumSections}.", ("Okay", _popup.Close));
+    if (AllBossesBeaten)
+    {
+      _popup.ShowMessage("The Keeper: \"At last. Those five were the only ones strong enough to stand against me. All this time, they were fighting ME, and the world shook with it. Thank you for clearing them out of my way.\"\n\nThe Keeper was the cause of the disturbance all along.",
+        ("Fight the Keeper", FightKeeper),
+        ("Not yet", _popup.Close));
+      return;
+    }
+
+    List<string> culprits = Quests.Lines.Where(l => Quests.Revealed(l.Section)).Select(l => $"the {GlobalConstants.UnitsData[l.Legendary].Name}").ToList();
+    if (culprits.Count == 0)
+    {
+      _popup.ShowMessage("The Keeper: \"There is a disturbance in this world. Speak to the others, and find out what is going on.\"", ("Okay", _popup.Close));
+      return;
+    }
+    List<LevelInfo> bosses = Map.Levels.Values.Where(l => l.Boss).ToList();
+    string names = culprits.Count == 1 ? culprits[0] : $"{string.Join(", ", culprits.Take(culprits.Count - 1))} and {culprits[^1]}";
+    string rest = culprits.Count < Quests.Lines.Length ? " Keep listening to the others; there will be more." : "";
+    _popup.ShowMessage($"The Keeper: \"So {names} {(culprits.Count == 1 ? "is" : "are")} behind it. The bosses at the edge of the world stand with them. They are the cause of the disturbance, and all of them must be defeated.{rest}\"\n\nBosses beaten: {bosses.Count(l => l.Completed)} of {bosses.Count}.", ("Okay", _popup.Close));
+  }
+
+  private void FightKeeper()
+  {
+    _popup.Close();
+    if (!_decksHandler.HasSelectedDeck)
+    {
+      _popup.ShowMessage("Create or select a deck first, so you have units to fight with.", ("Okay", _popup.Close));
+      return;
+    }
+    LeaveHub();
+    EnterLevel(new WorldGenerator(_rng).CreateKeeperFight());
   }
 
   private void OpenMarket()
@@ -1066,20 +1151,28 @@ public partial class World : Node2D
       return;
     }
 
-    int otherBossesDefeated = Map.Levels.Values.Count(l => l.Boss && l.Completed && l != _activeLevel);
-    if (_activeLevel.Boss && !_activeLevel.Completed && otherBossesDefeated + 1 == BossesToWin)
+    if (_activeLevel.Id == WorldGenerator.KeeperId)
     {
-      _popup.ShowMessage("The world is saved! You beat all five bosses.\nThanks for playing the demo!");
+      Quests.KeeperBeaten = true;
+      _popup.ShowMessage("The Keeper falls, and the disturbance ends with them. The world is saved!\nThanks for playing the demo!", ("Okay", () => LeaveLevel()));
       return;
     }
+
+    int otherBossesDefeated = Map.Levels.Values.Count(l => l.Boss && l.Completed && l != _activeLevel);
+    bool lastBoss = _activeLevel.Boss && !_activeLevel.Completed && otherBossesDefeated + 1 == BossesToWin;
 
     bool firstWin = !_activeLevel.Completed;
     int coins = firstWin ? _activeLevel.CoinsReward : _activeLevel.CoinsReward / 2;
     if (_activeLevel.Kind == LevelKind.Elite && firstWin)
     {
       UpdateCoins(coins);
-      FinishPlace(_activeLevel);
-      OfferRelics(_activeLevel, () => LeaveLevel());
+      LevelInfo elite = _activeLevel;
+      FinishPlace(elite);
+      string eliteNews = QuestNews(elite, firstWin);
+      if (eliteNews == "")
+        OfferRelics(elite, () => LeaveLevel());
+      else
+        _popup.ShowMessage($"Victory! You get {coins} coins.{eliteNews}", ("Okay", () => OfferRelics(elite, () => LeaveLevel())));
       return;
     }
 
@@ -1096,6 +1189,8 @@ public partial class World : Node2D
 
     bool gainsSlot = WorldGenerator.IsGatekeeper(_activeLevel);
     string title = gainsSlot ? "Gatekeeper beaten! You gain a unit slot. Choose your reward" : "Victory! Choose your reward";
+    if (lastBoss)
+      title = $"All five bosses are beaten. The Keeper wants to see you in the hub.\n{title}";
     if (gainsSlot && Map.CountGatekeepersBeaten() == 0)
       title = $"The Scout opens in the hub.\n{title}";
     if (_activeLevel.Tournament)

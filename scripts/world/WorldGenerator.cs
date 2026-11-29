@@ -273,6 +273,17 @@ public class WorldGenerator
     return gatekeeper;
   }
 
+  // The final fight against the Keeper, which is not a place on the map
+  public LevelInfo CreateKeeperFight()
+  {
+    LevelBoard board = _levelGenerator.CreateDesignedLevel(_levelStore.Get("keeper"), 1);
+    LevelInfo keeper = MakePlace(KeeperId, "The Keeper", LevelKind.Boss, -1, NumTiers, NumLayers - 1, 0, [], [board], 0);
+    keeper.Boss = true;
+    return keeper;
+  }
+
+  public const string KeeperId = "Keeper";
+
   private LevelInfo CreateBoss(int section)
   {
     (string bossName, string levelId) = Bosses[section];

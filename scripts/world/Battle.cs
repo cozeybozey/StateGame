@@ -37,6 +37,8 @@ public class Battle
   private double _tickAccumulator = 0;
   private int _tick = 0;
   private int _turn = 0;
+  // The most cells that burned at once in this battle, checked at every turn end
+  public int MostFires { get; private set; } = 0;
   private int _turnEndDamage = 1;
 
   public Battle(Board board, OverlayLayer activeUnitLayer, OverlayLayer targetedCellsLayer)
@@ -86,6 +88,7 @@ public class Battle
     _actionQueue.Clear();
     _turnEndDamage = 1;
     _turn = 0;
+    MostFires = 0;
     TurnChanged?.Invoke(_turn);
   }
 
@@ -198,6 +201,7 @@ public class Battle
   {
     _turn += 1;
     TurnChanged?.Invoke(_turn);
+    MostFires = Math.Max(MostFires, _board.Props.Distinct().Count(p => p.Id is "fire" or "wild_fire"));
     if (_turn > LastTurnWithoutDamage)
       DamageAllUnits();
 

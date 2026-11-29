@@ -1468,5 +1468,33 @@
 		"section": 4,
 		"layer": 8,
 		"round": 3
+	},
+	"keeper": {
+		"name": "The Keeper",
+		"units": [
+			{ "x": 7, "y": 0, "name": "keeper" },
+			{ "x": 3, "y": 0, "name": "sniper", "upgraded": true },
+			{ "x": 12, "y": 0, "name": "sniper", "upgraded": true },
+			{ "x": 5, "y": 1, "name": "cleric", "upgraded": true },
+			{ "x": 10, "y": 1, "name": "cleric", "upgraded": true },
+			{ "x": 1, "y": 2, "name": "turret", "upgraded": true },
+			{ "x": 14, "y": 2, "name": "turret", "upgraded": true },
+			{ "x": 4, "y": 3, "name": "lifebinder" },
+			{ "x": 11, "y": 3, "name": "lifebinder" },
+			{ "x": 6, "y": 3, "name": "vampire", "upgraded": true },
+			{ "x": 9, "y": 3, "name": "vampire", "upgraded": true },
+			{ "x": 3, "y": 5, "name": "templar", "upgraded": true },
+			{ "x": 12, "y": 5, "name": "templar", "upgraded": true },
+			{ "x": 6, "y": 5, "name": "succubus" },
+			{ "x": 9, "y": 5, "name": "succubus" },
+			{ "x": 5, "y": 6, "name": "templar" },
+			{ "x": 10, "y": 6, "name": "templar" },
+			{ "x": 7, "y": 6, "name": "wraith" },
+			{ "x": 8, "y": 6, "name": "ghoul", "upgraded": true },
+			{ "x": 2, "y": 7, "name": "fire_enthusiast" },
+			{ "x": 13, "y": 7, "name": "fire_enthusiast" }
+		],
+		"terrain": { "high_ground": [[7, 2], [8, 2]], "mountain": [[4, 7], [11, 7]], "fog": [[0, 4], [0, 5], [15, 4], [15, 5]] },
+		"props": { "statue": [[5, 4], [10, 4]], "healing_spring": [[7, 3]], "war_banner": [[8, 3]] }
 	}
 }
