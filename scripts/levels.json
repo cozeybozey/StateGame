@@ -1452,6 +1452,18 @@
 		"layer": 8,
 		"round": 3
 	},
+	"wolf_den": {
+		"name": "Wolf Den",
+		"units": [
+			{ "x": 7, "y": 3, "name": "wolf" },
+			{ "x": 5, "y": 4, "name": "wolf" },
+			{ "x": 10, "y": 4, "name": "wolf" }
+		],
+		"props": {
+			"bush": [[2, 3], [13, 3], [4, 1], [11, 1]],
+			"wild_fire": [[4, 10], [11, 10], [7, 13]]
+		}
+	},
 	"keeper": {
 		"name": "The Keeper",
 		"units": [
@@ -1880,8 +1892,7 @@
 	"lantern_walk": {
 		"name": "Lantern Walk",
 		"units": [
-			{ "x": 8, "y": 4, "name": "small_slime" },
-			{ "x": 7, "y": 4, "name": "small_slime" },
+			{ "x": 7, "y": 4, "name": "zombie" },
 			{ "x": 3, "y": 6, "name": "ghoul" },
 			{ "x": 12, "y": 6, "name": "ghoul" },
 			{ "x": 6, "y": 2, "name": "wraith" },

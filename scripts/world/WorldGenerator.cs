@@ -283,6 +283,15 @@ public class WorldGenerator
 
   public const string KeeperId = "Keeper";
 
+  // A fight that an event starts on its own place
+  public LevelInfo CreateEventFight(LevelInfo place, string levelId)
+  {
+    LevelBoard board = _levelGenerator.CreateDesignedLevel(_levelStore.Get(levelId), place.LevelSection);
+    return MakePlace(place.Id + EventFightSuffix, place.Name, LevelKind.Fight, place.LevelSection, place.Tier, place.Layer, place.LayerIndex, [], [board], 0);
+  }
+
+  public const string EventFightSuffix = "_Fight";
+
   private LevelInfo CreateBoss(int section)
   {
     (string bossName, string levelId) = Bosses[section];

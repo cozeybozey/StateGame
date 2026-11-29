@@ -175,6 +175,8 @@ public partial class LevelInfoContainer : PanelContainer
     _unitsPanel.Visible = levelInfo.HasBattle;
     _rewardsLabel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
     _rewardsPanel.Visible = levelInfo.Kind is not (LevelKind.Hub or LevelKind.Event);
+    // Without enemy units, the rewards take the whole panel, so every unit of a shop or camp fits
+    _rewardsPanel.SizeFlagsVertical = levelInfo.HasBattle ? SizeFlags.Fill : SizeFlags.ExpandFill;
 
     string type = levelInfo.Kind == LevelKind.Hub ? "Your base" : levelInfo.Kind == LevelKind.Recruit ? "Recruit camp" : levelInfo.Kind == LevelKind.Shop ? "Shop" : levelInfo.Kind == LevelKind.Treasure ? "Treasure: a relic" : levelInfo.Kind == LevelKind.Event ? "Event" : levelInfo.Kind == LevelKind.Elite ? "Elite: a choice of 2 relics" : levelInfo.Boss ? "Boss" : levelInfo.Tournament ? $"Tournament, {levelInfo.Units.Count} rounds" : levelInfo.Gauntlet ? $"Gauntlet, {levelInfo.Units.Count} levels" : WorldGenerator.IsGatekeeper(levelInfo) ? "Gatekeeper" : "Fight";
     System.Collections.Generic.List<string> tags = [type];

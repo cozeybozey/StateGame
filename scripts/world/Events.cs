@@ -4,8 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 
 // A choice an event offers. Details spells out everything it does, shown before you choose. Available says whether
-// you can take it now; Choose does it and returns what happened.
-public record EventOption(string Label, string Details, Func<World, LevelInfo, bool> Available, Func<World, LevelInfo, string> Choose);
+// you can take it now; Choose does it and returns what happened. With a Fight (a designed level), choosing starts
+// that fight on the event's place, and Choose only happens once you win it.
+public record EventOption(string Label, string Details, Func<World, LevelInfo, bool> Available, Func<World, LevelInfo, string> Choose, string Fight = "");
 
 // A short story with a choice. Events of a section only appear there; the others appear anywhere.
 public record EventInfo(string Id, int Section, string Title, string Text, EventOption[] Options);
@@ -70,13 +71,12 @@ public static class Events
       "Wolf cubs play in a den by a dying campfire.",
       [
         new("Take a wolf", "A wolf joins you.", Always, (world, place) => { world.GainUnit(GlobalConstants.UnitsData["wolf"]); return "A wolf joins you."; }),
-        new("Take two wolves", $"Two wolves join you. {Lasts("fire_half", 2)}", Always, (world, place) =>
+        new("Fight for two wolves", "Fight the den's 3 wolves here, with wild fire spreading from 3 cells of your half. If you win, two wolves join you.", Always, (world, place) =>
         {
           world.GainUnit(GlobalConstants.UnitsData["wolf"]);
           world.GainUnit(GlobalConstants.UnitsData["wolf"]);
-          Effects.Add("fire_half", 2);
-          return "Two wolves join you, but the embers follow you until you win 2 fights.";
-        }),
+          return "The pack scatters, and two wolves join you.";
+        }, Fight: "wolf_den"),
       ]),
     new("totem_carver", 0, "Totem carver",
       "An old carver offers a totem for your camp, or coins for the wood you carry.",

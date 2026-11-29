@@ -27,7 +27,7 @@ public static class GlobalConstants
   {
     { "vegetation", new HashSet<string> { "vegetation" } },
     { "burning", new HashSet<string> { "vegetation", "flooring" } },
-    { "rocky", new HashSet<string> { "vegetation", "rocky" } },
+    { "rocky", new HashSet<string> { "vegetation", "rocky", "flooring" } },
     { "liquid", new HashSet<string> { "vegetation", "flooring" } },
     { "object", new HashSet<string> { "vegetation", "flooring" } }
   };

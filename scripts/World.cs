@@ -23,6 +23,8 @@ public partial class World : Node2D
   private Battle _battle = null!;
 
   private LevelInfo _activeLevel = null!;
+  // The event place and choice whose fight is being played
+  private (LevelInfo Place, EventOption Option)? _eventFight;
   private int _gauntletIndex = 0;
 
   // A tournament is fought with decks submitted at its start, one per round, and each deck can win only one round
@@ -333,6 +335,11 @@ public partial class World : Node2D
       .Where(option => option.Available(this, place))
       .Select(option => (option.Label, (Action)(() =>
       {
+        if (option.Fight != "")
+        {
+          StartEventFight(place, option);
+          return;
+        }
         string result = option.Choose(this, place);
         FinishPlace(place);
         _decksHandler.RefreshSelection();
@@ -342,6 +349,32 @@ public partial class World : Node2D
       .ToArray();
     IEnumerable<string> details = info.Options.Where(o => o.Details != "").Select(o => $"{o.Label}: {o.Details}");
     _popup.ShowMessage($"{info.Title}\n\n{info.Text}\n\n{string.Join("\n", details)}", buttons);
+  }
+
+  // The event's place counts as finished once you win its fight
+  private void StartEventFight(LevelInfo place, EventOption option)
+  {
+    if (!_decksHandler.HasSelectedDeck)
+    {
+      _popup.ShowMessage("Create or select a deck first, so you have units to fight with.", ("Okay", _popup.Close));
+      return;
+    }
+    _popup.Close();
+    _eventFight = (place, option);
+    EnterLevel(new WorldGenerator(_rng).CreateEventFight(place, option.Fight));
+  }
+
+  private void WinEventFight(LevelInfo place, EventOption option)
+  {
+    LevelInfo fight = _activeLevel;
+    _eventFight = null;
+    string result = option.Choose(this, place);
+    FinishPlace(place);
+    foreach (UnitInfo leaving in Effects.FightWon())
+      _decksHandler.RemoveUnit(leaving);
+    _activeLevel = fight;
+    UpdateRelicsButton();
+    _popup.ShowMessage($"Victory! {result}", ("Okay", () => LeaveLevel()));
   }
 
   // ---- What events can do
@@ -1111,6 +1144,9 @@ public partial class World : Node2D
     _stats.ShowStats();
   }
 
+  // Coins a lost fight costs
+  private const int LossCoins = 20;
+
   private void Lose()
   {
     if (!_battle.Running)
@@ -1118,15 +1154,22 @@ public partial class World : Node2D
 
     EndBattle();
     if (_testing)
+    {
       _popup.ShowMessage("Defeat", ("Try again", Retry), ("Back to editor", EndTest));
-    else if (_activeLevel.Tournament && _tournamentDecks.Count(deck => !_tournamentWinners.Contains(deck)) > 1)
-      _popup.ShowMessage("Defeat", ("Try again", Retry), ("Other deck", () =>
+      return;
+    }
+
+    int lost = Mathf.Min(LossCoins, Coins);
+    UpdateCoins(-lost);
+    string title = lost > 0 ? $"Defeat. You lose {lost} coins." : "Defeat";
+    if (_activeLevel.Tournament && _tournamentDecks.Count(deck => !_tournamentWinners.Contains(deck)) > 1)
+      _popup.ShowMessage(title, ("Try again", Retry), ("Other deck", () =>
       {
         LeaveLevel();
         ChooseRoundDeck();
       }));
     else
-      _popup.ShowMessage("Defeat", ("Try again", Retry));
+      _popup.ShowMessage(title, ("Try again", Retry));
   }
 
   private void Retry()
@@ -1151,6 +1194,12 @@ public partial class World : Node2D
     if ((_activeLevel.Gauntlet || _activeLevel.Tournament) && _gauntletIndex + 1 < _activeLevel.Units.Count)
     {
       ShowNextGauntletLevel();
+      return;
+    }
+
+    if (_eventFight is var (eventPlace, eventOption) && _activeLevel.Id == eventPlace.Id + WorldGenerator.EventFightSuffix)
+    {
+      WinEventFight(eventPlace, eventOption);
       return;
     }
 
