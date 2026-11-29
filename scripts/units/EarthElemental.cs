@@ -36,10 +36,10 @@ public partial class EarthElemental : Unit
         targetProp.ChangeHealth(-Damage, this);
       }
 
-      // Spawn rock
+      // The rock lands behind the target as seen from this elemental, so it never blocks this side's view of the target
       if (targetUnit == null)
         continue;
-      foreach (Vector2I cell in targetUnit.GetSurroundingCells())
+      foreach (Vector2I cell in GlobalFunctions.GetSurroundingCells(targetUnit.OccupiedMainCell, targetUnit.OccupiedCells, Side, includeBack: false, includeLeft: false, includeRight: false))
       {
         if (!GlobalFunctions.CanSpawnProp(_rockInfo, cell, unitsGrid, terrainGrid, propsGrid))
           continue;

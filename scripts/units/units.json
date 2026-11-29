@@ -1032,11 +1032,11 @@
 		"stage": 1,
 		"cost": 2,
 		"targeting": "random",
-		"description": "Deal damage to a random visible enemy unit. Spawn a rock adjacent to the targeted unit.",
+		"description": "Deal damage to a random visible enemy unit. Spawn a rock behind the targeted unit.",
 		"health": 16,
 		"damage": 4,
 		"armor": 2,
-		"speed": 5,
+		"speed": 3,
 		"rarity": "rare",
 		"types": [
 			"primal"
