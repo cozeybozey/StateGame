@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ccm6660k6ob5t" path="res://scenes/units/unit.tscn" id="1_unit"]
+[ext_resource type="Script" path="res://scripts/units/Bellringer.cs" id="2_script"]
+
+[node name="Unit" instance=ExtResource("1_unit")]
+script = ExtResource("2_script")

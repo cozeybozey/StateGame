@@ -1251,5 +1251,95 @@
 		"speed": 5,
 		"rarity": "legendary",
 		"types": []
+	},
+	"thornback": {
+		"display_name": "Thornback",
+		"texture": "res://sprites/units/thornback.png",
+		"scene": "res://scenes/units/thornback.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Attack the closest enemy it can see. An enemy that hits it from right next to it takes 2 damage.",
+		"health": 12,
+		"damage": 1,
+		"armor": 1,
+		"speed": 5,
+		"rarity": "common",
+		"types": [
+			"primal"
+		]
+	},
+	"bellringer": {
+		"display_name": "Bellringer",
+		"texture": "res://sprites/units/bellringer.png",
+		"scene": "res://scenes/units/bellringer.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "allies",
+		"description": "Give +1 armor to the ally it can see with the least armor, up to 3 armor.",
+		"health": 8,
+		"damage": 1,
+		"armor": 0,
+		"speed": 6,
+		"rarity": "rare",
+		"types": [
+			"holy"
+		]
+	},
+	"drone": {
+		"display_name": "Drone",
+		"texture": "res://sprites/units/drone.png",
+		"scene": "res://scenes/units/drone.tscn",
+		"cells": [[0, 0]],
+		"stage": 1,
+		"cost": 1,
+		"targeting": "above",
+		"description": "Fly over cover: attack the closest enemy unit, even one it cannot see.",
+		"health": 4,
+		"damage": 2,
+		"armor": 0,
+		"speed": 9,
+		"rarity": "common",
+		"types": [
+			"machinery"
+		]
+	},
+	"bone_collector": {
+		"display_name": "Bone Collector",
+		"texture": "res://sprites/units/bone_collector.png",
+		"scene": "res://scenes/units/bone_collector.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Attack the closest enemy it can see. Gain +1 max health whenever another unit dies.",
+		"health": 9,
+		"damage": 2,
+		"armor": 0,
+		"speed": 5,
+		"rarity": "rare",
+		"types": [
+			"rotten"
+		]
+	},
+	"ember_fiend": {
+		"display_name": "Ember Fiend",
+		"texture": "res://sprites/units/ember_fiend.png",
+		"scene": "res://scenes/units/ember_fiend.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Attack the closest enemy it can see, and set the cell it hits on fire.",
+		"health": 8,
+		"damage": 2,
+		"armor": 0,
+		"speed": 6,
+		"rarity": "common",
+		"types": [
+			"demonic"
+		]
 	}
 }

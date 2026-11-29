@@ -397,5 +397,71 @@
 		"types": [
 			"object"
 		]
+	},
+	"thorns": {
+		"display_name": "Thorns",
+		"texture": "res://sprites/props/thorns.png",
+		"scene": "res://scenes/props/thorns.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 0,
+		"damage": 1,
+		"armor": 0,
+		"damagable": false,
+		"movable": false,
+		"blocking": false,
+		"description": "Hurts the unit in it at the end of each turn of the world, friend or foe.",
+		"rarity": "common",
+		"types": []
+	},
+	"tesla_coil": {
+		"display_name": "Tesla Coil",
+		"texture": "res://sprites/props/tesla_coil.png",
+		"scene": "res://scenes/props/tesla_coil.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 6,
+		"damage": 3,
+		"armor": 0,
+		"damagable": true,
+		"movable": false,
+		"blocking": true,
+		"blocks_sight": true,
+		"description": "At the end of each turn of the world, zaps the closest unit within 3 cells, friend or foe.",
+		"rarity": "common",
+		"types": []
+	},
+	"soul_lantern": {
+		"display_name": "Soul Lantern",
+		"texture": "res://sprites/props/soul_lantern.png",
+		"scene": "res://scenes/props/soul_lantern.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 4,
+		"damage": 1,
+		"armor": 0,
+		"damagable": true,
+		"movable": false,
+		"blocking": true,
+		"description": "At the end of each turn of the world, drains every unit next to it, friend or foe.",
+		"rarity": "common",
+		"types": []
+	},
+	"brimstone_vent": {
+		"display_name": "Brimstone Vent",
+		"texture": "res://sprites/props/brimstone_vent.png",
+		"scene": "res://scenes/props/brimstone_vent.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"health": 0,
+		"damage": 0,
+		"armor": 0,
+		"damagable": false,
+		"movable": false,
+		"blocking": true,
+		"blocks_sight": true,
+		"description": "At the end of each turn of the world, sets fire to a free cell next to it.",
+		"rarity": "common",
+		"types": []
 	}
 }

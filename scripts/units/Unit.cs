@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static Godot.TextServer;
 
 public partial class Unit : GridEntity
@@ -298,6 +299,14 @@ public partial class Unit : GridEntity
     }
 
     AfterAct();
+  }
+
+  // Standing on consecrated ground lowers the damage of every hit by 1
+  protected override int DamageReduction()
+  {
+    if (_terrainGrid == null)
+      return 0;
+    return GetOccupiedCells().Any(c => GlobalFunctions.IsCellInsideGrid(c) && _terrainGrid[c.X, c.Y] is Terrain t && GodotObject.IsInstanceValid(t) && t.Id == "consecrated_ground") ? 1 : 0;
   }
 
   // Number of times an attack hits

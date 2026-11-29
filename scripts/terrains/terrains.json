@@ -227,5 +227,18 @@
 		"types": [
 			"flooring"
 		]
+	},
+	"consecrated_ground": {
+		"display_name": "Consecrated Ground",
+		"texture": "res://sprites/terrains/consecrated_ground.png",
+		"scene": "res://scenes/terrains/terrain.tscn",
+		"cells": [[0, 0]],
+		"stage": 0,
+		"blocking": false,
+		"description": "A unit standing on it takes 1 less damage from every hit.",
+		"rarity": "common",
+		"types": [
+			"flooring"
+		]
 	}
 }

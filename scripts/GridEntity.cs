@@ -248,6 +248,9 @@ public partial class GridEntity : Node2D
     QueueFree();
   }
 
+  // Damage taken from every hit is lowered by this much, before armor
+  protected virtual int DamageReduction() => 0;
+
   public virtual int ChangeHealth(int amount, GridEntity? unit)
   {
     if (_dead || !Damagable)
@@ -259,7 +262,7 @@ public partial class GridEntity : Node2D
 
     if (amount <= 0)
     {
-      int damage = -amount;
+      int damage = Mathf.Max(0, -amount - DamageReduction());
       int effectiveDamage = Mathf.Max(0, damage - Armor);
       int damageTaken = Mathf.Min(effectiveDamage, Health);
       Health -= effectiveDamage;
