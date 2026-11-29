@@ -9,7 +9,7 @@ public class Battle
   private const int MaxTicksPerFrame = 32;
 
   // From this turn on, every unit takes damage at the end of each turn, and more every turn
-  private const int LastTurnWithoutDamage = 50;
+  private const int LastTurnWithoutDamage = 100;
 
   // Stays true after the battle ended, until Stop
   public bool Playing { get; private set; } = false;
