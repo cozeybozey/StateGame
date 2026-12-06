@@ -29,9 +29,33 @@ public partial class WorldMap : Panel
   private Vector2 _center;
   private bool _openedOnce = false;
 
+  // Everything on the map lives in this layer, which is moved and scaled to pan and zoom.
+  // The map itself fills its ScrollContainer and clips the layer.
+  private Control _content = null!;
+  private float _zoom = 1f;
+  private const float MaxZoom = 1.75f;
+  private const float ZoomStep = 1.15f;
+  // Smallest zoom: the whole map fits with some room around it
+  private float MinZoom => Mathf.Min(1f, Mathf.Min(Size.X, Size.Y) / MapSize * 0.9f);
+  private static float MapSize => MapRadius * 2 + 300;
+
+  // A press that moves this far becomes a drag, and does not select the place under it
+  private const float DragThreshold = 6f;
+  private bool _pressing = false;
+  private bool _dragged = false;
+  private Vector2 _pressPosition;
+
   public override void _Ready()
   {
     _scroll = GetParent<ScrollContainer>();
+    _scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+    _scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Disabled;
+    SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    SizeFlagsVertical = SizeFlags.ExpandFill;
+    ClipContents = true;
+    _content = new Control { MouseFilter = MouseFilterEnum.Ignore };
+    AddChild(_content);
+    Resized += () => ApplyView(_content.Position);
   }
 
   public bool IsShown => _scroll.Visible;
@@ -42,10 +66,69 @@ public partial class WorldMap : Panel
 
     if (!_openedOnce)
     {
-      int scroll = Mathf.FloorToInt(MapRadius - 134);
-      _scroll.SetDeferred("scroll_vertical", scroll);
-      _scroll.SetDeferred("scroll_horizontal", scroll);
       _openedOnce = true;
+      Callable.From(() => ApplyView(Size / 2 - _center * _zoom)).CallDeferred();
+    }
+  }
+
+  // Moves the layer to `offset`, kept so the map never leaves the view
+  private void ApplyView(Vector2 offset)
+  {
+    _zoom = Mathf.Clamp(_zoom, MinZoom, MaxZoom);
+    Vector2 extent = Vector2.One * MapSize * _zoom;
+    float x = extent.X <= Size.X ? (Size.X - extent.X) / 2 : Mathf.Clamp(offset.X, Size.X - extent.X, 0);
+    float y = extent.Y <= Size.Y ? (Size.Y - extent.Y) / 2 : Mathf.Clamp(offset.Y, Size.Y - extent.Y, 0);
+    _content.Position = new Vector2(x, y);
+    _content.Scale = Vector2.One * _zoom;
+    QueueRedraw();
+  }
+
+  // The point of the map under `point` stays there
+  private void ZoomAt(Vector2 point, float factor)
+  {
+    Vector2 mapPoint = (point - _content.Position) / _zoom;
+    _zoom = Mathf.Clamp(_zoom * factor, MinZoom, MaxZoom);
+    ApplyView(point - mapPoint * _zoom);
+  }
+
+  private bool IsHovered()
+  {
+    Control? hovered = GetViewport().GuiGetHoveredControl();
+    return hovered != null && (hovered == this || IsAncestorOf(hovered));
+  }
+
+  // The wheel zooms around the mouse, and a press anywhere on the map, buttons included, can drag it.
+  // This runs before the buttons get the event, so a drag that ends on a button does not select it.
+  public override void _Input(InputEvent @event)
+  {
+    if (!IsVisibleInTree())
+      return;
+
+    if (@event is InputEventMouseButton button)
+    {
+      if (button.Pressed && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown && IsHovered())
+      {
+        ZoomAt(GetLocalMousePosition(), button.ButtonIndex == MouseButton.WheelUp ? ZoomStep : 1 / ZoomStep);
+        GetViewport().SetInputAsHandled();
+      }
+      else if (button.ButtonIndex == MouseButton.Left)
+      {
+        if (button.Pressed && IsHovered())
+        {
+          _pressing = true;
+          _dragged = false;
+          _pressPosition = button.Position;
+        }
+        else if (!button.Pressed)
+          _pressing = false;
+      }
+    }
+    else if (@event is InputEventMouseMotion motion && _pressing)
+    {
+      if (!_dragged && motion.Position.DistanceTo(_pressPosition) > DragThreshold)
+        _dragged = true;
+      if (_dragged)
+        ApplyView(_content.Position + motion.Relative);
     }
   }
 
@@ -124,12 +207,10 @@ public partial class WorldMap : Panel
   public void Build()
   {
     SelectedLevel = null;
-    foreach (Node child in GetChildren())
+    foreach (Node child in _content.GetChildren())
       child.QueueFree();
 
-    float diameter = MapRadius * 2 + 300;
-    CustomMinimumSize = new Vector2(diameter, diameter);
-    _center = CustomMinimumSize / 2.0f;
+    _center = Vector2.One * MapSize / 2.0f;
 
     foreach (LevelInfo level in Levels.Values.OrderBy(l => l.Layer).ThenBy(l => l.LayerIndex))
     {
@@ -173,11 +254,13 @@ public partial class WorldMap : Panel
 
     _buttons[level.Id] = button;
     StyleButton(level);
-    AddChild(button);
+    _content.AddChild(button);
   }
 
   private void Select(LevelInfo level)
   {
+    if (_dragged)
+      return;
     LevelInfo? previous = SelectedLevel;
     SelectedLevel = level;
     if (previous != null && _buttons.ContainsKey(previous.Id))
@@ -266,8 +349,8 @@ public partial class WorldMap : Panel
     line.Width = 3.0f;
     line.Antialiased = true;
     line.DefaultColor = new Color(GamePalette.Section(next.LevelSection), 0.6f);
-    AddChild(line);
-    MoveChild(line, 0); // Make sure lines appear behind buttons
+    _content.AddChild(line);
+    _content.MoveChild(line, 0); // Make sure lines appear behind buttons
   }
 
   private void AddSectionLabels()
@@ -285,7 +368,7 @@ public partial class WorldMap : Panel
       label.AddThemeColorOverride("font_color", GamePalette.Section(section));
       label.AddThemeFontSizeOverride("font_size", 13);
       label.AddThemeStyleboxOverride("normal", GamePalette.Box(GamePalette.Background, new Color(GamePalette.Section(section), 0.35f), 1, 10, 10, 2));
-      AddChild(label);
+      _content.AddChild(label);
       _sectionLabels.Add(label);
     }
     PlaceSectionLabels();
@@ -336,6 +419,8 @@ public partial class WorldMap : Panel
   // Backdrop: a tinted wedge per section, a ring per layer, and a gate after every tier that is still closed
   public override void _Draw()
   {
+    // Drawn in map coordinates, panned and zoomed like the layer with the places
+    DrawSetTransform(_content.Position, 0, _content.Scale);
     float radius = RingRadius(WorldGenerator.NumLayers - 1) + RingSpacing / 2;
     float half = Mathf.Tau / WorldGenerator.NumSections / 2.0f;
 
@@ -369,16 +454,6 @@ public partial class WorldMap : Panel
         DrawRect(new Rect2(position - size / 2 - new Vector2(8, 4), size + new Vector2(16, 8)), GamePalette.Background);
         DrawString(font, position + new Vector2(-size.X / 2, size.Y / 4), text, fontSize: 13, modulate: GamePalette.Gold);
       }
-    }
-  }
-
-  // Drag anywhere on the map to pan it
-  public override void _GuiInput(InputEvent @event)
-  {
-    if (@event is InputEventMouseMotion motion && motion.ButtonMask.HasFlag(MouseButtonMask.Left))
-    {
-      _scroll.ScrollHorizontal -= Mathf.RoundToInt(motion.Relative.X);
-      _scroll.ScrollVertical -= Mathf.RoundToInt(motion.Relative.Y);
     }
   }
 }

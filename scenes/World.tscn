@@ -172,7 +172,7 @@ autowrap_mode = 2
 [node name="Hint" type="Label" parent="CanvasLayer/SelectionUi/HBoxContainer/LevelInfoContainer/Content"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "Select a level on the map. Drag the map to look around."
+text = "Select a level on the map. Drag the map to look around, and scroll to zoom."
 size_flags_vertical = 3
 autowrap_mode = 2
 
