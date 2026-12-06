@@ -80,10 +80,16 @@ public partial class TradePanel : PanelContainer
   {
     HBoxContainer line = new() { TooltipText = row.Unit.Description };
     line.AddThemeConstantOverride("separation", 10);
-    line.AddChild(new TextureRect { Texture = row.Unit.Texture, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, CustomMinimumSize = new Vector2(32, 32) });
 
-    Label name = new() { Text = row.Unit.Name, SizeFlagsHorizontal = SizeFlags.ExpandFill, VerticalAlignment = VerticalAlignment.Center };
-    name.AddThemeColorOverride("font_color", GamePalette.Rarity(row.Unit.Rarity));
+    // Pressing the unit shows what it does in the info panel
+    Button name = new() { Text = row.Unit.Name, Icon = row.Unit.Texture, Flat = true, ExpandIcon = true, Alignment = HorizontalAlignment.Left, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, 36) };
+    name.AddThemeConstantOverride("icon_max_width", 32);
+    name.AddThemeConstantOverride("h_separation", 10);
+    Color color = GamePalette.Rarity(row.Unit.Rarity);
+    foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" })
+      name.AddThemeColorOverride(state, color);
+    UnitInfo unit = row.Unit;
+    name.Pressed += () => ((SceneTree)Engine.GetMainLoop()).Root.GetNode<GlobalSignals>("GlobalSignals").EmitSignal(GlobalSignals.SignalName.UnitInfoSelected, unit);
     line.AddChild(name);
     line.AddChild(new Label { Text = row.Note, ThemeTypeVariation = "MutedLabel", VerticalAlignment = VerticalAlignment.Center });
 

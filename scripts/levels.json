@@ -466,7 +466,7 @@
 	"choir": {
 		"name": "Choir",
 		"units": [
-			{ "x": 7, "y": 3, "name": "archangel" },
+			{ "x": 7, "y": 3, "name": "beacon_of_light" },
 			{ "x": 3, "y": 7, "name": "guardian" },
 			{ "x": 12, "y": 7, "name": "guardian" },
 			{ "x": 5, "y": 4, "name": "cherub" },
@@ -850,8 +850,8 @@
 	"blob_hive": {
 		"name": "Blob Hive",
 		"units": [
-			{ "x": 4, "y": 2, "name": "blob" },
-			{ "x": 11, "y": 2, "name": "blob" },
+			{ "x": 11, "y": 2, "name": "consumer" },
+			{ "x": 4, "y": 2, "name": "consumer" },
 			{ "x": 3, "y": 5, "name": "broodmother" },
 			{ "x": 11, "y": 5, "name": "broodmother" },
 			{ "x": 7, "y": 1, "name": "gravedigger" },
@@ -974,9 +974,9 @@
 	"the_pit": {
 		"name": "The Pit",
 		"units": [
+			{ "x": 7, "y": 1, "name": "pit_fiend" },
 			{ "x": 0, "y": 4, "name": "pit_fiend" },
 			{ "x": 14, "y": 4, "name": "pit_fiend" },
-			{ "x": 7, "y": 1, "name": "archdemon" },
 			{ "x": 4, "y": 2, "name": "imp" },
 			{ "x": 5, "y": 0, "name": "succubus" },
 			{ "x": 10, "y": 0, "name": "succubus" }
@@ -1009,11 +1009,11 @@
 	"archdemons": {
 		"name": "The Archdemons",
 		"units": [
+			{ "x": 7, "y": 2, "name": "pit_fiend", "upgraded": true },
 			{ "x": 7, "y": 0, "name": "conjurer" },
 			{ "x": 7, "y": 5, "name": "pit_fiend" },
 			{ "x": 5, "y": 5, "name": "imp" },
 			{ "x": 10, "y": 5, "name": "imp" },
-			{ "x": 7, "y": 2, "name": "archdemon" },
 			{ "x": 5, "y": 1, "name": "succubus" },
 			{ "x": 10, "y": 1, "name": "succubus" }
 		],
@@ -1129,7 +1129,7 @@
 	"ancient_grove": {
 		"name": "Ancient Grove",
 		"units": [
-			{ "x": 7, "y": 2, "name": "avatar_of_nature" },
+			{ "x": 7, "y": 2, "name": "earth_elemental" },
 			{ "x": 6, "y": 2, "name": "booster" },
 			{ "x": 9, "y": 2, "name": "supporter" },
 			{ "x": 4, "y": 3, "name": "druid" },
@@ -1302,12 +1302,12 @@
 	"sacred_spring": {
 		"name": "Sacred Spring",
 		"units": [
+			{ "x": 7, "y": 0, "name": "earth_elemental" },
 			{ "x": 4, "y": 5, "name": "water_elemental" },
 			{ "x": 10, "y": 5, "name": "water_elemental" },
 			{ "x": 7, "y": 6, "name": "water_elemental" },
 			{ "x": 5, "y": 0, "name": "lifebinder" },
-			{ "x": 10, "y": 0, "name": "lifebinder" },
-			{ "x": 7, "y": 0, "name": "avatar_of_nature" }
+			{ "x": 10, "y": 0, "name": "lifebinder" }
 		],
 		"terrain": { "mountain": [[0, 0], [0, 1], [0, 14], [0, 15], [1, 0], [1, 15], [14, 0], [14, 15], [15, 0], [15, 1], [15, 14], [15, 15]], "water": [[3, 2], [3, 3], [3, 12], [4, 1], [4, 2], [4, 3], [4, 4], [4, 11], [4, 12], [4, 13], [5, 1], [5, 2], [5, 3], [5, 4], [5, 11], [5, 12], [5, 13], [6, 2], [6, 3], [6, 12], [9, 2], [9, 3], [9, 12], [10, 1], [10, 2], [10, 3], [10, 4], [10, 11], [10, 12], [10, 13], [11, 1], [11, 2], [11, 3], [11, 4], [11, 11], [11, 12], [11, 13], [12, 2], [12, 3], [12, 12]] },
 		"props": { "rock": [[1, 6], [2, 9], [5, 9], [6, 6], [9, 6], [10, 9], [13, 9], [14, 6]] },
@@ -1334,7 +1334,9 @@
 	"celestial_choir": {
 		"name": "Celestial Choir",
 		"units": [
-			{ "x": 7, "y": 1, "name": "archangel" },
+			{ "x": 10, "y": 3, "name": "templar" },
+			{ "x": 5, "y": 3, "name": "templar" },
+			{ "x": 7, "y": 1, "name": "beacon_of_light", "upgraded": true },
 			{ "x": 4, "y": 2, "name": "cherub" },
 			{ "x": 11, "y": 2, "name": "cherub" },
 			{ "x": 6, "y": 5, "name": "templar" },
@@ -1404,7 +1406,7 @@
 	"hollow_hill": {
 		"name": "Hollow Hill",
 		"units": [
-			{ "x": 7, "y": 2, "name": "blob" },
+			{ "x": 7, "y": 1, "name": "broodmother", "upgraded": true },
 			{ "x": 6, "y": 5, "name": "abomination" },
 			{ "x": 5, "y": 3, "name": "consumer" },
 			{ "x": 10, "y": 3, "name": "consumer" },
@@ -1421,7 +1423,7 @@
 	"ash_fields": {
 		"name": "Ash Fields",
 		"units": [
-			{ "x": 7, "y": 2, "name": "archdemon" },
+			{ "x": 7, "y": 2, "name": "pit_fiend", "upgraded": true },
 			{ "x": 4, "y": 4, "name": "imp" },
 			{ "x": 11, "y": 4, "name": "imp" },
 			{ "x": 3, "y": 1, "name": "fire_enthusiast" },
@@ -1558,7 +1560,7 @@
 			{ "x": 6, "y": 2, "name": "lifebinder" },
 			{ "x": 9, "y": 2, "name": "lifebinder" }
 		],
-		"terrain": { "high_ground": [[0, 0], [0, 1], [1, 0], [14, 0], [15, 0], [15, 1]] },
+		"terrain": { "high_ground": [[0, 0], [0, 1], [1, 0], [14, 0], [15, 0], [15, 1], [0, 15], [1, 15], [14, 15], [15, 15]] },
 		"props": { "bush": [[5, 5], [10, 5]], "thorns": [[0, 14], [1, 5], [1, 10], [3, 3], [3, 12], [12, 3], [12, 12], [14, 5], [14, 10], [15, 14]] },
 		"section": 0,
 		"layer": 5
@@ -1626,7 +1628,7 @@
 			{ "x": 6, "y": 1, "name": "lifebinder" },
 			{ "x": 9, "y": 1, "name": "lifebinder" }
 		],
-		"terrain": { "high_ground": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [13, 0], [14, 0], [14, 1], [15, 0], [15, 1]] },
+		"terrain": { "high_ground": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [13, 0], [14, 0], [14, 1], [15, 0], [15, 1], [0, 15], [0, 14], [1, 15], [1, 14], [2, 15], [13, 15], [14, 15], [14, 14], [15, 15], [15, 14]] },
 		"props": { "bush": [[1, 4], [14, 4]], "thorns": [[0, 13], [1, 9], [3, 3], [3, 6], [3, 11], [12, 3], [12, 6], [12, 11], [14, 9], [15, 13]] },
 		"section": 0,
 		"layer": 7
@@ -1639,7 +1641,7 @@
 			{ "x": 6, "y": 2, "name": "cleric" },
 			{ "x": 9, "y": 2, "name": "cleric" }
 		],
-		"terrain": { "consecrated_ground": [[3, 6], [4, 6], [11, 6], [12, 6]] },
+		"terrain": { "consecrated_ground": [[3, 6], [4, 6], [11, 6], [12, 6], [3, 9], [4, 9], [11, 9], [12, 9]] },
 		"props": { "white_statue": [[2, 2], [13, 2]] },
 		"section": 1,
 		"layer": 1
@@ -1673,7 +1675,7 @@
 			{ "x": 6, "y": 0, "name": "sniper" },
 			{ "x": 9, "y": 0, "name": "sniper" }
 		],
-		"terrain": { "consecrated_ground": [[1, 6], [2, 6], [3, 6], [12, 6], [13, 6], [14, 6]] },
+		"terrain": { "consecrated_ground": [[1, 6], [2, 6], [3, 6], [12, 6], [13, 6], [14, 6], [1, 9], [2, 9], [3, 9], [12, 9], [13, 9], [14, 9]] },
 		"props": { "white_statue": [[3, 1], [12, 1]] },
 		"section": 1,
 		"layer": 3
@@ -1696,7 +1698,7 @@
 			{ "x": 6, "y": 4, "name": "priest" },
 			{ "x": 9, "y": 4, "name": "priest" }
 		],
-		"terrain": { "consecrated_ground": [[0, 6], [1, 6], [2, 6], [3, 6], [12, 6], [13, 6], [14, 6], [15, 6]] },
+		"terrain": { "consecrated_ground": [[0, 6], [1, 6], [2, 6], [3, 6], [12, 6], [13, 6], [14, 6], [15, 6], [0, 9], [1, 9], [2, 9], [3, 9], [12, 9], [13, 9], [14, 9], [15, 9]] },
 		"props": { "white_statue": [[1, 1], [2, 5], [13, 5], [14, 1]] },
 		"section": 1,
 		"layer": 5
@@ -1731,7 +1733,7 @@
 			{ "x": 13, "y": 3, "name": "templar" },
 			{ "x": 7, "y": 1, "name": "cleric" }
 		],
-		"terrain": { "consecrated_ground": [[0, 6], [1, 6], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 6], [15, 6]] },
+		"terrain": { "consecrated_ground": [[0, 6], [1, 6], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 6], [15, 6], [0, 9], [1, 9], [2, 12], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12], [11, 12], [12, 12], [13, 12], [14, 9], [15, 9]] },
 		"props": { "white_statue": [[1, 2], [14, 2]] },
 		"section": 1,
 		"layer": 7
@@ -1767,7 +1769,7 @@
 			{ "x": 5, "y": 6, "name": "turret" },
 			{ "x": 10, "y": 6, "name": "turret" }
 		],
-		"props": { "tesla_coil": [[0, 3], [15, 3]] },
+		"props": { "tesla_coil": [[0, 3], [15, 3], [0, 12], [15, 12]] },
 		"section": 2,
 		"layer": 1
 	},
@@ -1863,7 +1865,7 @@
 			{ "x": 6, "y": 5, "name": "overcharger" },
 			{ "x": 9, "y": 5, "name": "overcharger" }
 		],
-		"props": { "broken_turret": [[1, 1], [14, 1]], "tesla_coil": [[2, 4], [13, 4]] },
+		"props": { "broken_turret": [[1, 1], [14, 1]], "tesla_coil": [[2, 4], [13, 4], [2, 11], [13, 11]] },
 		"section": 2,
 		"layer": 7
 	},
@@ -1885,7 +1887,7 @@
 			{ "x": 0, "y": 3, "name": "golden_turret" },
 			{ "x": 15, "y": 3, "name": "golden_turret" }
 		],
-		"props": { "tesla_coil": [[1, 6], [3, 2], [12, 2], [14, 6]] },
+		"props": { "tesla_coil": [[1, 6], [3, 2], [12, 2], [14, 6], [1, 9], [3, 13], [12, 13], [14, 9]] },
 		"section": 2,
 		"layer": 7
 	},
@@ -1898,7 +1900,7 @@
 			{ "x": 6, "y": 2, "name": "wraith" },
 			{ "x": 9, "y": 2, "name": "wraith" }
 		],
-		"props": { "soul_lantern": [[2, 5], [13, 5]] },
+		"props": { "soul_lantern": [[2, 5], [13, 5], [2, 10], [13, 10]] },
 		"section": 3,
 		"layer": 1
 	},
@@ -1913,7 +1915,7 @@
 			{ "x": 6, "y": 2, "name": "gravedigger" },
 			{ "x": 9, "y": 2, "name": "gravedigger" }
 		],
-		"props": { "cursed_grave": [[3, 3], [12, 3]], "gravestone": [[1, 1], [14, 1]], "soul_lantern": [[1, 6], [14, 6]] },
+		"props": { "cursed_grave": [[3, 3], [12, 3], [3, 12], [12, 12]], "gravestone": [[1, 1], [14, 1]], "soul_lantern": [[1, 6], [14, 6], [1, 9], [14, 9]] },
 		"section": 3,
 		"layer": 3
 	},
@@ -1931,8 +1933,8 @@
 			{ "x": 7, "y": 6, "name": "ghoul" },
 			{ "x": 8, "y": 6, "name": "ghoul" }
 		],
-		"terrain": { "fog": [[0, 0], [0, 1], [1, 0], [14, 0], [15, 0], [15, 1]] },
-		"props": { "soul_lantern": [[2, 3], [13, 3]] },
+		"terrain": { "fog": [[0, 0], [0, 1], [1, 0], [14, 0], [15, 0], [15, 1], [0, 15], [0, 14], [1, 15], [14, 15], [15, 15], [15, 14]] },
+		"props": { "soul_lantern": [[2, 3], [13, 3], [2, 12], [13, 12]] },
 		"section": 3,
 		"layer": 3
 	},
@@ -1951,15 +1953,15 @@
 			{ "x": 4, "y": 3, "name": "consumer" },
 			{ "x": 11, "y": 3, "name": "consumer" }
 		],
-		"props": { "cursed_grave": [[1, 3], [2, 1], [6, 3], [9, 3], [13, 1], [14, 3]] },
+		"props": { "cursed_grave": [[1, 3], [2, 1], [6, 3], [9, 3], [13, 1], [14, 3], [2, 14], [13, 14]] },
 		"section": 3,
 		"layer": 5
 	},
 	"brood_lanterns": {
 		"name": "Brood Lanterns",
 		"units": [
-			{ "x": 9, "y": 3, "name": "slime", "upgraded": true },
-			{ "x": 5, "y": 3, "name": "slime", "upgraded": true },
+			{ "x": 9, "y": 3, "name": "slime" },
+			{ "x": 5, "y": 3, "name": "slime" },
 			{ "x": 9, "y": 6, "name": "wraith" },
 			{ "x": 6, "y": 6, "name": "wraith" },
 			{ "x": 13, "y": 5, "name": "ghoul" },
@@ -1972,12 +1974,10 @@
 			{ "x": 1, "y": 6, "name": "ghoul" },
 			{ "x": 3, "y": 0, "name": "broodmother", "upgraded": true },
 			{ "x": 11, "y": 0, "name": "broodmother", "upgraded": true },
-			{ "x": 0, "y": 4, "name": "parasite" },
-			{ "x": 15, "y": 4, "name": "parasite" },
 			{ "x": 7, "y": 1, "name": "putrid_alchemist", "upgraded": true },
 			{ "x": 8, "y": 1, "name": "putrid_alchemist", "upgraded": true }
 		],
-		"props": { "soul_lantern": [[1, 3], [4, 6], [11, 6], [14, 3]] },
+		"props": { "soul_lantern": [[1, 3], [4, 6], [11, 6], [14, 3], [1, 12], [14, 12]] },
 		"section": 3,
 		"layer": 5
 	},
@@ -1999,8 +1999,8 @@
 			{ "x": 0, "y": 7, "name": "wraith" },
 			{ "x": 15, "y": 7, "name": "wraith" }
 		],
-		"terrain": { "fog": [[0, 0], [0, 7], [15, 0], [15, 7]] },
-		"props": { "soul_lantern": [[2, 2], [13, 2]] },
+		"terrain": { "fog": [[0, 0], [0, 7], [15, 0], [15, 7], [0, 15], [0, 8], [15, 15], [15, 8]] },
+		"props": { "soul_lantern": [[2, 2], [13, 2], [2, 13], [13, 13]] },
 		"section": 3,
 		"layer": 7
 	},
@@ -2022,7 +2022,7 @@
 			{ "x": 7, "y": 0, "name": "gravedigger" },
 			{ "x": 8, "y": 0, "name": "gravedigger" }
 		],
-		"props": { "cursed_grave": [[3, 4], [12, 4]], "gravestone": [[1, 1], [14, 1]], "soul_lantern": [[1, 6], [14, 6]] },
+		"props": { "cursed_grave": [[3, 4], [12, 4], [3, 11], [12, 11]], "gravestone": [[1, 1], [14, 1]], "soul_lantern": [[1, 6], [14, 6], [1, 9], [14, 9]] },
 		"section": 3,
 		"layer": 7
 	},
@@ -2034,7 +2034,7 @@
 			{ "x": 11, "y": 5, "name": "sadist" },
 			{ "x": 6, "y": 1, "name": "blood_priest" }
 		],
-		"props": { "brimstone_vent": [[2, 3], [13, 3]] },
+		"props": { "brimstone_vent": [[2, 3], [13, 3], [2, 12], [13, 12]] },
 		"section": 4,
 		"layer": 1
 	},
@@ -2050,7 +2050,7 @@
 			{ "x": 6, "y": 0, "name": "blood_priest" },
 			{ "x": 9, "y": 0, "name": "blood_priest" }
 		],
-		"props": { "brimstone_vent": [[1, 1], [4, 4], [11, 4], [14, 1]] },
+		"props": { "brimstone_vent": [[1, 1], [4, 4], [11, 4], [14, 1], [1, 14], [4, 11], [11, 11], [14, 14]] },
 		"section": 4,
 		"layer": 3
 	},
@@ -2088,7 +2088,7 @@
 			{ "x": 2, "y": 2, "name": "blood_priest" },
 			{ "x": 13, "y": 2, "name": "blood_priest" }
 		],
-		"props": { "brimstone_vent": [[1, 5], [3, 1], [12, 1], [14, 5]], "fire": [[0, 3], [15, 3]] },
+		"props": { "brimstone_vent": [[1, 5], [3, 1], [12, 1], [14, 5], [1, 10], [3, 14], [12, 14], [14, 10]], "fire": [[0, 3], [15, 3]] },
 		"section": 4,
 		"layer": 5
 	},
@@ -2126,7 +2126,7 @@
 			{ "x": 6, "y": 7, "name": "vampire" },
 			{ "x": 9, "y": 7, "name": "vampire" }
 		],
-		"props": { "brimstone_vent": [[1, 1], [3, 4], [12, 4], [14, 1]] },
+		"props": { "brimstone_vent": [[1, 1], [3, 4], [12, 4], [14, 1], [1, 14], [3, 11], [12, 11], [14, 14]] },
 		"section": 4,
 		"layer": 7
 	},

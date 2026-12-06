@@ -25,11 +25,19 @@ public static class UiHelpers
     container.Visible = list.Count > 0;
   }
 
+  private const int LongTag = 28;
+
   private static PanelContainer MakeTag(string text)
   {
     PanelContainer tag = new PanelContainer { ThemeTypeVariation = "ChipPanel" };
     Label label = new Label { Text = text };
     label.AddThemeFontSizeOverride("font_size", 12);
+    // A long tag takes a line of its own and wraps, so it never makes the panel wider
+    if (text.Length > LongTag)
+    {
+      label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+      tag.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+    }
     tag.AddChild(label);
     return tag;
   }

@@ -23,6 +23,8 @@ public partial class World : Node2D
   private Battle _battle = null!;
 
   private LevelInfo _activeLevel = null!;
+  // From setting up a level's board until leaving it
+  private bool _inLevel;
   // The event place and choice whose fight is being played
   private (LevelInfo Place, EventOption Option)? _eventFight;
   private int _gauntletIndex = 0;
@@ -429,20 +431,6 @@ public partial class World : Node2D
     return relic;
   }
 
-  // A new link from this place into the last row of the next section's tier
-  public bool RevealBridge(LevelInfo place)
-  {
-    int next = (place.LevelSection + 1) % WorldGenerator.NumSections;
-    LevelInfo? target = Map.Levels.Values
-      .Where(l => l.LevelSection == next && l.Tier == place.Tier && l.Layer == WorldGenerator.FirstLayer(place.Tier) + WorldGenerator.RowsPerTier - 1)
-      .OrderBy(l => l.LayerIndex)
-      .FirstOrDefault();
-    if (target == null || place.NextNodes.Contains(target.Id))
-      return false;
-    place.NextNodes.Add(target.Id);
-    return true;
-  }
-
   // Treasure gives a relic the first time, or coins when every relic is owned
   private void OpenTreasure(LevelInfo treasure)
   {
@@ -633,7 +621,8 @@ public partial class World : Node2D
   private void CloseTrade()
   {
     _trade.Hide();
-    if (!_hubArea.Active)
+    // Inside a level the board holds the enemies and the deck must not follow the battle, so it is left alone
+    if (!_hubArea.Active && !_inLevel)
       _decksHandler.RefreshSelection();
   }
 
@@ -989,6 +978,7 @@ public partial class World : Node2D
   // With keepPlacement, the player's units from before the last battle are already on the board
   private void SetUpLevel(bool keepPlacement = false)
   {
+    _inLevel = true;
     if (!keepPlacement)
       _decksHandler.LoadBeforeLevel();
     _board.SpawnLevel(_activeLevel.Terrains[_gauntletIndex], _activeLevel.Props[_gauntletIndex], _activeLevel.Units[_gauntletIndex]);
@@ -1000,6 +990,7 @@ public partial class World : Node2D
   // Clear the board and go back to the deck, or to the player's placement from before the last battle
   private void LeaveLevel(bool keepPlacement = false)
   {
+    _inLevel = false;
     _battle.Stop();
     _board.Clear();
     _combatFx.ClearAll();

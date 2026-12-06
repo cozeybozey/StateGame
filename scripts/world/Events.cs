@@ -57,16 +57,6 @@ public static class Events
         }),
         Leave(),
       ]),
-    new("old_map", AnySection, "The old map",
-      "A traveller sells a map that shows a hidden path into the next section.",
-      [
-        new("Buy the map (30 coins)", "Opens a hidden path from here into the next section, if there is one.", Costs(30), (world, place) =>
-        {
-          world.GainCoins(-30);
-          return world.RevealBridge(place) ? "A new path opens into the next section." : "The map shows nothing you did not know.";
-        }),
-        Leave(),
-      ]),
     new("wolf_den", 0, "Wolf den",
       "Wolf cubs play in a den by a dying campfire.",
       [
@@ -182,7 +172,8 @@ public static class Events
       ]),
   ];
 
-  public static EventInfo Get(string id) => All.First(e => e.Id == id);
+  // A save can hold an event that no longer exists; that place gets the first event of any section instead
+  public static EventInfo Get(string id) => All.FirstOrDefault(e => e.Id == id) ?? All.First(e => e.Section == AnySection);
 
   // An event for a section's place: first its own events, then events of any section, each once while there are enough
   public static EventInfo Pick(int section, Random rng, ICollection<string> used)

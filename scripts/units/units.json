@@ -1054,7 +1054,7 @@
 		"health": 18,
 		"damage": 0,
 		"armor": 1,
-		"speed": 3,
+		"speed": 5,
 		"rarity": "rare",
 		"types": [
 			"primal"
@@ -1260,7 +1260,7 @@
 		"stage": 2,
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Attack the closest enemy it can see. An enemy that hits it from right next to it takes 2 damage.",
+		"description": "Attack the closest enemy it can see. Every enemy unit that hits it takes 1 damage.",
 		"health": 12,
 		"damage": 1,
 		"armor": 1,
