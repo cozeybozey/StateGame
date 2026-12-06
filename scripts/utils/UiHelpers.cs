@@ -23,20 +23,38 @@ public static class UiHelpers
     foreach (string tag in list)
       container.AddChild(MakeTag(tag));
     container.Visible = list.Count > 0;
+
+    FitLongTags(container);
+    if (!container.HasMeta("fits_long_tags"))
+    {
+      container.SetMeta("fits_long_tags", true);
+      container.Resized += () => FitLongTags(container);
+    }
   }
 
   private const int LongTag = 28;
 
+  // A long tag is as wide as the container, so it sits on a line of its own and wraps there
+  // instead of making the panel wider
+  private static void FitLongTags(Container container)
+  {
+    foreach (Node child in container.GetChildren())
+    {
+      if (child is PanelContainer tag && tag.HasMeta("long"))
+        tag.CustomMinimumSize = new Vector2(container.Size.X, 0);
+    }
+  }
+
   private static PanelContainer MakeTag(string text)
   {
-    PanelContainer tag = new PanelContainer { ThemeTypeVariation = "ChipPanel" };
+    // Tags on one line keep their own height, even next to a wrapped long tag
+    PanelContainer tag = new PanelContainer { ThemeTypeVariation = "ChipPanel", SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
     Label label = new Label { Text = text };
     label.AddThemeFontSizeOverride("font_size", 12);
-    // A long tag takes a line of its own and wraps, so it never makes the panel wider
     if (text.Length > LongTag)
     {
       label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-      tag.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+      tag.SetMeta("long", true);
     }
     tag.AddChild(label);
     return tag;
