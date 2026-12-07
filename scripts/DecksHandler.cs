@@ -31,6 +31,14 @@ public partial class DecksHandler : PanelContainer
   private VBoxContainer _unitsList;
   private Button _changeDeckButton;
 
+  // Filters above the unit list
+  private LineEdit _search;
+  private OptionButton _typeFilter;
+  private OptionButton _rarityFilter;
+  private OptionButton _stageFilter;
+  private CheckBox _hidePlaced;
+  private static readonly string[] Rarities = ["common", "rare", "epic", "legendary"];
+
   public override void _Ready()
   {
     _globalSignals = GetNode<GlobalSignals>("/root/GlobalSignals");
@@ -48,6 +56,7 @@ public partial class DecksHandler : PanelContainer
     _unitsSelectionContainer = GetNode<VBoxContainer>("UnitsSelectionContainer");
     _unitsList = GetNode<VBoxContainer>("UnitsSelectionContainer/ScrollContainer/VBoxContainer");
     _changeDeckButton = GetNode<Button>("UnitsSelectionContainer/ChangeDeck");
+    BuildFilters();
 
     _globalSignals.GridEntitySpawned += OnUnitSpawned;
     _globalSignals.UnitRemoved += OnUnitRemoved;
@@ -264,6 +273,82 @@ public partial class DecksHandler : PanelContainer
       unitGui.Amount = 0;
       _unitsList.AddChild(unitGui);
     }
+  }
+
+  // A search box and dropdowns between the hint and the list. Filtering only hides entries, so dragging is unchanged.
+  private void BuildFilters()
+  {
+    VBoxContainer filters = new();
+    filters.AddThemeConstantOverride("separation", 4);
+
+    _search = new LineEdit { PlaceholderText = "Search name or ability", ClearButtonEnabled = true };
+    filters.AddChild(_search);
+
+    _typeFilter = MakeFilter("Any type", []);
+    _rarityFilter = MakeFilter("Any rarity", Rarities);
+    _stageFilter = MakeFilter("Any stage", []);
+    HBoxContainer row = new();
+    row.AddChild(_typeFilter);
+    row.AddChild(_rarityFilter);
+    filters.AddChild(row);
+
+    HBoxContainer row2 = new();
+    row2.AddChild(_stageFilter);
+    _hidePlaced = new CheckBox { Text = "Hide placed", SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    row2.AddChild(_hidePlaced);
+    filters.AddChild(row2);
+
+    _unitsSelectionContainer.AddChild(filters);
+    _unitsSelectionContainer.MoveChild(filters, GetNode("UnitsSelectionContainer/ScrollContainer").GetIndex());
+  }
+
+  private static OptionButton MakeFilter(string any, IEnumerable<string> options)
+  {
+    OptionButton filter = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill, ClipText = true };
+    filter.AddItem(any);
+    foreach (string option in options)
+      filter.AddItem(UiHelpers.Capitalize(option));
+    return filter;
+  }
+
+  // Types and stages come from the unit data, which loads after this node is ready
+  private void FillDataFilters()
+  {
+    foreach (string type in GlobalConstants.UnitsData.Values.SelectMany(u => u.Types).Distinct().OrderBy(t => t))
+      _typeFilter.AddItem(UiHelpers.Capitalize(type));
+    foreach (int stage in GlobalConstants.UnitsData.Values.Select(u => u.Stage).Where(s => s >= 1 && s <= 5).Distinct().OrderBy(s => s))
+      _stageFilter.AddItem($"Stage {stage}");
+  }
+
+  private bool Matches(UnitGui unitGui)
+  {
+    UnitInfo unit = unitGui.Info;
+    if (unit == null)
+      return true;
+    string search = _search.Text.Trim();
+    if (search != "" && !unit.Name.Contains(search, System.StringComparison.OrdinalIgnoreCase)
+        && !(unit.Description ?? "").Contains(search, System.StringComparison.OrdinalIgnoreCase))
+      return false;
+    if (_typeFilter.Selected > 0 && !unit.Types.Any(t => UiHelpers.Capitalize(t) == _typeFilter.GetItemText(_typeFilter.Selected)))
+      return false;
+    if (_rarityFilter.Selected > 0 && UiHelpers.Capitalize(unit.Rarity) != _rarityFilter.GetItemText(_rarityFilter.Selected))
+      return false;
+    if (_stageFilter.Selected > 0 && $"Stage {unit.Stage}" != _stageFilter.GetItemText(_stageFilter.Selected))
+      return false;
+    if (_hidePlaced.ButtonPressed && unitGui.Amount <= 0)
+      return false;
+    return true;
+  }
+
+  // Amounts change as units are placed, so the filter is applied every frame while the list shows
+  public override void _Process(double delta)
+  {
+    if (!_unitsSelectionContainer.IsVisibleInTree())
+      return;
+    if (_typeFilter.ItemCount == 1 && GlobalConstants.UnitsData.Count > 0)
+      FillDataFilters();
+    foreach (UnitGui unitGui in _unitsList.GetChildren().OfType<UnitGui>())
+      unitGui.Visible = Matches(unitGui);
   }
 
   private void ClearUnitsSelection()
