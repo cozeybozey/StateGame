@@ -35,7 +35,8 @@ public partial class DecksHandler : PanelContainer
   private LineEdit _search;
   private OptionButton _typeFilter;
   private OptionButton _rarityFilter;
-  private OptionButton _stageFilter;
+  private OptionButton _slotsFilter;
+  private OptionButton _sort;
   private CheckBox _hidePlaced;
   private static readonly string[] Rarities = ["common", "rare", "epic", "legendary"];
 
@@ -286,17 +287,19 @@ public partial class DecksHandler : PanelContainer
 
     _typeFilter = MakeFilter("Any type", []);
     _rarityFilter = MakeFilter("Any rarity", Rarities);
-    _stageFilter = MakeFilter("Any stage", []);
+    _slotsFilter = MakeFilter("Any size", []);
+    _sort = MakeFilter("Sort: Name", ["Sort: Newest", "Sort: Fewest slots", "Sort: Most slots"]);
     HBoxContainer row = new();
     row.AddChild(_typeFilter);
     row.AddChild(_rarityFilter);
     filters.AddChild(row);
 
     HBoxContainer row2 = new();
-    row2.AddChild(_stageFilter);
+    row2.AddChild(_slotsFilter);
     _hidePlaced = new CheckBox { Text = "Hide placed", SizeFlagsHorizontal = SizeFlags.ExpandFill };
     row2.AddChild(_hidePlaced);
     filters.AddChild(row2);
+    filters.AddChild(_sort);
 
     _unitsSelectionContainer.AddChild(filters);
     _unitsSelectionContainer.MoveChild(filters, GetNode("UnitsSelectionContainer/ScrollContainer").GetIndex());
@@ -311,13 +314,15 @@ public partial class DecksHandler : PanelContainer
     return filter;
   }
 
-  // Types and stages come from the unit data, which loads after this node is ready
+  private static string SlotsText(int slots) => slots == 1 ? "1 slot" : $"{slots} slots";
+
+  // Types and sizes come from the unit data, which loads after this node is ready
   private void FillDataFilters()
   {
     foreach (string type in GlobalConstants.UnitsData.Values.SelectMany(u => u.Types).Distinct().OrderBy(t => t))
       _typeFilter.AddItem(UiHelpers.Capitalize(type));
-    foreach (int stage in GlobalConstants.UnitsData.Values.Select(u => u.Stage).Where(s => s >= 1 && s <= 5).Distinct().OrderBy(s => s))
-      _stageFilter.AddItem($"Stage {stage}");
+    foreach (int slots in GlobalConstants.UnitsData.Values.Where(u => u.Stage >= 1 && u.Stage <= 5).Select(u => u.OccupiedCells.Count).Distinct().OrderBy(s => s))
+      _slotsFilter.AddItem(SlotsText(slots));
   }
 
   private bool Matches(UnitGui unitGui)
@@ -333,22 +338,40 @@ public partial class DecksHandler : PanelContainer
       return false;
     if (_rarityFilter.Selected > 0 && UiHelpers.Capitalize(unit.Rarity) != _rarityFilter.GetItemText(_rarityFilter.Selected))
       return false;
-    if (_stageFilter.Selected > 0 && $"Stage {unit.Stage}" != _stageFilter.GetItemText(_stageFilter.Selected))
+    if (_slotsFilter.Selected > 0 && SlotsText(unit.OccupiedCells.Count) != _slotsFilter.GetItemText(_slotsFilter.Selected))
       return false;
     if (_hidePlaced.ButtonPressed && unitGui.Amount <= 0)
       return false;
     return true;
   }
 
-  // Amounts change as units are placed, so the filter is applied every frame while the list shows
+  // The collection keeps units in the order their first copy arrived, so a higher index is newer
+  private IEnumerable<UnitGui> Sorted(List<UnitGui> unitGuis)
+  {
+    IOrderedEnumerable<UnitGui> sorted = _sort.Selected switch
+    {
+      1 => unitGuis.OrderByDescending(g => AvailableUnits.FindIndex(u => u.Id == g.Info?.Id)),
+      2 => unitGuis.OrderBy(g => g.Info?.OccupiedCells.Count ?? 0),
+      3 => unitGuis.OrderByDescending(g => g.Info?.OccupiedCells.Count ?? 0),
+      _ => unitGuis.OrderBy(_ => 0),
+    };
+    return sorted.ThenBy(g => g.Info?.Name ?? "", System.StringComparer.OrdinalIgnoreCase);
+  }
+
+  // Amounts change as units are placed, so the filter and order are applied every frame while the list shows
   public override void _Process(double delta)
   {
     if (!_unitsSelectionContainer.IsVisibleInTree())
       return;
     if (_typeFilter.ItemCount == 1 && GlobalConstants.UnitsData.Count > 0)
       FillDataFilters();
-    foreach (UnitGui unitGui in _unitsList.GetChildren().OfType<UnitGui>())
+    List<UnitGui> unitGuis = _unitsList.GetChildren().OfType<UnitGui>().Where(g => !g.IsQueuedForDeletion()).ToList();
+    foreach (UnitGui unitGui in unitGuis)
       unitGui.Visible = Matches(unitGui);
+    List<UnitGui> sorted = Sorted(unitGuis).ToList();
+    if (!sorted.SequenceEqual(unitGuis))
+      foreach (UnitGui unitGui in sorted)
+        _unitsList.MoveChild(unitGui, -1);
   }
 
   private void ClearUnitsSelection()
