@@ -70,10 +70,10 @@
 		"cost": 2,
 		"targeting": "farthest",
 		"description": "Focus visible enemy units from the back to the front. Deal more damage the further units are away.",
-		"health": 8,
+		"health": 6,
 		"damage": 1,
 		"armor": 0,
-		"speed": 6,
+		"speed": 5,
 		"rarity": "rare",
 		"types": []
 	},
@@ -88,7 +88,7 @@
 		"health": 8,
 		"damage": 12,
 		"armor": 0,
-		"speed": 7,
+		"speed": 10,
 		"rarity": "common",
 		"types": []
 	},
@@ -132,7 +132,7 @@
 		"stage": 4, 
 		"cost": 1,
 		"targeting": "allies",
-		"description": "Fill a quarter of the action bar of the ally it can see that has to wait the longest before acting.",
+		"description": "Reduce the cooldown of the ally it can see that has to wait the longest before acting by 1 second.",
 		"health": 20,
 		"damage": 0,
 		"armor": 0,
@@ -321,7 +321,7 @@
 		"stage": 2,
 		"cost": 2,
 		"targeting": "beam",
-		"description": "Deal damage to every unit in front of this unit, up to the first prop or terrain that blocks sight.",
+		"description": "Deal damage to everything in front of this unit.",
 		"health": 10,
 		"damage": 3,
 		"armor": 0,
@@ -485,7 +485,7 @@
 		"health": 8,
 		"damage": 3,
 		"armor": 0,
-		"speed": 9,
+		"speed": 7,
 		"rarity": "rare",
 		"types": [
 			"demonic"
@@ -499,7 +499,7 @@
 		"stage": 2, 
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Deal damage to closest visible unit. Gains damage equal to damage taken.",
+		"description": "Deal damage to closest visible unit. Gains damage equal to half the damage taken.",
 		"health": 20,
 		"damage": 1,
 		"armor": 0,
@@ -552,8 +552,8 @@
 		"stage": 3, 
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Deal damage to closest visible unit. Has +1 max health for each friendly demon.",
-		"health": 20,
+		"description": "Deal damage to closest visible unit. Has +2 max health for each friendly demon.",
+		"health": 18,
 		"damage": 4,
 		"armor": 2,
 		"speed": 6,
@@ -642,7 +642,7 @@
 		"stage": 1, 
 		"cost": 2,
 		"targeting": "closest",
-		"description": "Deal damage to closest visible unit. Deathrattle: Deal damage to fontmost unit.",
+		"description": "Deal damage to closest visible unit. Deathrattle: Deal double the damage to fontmost unit.",
 		"health": 10,
 		"damage": 3,
 		"armor": 0,
@@ -678,7 +678,7 @@
 		"stage": 1, 
 		"cost": 1,
 		"targeting": "closest",
-		"description": "Deal damage to closest visible unit. Attacks against this unit have a 50% chance to miss.",
+		"description": "Deal damage to closest visible unit. Attacks against this unit have a 25% chance to miss.",
 		"health": 10,
 		"damage": 3,
 		"armor": 0,
@@ -752,7 +752,7 @@
 		"health": 1,
 		"damage": 3,
 		"armor": 0,
-		"speed": 12,
+		"speed": 15,
 		"rarity": "common",
 		"types": [
 			"rotten"
@@ -786,7 +786,7 @@
 		"health": 16,
 		"damage": 2,
 		"armor": 1,
-		"speed": 3,
+		"speed": 8,
 		"rarity": "epic",
 		"types": [
 			"rotten"
@@ -841,7 +841,7 @@
 		"health": 8,
 		"damage": 2,
 		"armor": 0,
-		"speed": 11,
+		"speed": 8,
 		"rarity": "common",
 		"types": [
 			"holy"
@@ -909,7 +909,7 @@
 		"targeting": "closest",
 		"description": "Deal damage to closest visible unit. Deal 1 extra damage for each friendly holy unit in the same rows as this unit.",
 		"health": 12,
-		"damage": 2,
+		"damage": 4,
 		"armor": 0,
 		"speed": 10,
 		"rarity": "rare",
@@ -945,7 +945,7 @@
 		"description": "Deal damage to closest visible unit. Always deal damage in 2 by 2 grid. Gain one damage whenever a friendly unit is healed.",
 		"health": 15,
 		"damage": 2,
-		"armor": 2,
+		"armor": 1,
 		"speed": 8,
 		"rarity": "epic",
 		"types": [
@@ -962,7 +962,7 @@
 		"targeting": "rows",
 		"description": "Deal damage to all targets on the same rows as this unit but on other side of the grid.",
 		"health": 15,
-		"damage": 2,
+		"damage": 4,
 		"armor": 1,
 		"speed": 5,
 		"rarity": "rare",
@@ -1033,7 +1033,7 @@
 		"cost": 2,
 		"targeting": "random",
 		"description": "Deal damage to a random visible enemy unit. Spawn a rock behind the targeted unit.",
-		"health": 16,
+		"health": 14,
 		"damage": 4,
 		"armor": 2,
 		"speed": 3,
@@ -1054,7 +1054,7 @@
 		"health": 18,
 		"damage": 0,
 		"armor": 1,
-		"speed": 5,
+		"speed": 10,
 		"rarity": "rare",
 		"types": [
 			"primal"
@@ -1072,7 +1072,7 @@
 		"health": 14,
 		"damage": 6,
 		"armor": 0,
-		"speed": 6,
+		"speed": 9,
 		"rarity": "rare",
 		"types": [
 			"primal"
@@ -1106,7 +1106,7 @@
 		"description": "Turn all fire props into wild fire.",
 		"health": 6,
 		"damage": 0,
-		"armor": 1,
+		"armor": 0,
 		"speed": 2,
 		"rarity": "rare",
 		"types": [

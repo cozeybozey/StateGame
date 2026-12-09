@@ -15,7 +15,7 @@ public partial class Ghoul : Unit
           Unit unit = unitsGrid[x, y];
           if (unit != null && unit.Side != Side)
           {
-            unit.ChangeHealth(-Damage, this);
+            unit.ChangeHealth(-Damage * 2, this);
             return;
           }
         }
@@ -30,7 +30,7 @@ public partial class Ghoul : Unit
           Unit unit = unitsGrid[x, y];
           if (unit != null && unit.Side != Side)
           {
-            unit.ChangeHealth(-Damage, this);
+            unit.ChangeHealth(-Damage * 2, this);
             return;
           }
         }

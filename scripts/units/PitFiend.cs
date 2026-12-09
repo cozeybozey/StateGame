@@ -5,6 +5,7 @@ using System.Drawing;
 
 public partial class PitFiend : Unit
 {
+  private const int HealthPerDemon = 2;
 
   protected override void Start()
   {
@@ -18,7 +19,7 @@ public partial class PitFiend : Unit
     foreach (Unit unit in _units)
     {
       if (unit.Side == Side && unit.Types.Contains("demonic") && unit != this)
-        extraMaxHealth++;
+        extraMaxHealth += HealthPerDemon;
     }
 
     if (extraMaxHealth > 0)
@@ -31,7 +32,7 @@ public partial class PitFiend : Unit
       return;
 
     if (unit.Side == Side && unit.Types.Contains("demonic"))
-      ChangeMaxHealth(-1);
+      ChangeMaxHealth(-HealthPerDemon);
   }
 
   private void OnUnitSpawned(GridEntity gridEntity, bool playing)
@@ -40,7 +41,7 @@ public partial class PitFiend : Unit
       return;
 
     if (unit.Side == Side && unit.Types.Contains("demonic"))
-      ChangeMaxHealth(1);
+      ChangeMaxHealth(HealthPerDemon);
   }
 
   public override void _ExitTree()

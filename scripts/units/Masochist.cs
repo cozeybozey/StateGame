@@ -4,11 +4,19 @@ using System.Collections.Generic;
 
 public partial class Masochist : Unit
 {
+  // Damage gained is half of all damage taken this fight, rounded down, so single points add up
+  private int _damageTaken;
+
   public override int ChangeHealth(int amount, GridEntity? unit)
   {
     int effectiveAmount = base.ChangeHealth(amount, unit);
     if (amount < 0)
-      ChangeDamage(Mathf.FloorToInt(-amount));
+    {
+      int gainedBefore = _damageTaken / 2;
+      _damageTaken -= amount;
+      if (_damageTaken / 2 > gainedBefore)
+        ChangeDamage(_damageTaken / 2 - gainedBefore);
+    }
     return effectiveAmount;
   }
 

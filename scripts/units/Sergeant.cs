@@ -5,8 +5,8 @@ using System.Linq;
 
 public partial class Sergeant : Unit
 {
-  // How much of an ally's action bar the Sergeant fills per action (1/4 of a full bar)
-  private const int ActionBarBoost = GlobalConstants.ActionBarSize / 4;
+  // How many seconds sooner the ally acts after each action
+  private const int SecondsSaved = 1;
 
   public override List<Vector2I> GetTargets(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
@@ -50,7 +50,7 @@ public partial class Sergeant : Unit
     if (ally == null || ally.Side != Side)
       return;
 
-    // Fill part of the ally's action bar so it acts sooner
-    ally.ChangeActionProgress(ActionBarBoost, "Hastened");
+    // The bar fills by Speed every tick, so this is the progress the ally makes in that many seconds
+    ally.ChangeActionProgress(ally.Speed * GlobalConstants.TicksPerSecond * SecondsSaved, "Hastened");
   }
 }
