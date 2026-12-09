@@ -102,6 +102,29 @@ public partial class Unit : GridEntity
     return true;
   }
 
+  // Adds a unit to the battle. The cell was picked when the wind-up started, so it can be taken by now:
+  // the unit then appears on another free cell of its side, or not at all when it has to be on this one.
+  protected void Summon(UnitInfo info, bool side, Vector2I cell, string text = "Created", bool onlyHere = false)
+  {
+    bool free = info.OccupiedCells.Select(offset => cell + offset).All(c => GlobalFunctions.IsCellInsideGrid(c)
+      && _unitsGrid[c.X, c.Y] == null
+      && !(_terrainGrid[c.X, c.Y]?.Blocking ?? false)
+      && !(_propsGrid[c.X, c.Y]?.Blocking ?? false));
+    if (!free)
+    {
+      Vector2I? other = onlyHere ? null : GlobalFunctions.GetRandomGridEntitySpawnLocation(_unitsGrid, _terrainGrid, _propsGrid, info.OccupiedCells, side);
+      if (other == null)
+        return;
+      cell = other.Value;
+    }
+
+    Unit unit = GD.Load<PackedScene>(info.ScenePath).Instantiate<Unit>();
+    unit.Initialize(info, side, cell);
+    unit.SetPlayData(_unitsGrid, _terrainGrid, _propsGrid, _units, _removedUnits, _activeUnitsLayer, _targetedCellsLayer);
+    GetTree().CurrentScene.GetNode("Units").AddChild(unit);
+    unit.SpawnFloatingText(text, Colors.Green);
+  }
+
   public void ResetActionBar()
   {
     _telegraphTicksLeft = 0;

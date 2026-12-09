@@ -99,6 +99,8 @@ public partial class GridEntity : Node2D
           }
         }
       }
+      else if (_dead)
+        QueueFree();  // Killed without damage, like a consumed unit
     }
   }
 
@@ -292,9 +294,6 @@ public partial class GridEntity : Node2D
       displayedColor = Colors.Green;
       if (effectiveHealing > 0)
         Sfx.Play(Sound.Heal, -10);
-      _globalSignals.EmitSignal(GlobalSignals.SignalName.HealingReceived, this, effectiveHealing);
-      if (unit != null && this is Unit) // Only track healing done to units
-        _globalSignals.EmitSignal(GlobalSignals.SignalName.HealingDone, unit, effectiveHealing);
       effectiveAmount = effectiveHealing;
     }
     UpdateHealthBar();
@@ -409,7 +408,8 @@ public partial class GridEntity : Node2D
 
   public void MoveToCell(Vector2I newCell, bool playing)
 	{
-    if (!Movable)
+    // A dead entity would take its cells back from whoever stands there now
+    if (!Movable || _dead)
       return;
 
 		Vector2I oldMainCell = OccupiedMainCell;

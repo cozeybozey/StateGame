@@ -6,12 +6,6 @@ using System.Drawing;
 public partial class Conjurer : Unit
 {
   private UnitInfo impUnitInfo = GlobalConstants.UnitsData["imp"];
-  private Node _unitsNode = null!;
-
-  protected override void Start()
-  {
-    _unitsNode = GetTree().CurrentScene.GetNode("Units");
-  }
 
   public override List<Vector2I> GetTargets(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
@@ -28,15 +22,8 @@ public partial class Conjurer : Unit
 
   public override void Act(List<Vector2I> targets, Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
-    // Spawn unit
     foreach (Vector2I target in targets)
-    {
-      Unit unitInstance = GD.Load<PackedScene>(impUnitInfo.ScenePath).Instantiate() as Unit;
-      unitInstance!.Initialize(impUnitInfo, Side, target);
-      unitInstance!.SetPlayData(unitsGrid, terrainGrid, propsGrid, units, deadUnits, _activeUnitsLayer, _targetedCellsLayer);
-      _unitsNode.AddChild(unitInstance);
-      unitInstance.SpawnFloatingText("Created", Colors.Green);
-    }
+      Summon(impUnitInfo, Side, target);
   }
 
   public static new int ScorePlacement(Vector2I pos, UnitInfo unitInfo, UnitInfo[,] unitsGrid, TerrainInfo[,] terrainGrid, PropInfo[,] propsGrid)

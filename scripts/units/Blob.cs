@@ -10,22 +10,21 @@ public partial class Blob : Unit
 
   public override void Act(List<Vector2I> targets, Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
-    List<Unit> consumedUnits = new List<Unit>();
-    foreach (Vector2I target in targets)
+    // A consumed unit can split into new units on cells that were already cleared, so go on until all are empty
+    while (!_dead && targets.Select(t => unitsGrid[t.X, t.Y]).FirstOrDefault(u => u != null && u != this) is Unit unit)
     {
-      Unit unit = unitsGrid[target.X, target.Y];
-      if (unit != null && unit != this && !consumedUnits.Contains(unit))
-      {
-        // Consume the unit by killing it and gaining its stats
-        unit.SpawnFloatingText("Consumed", Colors.Red);
-        ChangeMaxHealth(unit.MaxHealth);
-        ChangeDamage(unit.Damage);
-        ChangeArmor(unit.Armor);
-        ChangeSpeed(unit.Speed);
-        unit.Die();
-        consumedUnits.Add(unit);
-      }
+      // Consume the unit by killing it and gaining its stats
+      unit.SpawnFloatingText("Consumed", Colors.Red);
+      ChangeMaxHealth(unit.MaxHealth);
+      ChangeDamage(unit.Damage);
+      ChangeArmor(unit.Armor);
+      ChangeSpeed(unit.Speed);
+      unit.Die();
     }
+
+    // The death of a consumed unit can kill this one, and without targets there is no room to grow
+    if (_dead || targets.Count == 0)
+      return;
 
     List<Vector2I> oldOccupiedCells = GetOccupiedCells();
     MoveToCell(_newOccupiedMainCell, true);

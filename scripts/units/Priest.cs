@@ -6,13 +6,7 @@ using System.Runtime;
 
 public partial class Priest : Unit
 {
-  private Node _unitsNode = null!;
   private Unit _unitToBeRevived = null!;
-
-  protected override void Start()
-  {
-    _unitsNode = GetTree().CurrentScene.GetNode("Units");
-  }
 
   public override List<Vector2I> GetTargets(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
@@ -51,14 +45,7 @@ public partial class Priest : Unit
   public override void Act(List<Vector2I> targets, Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
     foreach (Vector2I target in targets)
-    {
-      // Spawn unit
-      Unit unitInstance = GD.Load<PackedScene>(_unitToBeRevived.ScenePath).Instantiate() as Unit;
-      unitInstance!.Initialize(_unitToBeRevived.GetStartInfo(), _unitToBeRevived.Side, target);
-      unitInstance!.SetPlayData(unitsGrid, terrainGrid, propsGrid, units, deadUnits, _activeUnitsLayer, _targetedCellsLayer);
-      _unitsNode.AddChild(unitInstance);
-      unitInstance.SpawnFloatingText("Revived", Colors.Green);
-    }
+      Summon(_unitToBeRevived.GetStartInfo(), _unitToBeRevived.Side, target, "Revived");
   }
 
   public static new int ScorePlacement(Vector2I pos, UnitInfo unitInfo, UnitInfo[,] unitsGrid, TerrainInfo[,] terrainGrid, PropInfo[,] propsGrid)

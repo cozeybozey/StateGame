@@ -69,8 +69,14 @@ public partial class Consumer : Unit
           ally.SpawnFloatingText("Consumed", Colors.Red);
           ally.Die();
 
+          // An ally that splits on death leaves a piece on the cell this unit moves to, which is swallowed along with it
+          Vector2I destination = ally.OccupiedMainCell;
+          Unit leftover = unitsGrid[destination.X, destination.Y];
+          if (leftover != null && leftover != this)
+            leftover.Die();
+
           // Move to the ally's main cell (during play)
-          MoveToCell(ally.OccupiedMainCell, true);
+          MoveToCell(destination, true);
 
           consumed = true;
           _consumedCount++;
