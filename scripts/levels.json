@@ -378,8 +378,7 @@
 			{ "x": 10, "y": 3, "name": "warden" },
 			{ "x": 7, "y": 0, "name": "cleric" },
 			{ "x": 8, "y": 1, "name": "archer" },
-			{ "x": 8, "y": 6, "name": "templar" },
-			{ "x": 4, "y": 5, "name": "warden" }
+			{ "x": 8, "y": 6, "name": "templar" }
 		],
 		"terrain": { "hole_in_floor": [[0, 0], [0, 1], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 13], [0, 14], [0, 15], [1, 0], [1, 6], [1, 7], [1, 8], [1, 9], [1, 13], [1, 14], [1, 15], [2, 7], [2, 8], [2, 9], [2, 14], [3, 8], [12, 8], [13, 7], [13, 8], [13, 9], [13, 14], [14, 0], [14, 6], [14, 7], [14, 8], [14, 9], [14, 13], [14, 14], [14, 15], [15, 0], [15, 1], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9], [15, 10], [15, 13], [15, 14], [15, 15]] },
 		"props": { "white_statue": [[2, 3], [3, 12], [5, 10], [5, 14], [10, 10], [10, 14], [12, 12], [13, 3]] },
@@ -692,17 +691,15 @@
 	"infestation": {
 		"name": "Infestation",
 		"units": [
+			{ "x": 8, "y": 1, "name": "ghoul" },
 			{ "x": 3, "y": 5, "name": "parasite" },
 			{ "x": 12, "y": 5, "name": "parasite" },
 			{ "x": 7, "y": 6, "name": "parasite" },
 			{ "x": 8, "y": 6, "name": "parasite" },
 			{ "x": 7, "y": 3, "name": "ghoul", "upgraded": true },
-			{ "x": 8, "y": 1, "name": "broodmother", "upgraded": true },
 			{ "x": 9, "y": 3, "name": "wraith" },
 			{ "x": 6, "y": 1, "name": "putrid_alchemist" },
-			{ "x": 5, "y": 3, "name": "ghoul" },
-			{ "x": 3, "y": 3, "name": "parasite" },
-			{ "x": 12, "y": 3, "name": "parasite" }
+			{ "x": 5, "y": 3, "name": "ghoul" }
 		],
 		"terrain": { "poisoned_water": [[0, 0], [0, 1], [0, 5], [0, 6], [0, 7], [0, 11], [0, 12], [0, 15], [1, 6], [1, 11], [1, 15], [14, 6], [14, 11], [14, 15], [15, 0], [15, 1], [15, 5], [15, 6], [15, 7], [15, 11], [15, 12], [15, 15]] },
 		"props": { "dark_bush": [[0, 9], [1, 0], [1, 4], [1, 14], [2, 2], [3, 7], [3, 9], [4, 12], [5, 2], [5, 5], [5, 10], [6, 14], [9, 14], [10, 2], [10, 5], [10, 10], [11, 12], [12, 7], [12, 9], [13, 2], [14, 0], [14, 4], [14, 14], [15, 9]] },
@@ -713,9 +710,6 @@
 		"name": "Brood Nest",
 		"units": [
 			{ "x": 5, "y": 2, "name": "broodmother" },
-			{ "x": 9, "y": 2, "name": "broodmother" },
-			{ "x": 4, "y": 5, "name": "parasite" },
-			{ "x": 11, "y": 5, "name": "parasite" },
 			{ "x": 7, "y": 1, "name": "putrid_alchemist" },
 			{ "x": 7, "y": 6, "name": "wraith" },
 			{ "x": 8, "y": 5, "name": "ghoul" },
@@ -785,13 +779,10 @@
 			{ "x": 10, "y": 3, "name": "putrid_alchemist" },
 			{ "x": 7, "y": 2, "name": "putrid_alchemist" },
 			{ "x": 3, "y": 5, "name": "broodmother" },
-			{ "x": 11, "y": 5, "name": "broodmother" },
 			{ "x": 8, "y": 7, "name": "tank" },
 			{ "x": 8, "y": 1, "name": "gravedigger" },
 			{ "x": 6, "y": 5, "name": "ghoul" },
 			{ "x": 9, "y": 5, "name": "ghoul" },
-			{ "x": 4, "y": 7, "name": "ghoul" },
-			{ "x": 11, "y": 7, "name": "ghoul" },
 			{ "x": 7, "y": 4, "name": "wraith" },
 			{ "x": 9, "y": 1, "name": "abomination" }
 		],
@@ -974,7 +965,8 @@
 	"the_pit": {
 		"name": "The Pit",
 		"units": [
-			{ "x": 7, "y": 1, "name": "pit_fiend" },
+			{ "x": 11, "y": 2, "name": "imp" },
+			{ "x": 7, "y": 1, "name": "pit_fiend", "upgraded": true },
 			{ "x": 0, "y": 4, "name": "pit_fiend" },
 			{ "x": 14, "y": 4, "name": "pit_fiend" },
 			{ "x": 4, "y": 2, "name": "imp" },
@@ -1110,7 +1102,6 @@
 		"units": [
 			{ "x": 5, "y": 2, "name": "fire_enthusiast" },
 			{ "x": 10, "y": 2, "name": "fire_enthusiast" },
-			{ "x": 9, "y": 1, "name": "fire_enthusiast" },
 			{ "x": 7, "y": 1, "name": "pyromancer" },
 			{ "x": 5, "y": 6, "name": "bulwark" },
 			{ "x": 9, "y": 6, "name": "bulwark" },
@@ -1118,7 +1109,6 @@
 			{ "x": 7, "y": 0, "name": "lifebinder" },
 			{ "x": 8, "y": 0, "name": "lifebinder" },
 			{ "x": 7, "y": 5, "name": "earth_elemental" },
-			{ "x": 6, "y": 1, "name": "fire_enthusiast" },
 			{ "x": 7, "y": 4, "name": "water_elemental" }
 		],
 		"terrain": { "mountain": [[0, 0], [0, 1], [0, 5], [0, 6], [0, 7], [1, 0], [1, 6], [14, 0], [14, 6], [15, 0], [15, 1], [15, 5], [15, 6], [15, 7]], "water": [[0, 2], [0, 3], [0, 4], [0, 8], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 7], [1, 8], [2, 0], [2, 1], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [2, 11], [2, 12], [3, 0], [3, 6], [3, 7], [3, 8], [3, 9], [3, 10], [3, 11], [3, 12], [4, 7], [4, 8], [4, 9], [4, 12], [5, 7], [5, 8], [5, 9], [5, 12], [6, 8], [6, 9], [6, 12], [7, 7], [7, 8], [7, 9], [7, 12], [8, 7], [8, 8], [8, 9], [8, 12], [9, 8], [9, 9], [9, 12], [10, 7], [10, 8], [10, 9], [10, 12], [11, 7], [11, 8], [11, 9], [11, 12], [12, 0], [12, 6], [12, 7], [12, 8], [12, 9], [12, 10], [12, 11], [12, 12], [13, 0], [13, 1], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [13, 12], [14, 1], [14, 2], [14, 3], [14, 4], [14, 5], [14, 7], [14, 8], [15, 2], [15, 3], [15, 4], [15, 8]] },
@@ -1302,9 +1292,11 @@
 	"sacred_spring": {
 		"name": "Sacred Spring",
 		"units": [
+			{ "x": 14, "y": 2, "name": "earth_elemental" },
+			{ "x": 0, "y": 2, "name": "earth_elemental" },
 			{ "x": 7, "y": 0, "name": "earth_elemental" },
-			{ "x": 4, "y": 5, "name": "water_elemental" },
-			{ "x": 10, "y": 5, "name": "water_elemental" },
+			{ "x": 4, "y": 5, "name": "water_elemental", "upgraded": true },
+			{ "x": 10, "y": 5, "name": "water_elemental", "upgraded": true },
 			{ "x": 7, "y": 6, "name": "water_elemental" },
 			{ "x": 5, "y": 0, "name": "lifebinder" },
 			{ "x": 10, "y": 0, "name": "lifebinder" }
@@ -1370,8 +1362,10 @@
 	"reactor_core": {
 		"name": "Reactor Core",
 		"units": [
-			{ "x": 6, "y": 6, "name": "laser" },
-			{ "x": 8, "y": 6, "name": "laser" },
+			{ "x": 11, "y": 5, "name": "laser" },
+			{ "x": 3, "y": 5, "name": "laser" },
+			{ "x": 6, "y": 6, "name": "laser", "upgraded": true },
+			{ "x": 8, "y": 6, "name": "laser", "upgraded": true },
 			{ "x": 7, "y": 3, "name": "cluster" },
 			{ "x": 5, "y": 2, "name": "apocalypse" },
 			{ "x": 6, "y": 0, "name": "repair_unit" },
@@ -1441,8 +1435,8 @@
 		"name": "Black Throne",
 		"units": [
 			{ "x": 7, "y": 0, "name": "betrayer" },
-			{ "x": 7, "y": 4, "name": "masochist" },
-			{ "x": 8, "y": 4, "name": "masochist" },
+			{ "x": 7, "y": 4, "name": "masochist", "upgraded": true },
+			{ "x": 8, "y": 4, "name": "masochist", "upgraded": true },
 			{ "x": 6, "y": 1, "name": "blood_priest" },
 			{ "x": 9, "y": 1, "name": "blood_priest" },
 			{ "x": 6, "y": 6, "name": "hellhound" },
@@ -1689,8 +1683,6 @@
 			{ "x": 14, "y": 2, "name": "cherub" },
 			{ "x": 6, "y": 3, "name": "bellringer" },
 			{ "x": 9, "y": 3, "name": "bellringer" },
-			{ "x": 0, "y": 6, "name": "templar" },
-			{ "x": 15, "y": 6, "name": "templar" },
 			{ "x": 1, "y": 6, "name": "templar" },
 			{ "x": 14, "y": 6, "name": "templar" },
 			{ "x": 3, "y": 6, "name": "templar" },
@@ -1812,10 +1804,12 @@
 	"tesla_field": {
 		"name": "Tesla Field",
 		"units": [
-			{ "x": 6, "y": 0, "name": "golden_turret" },
-			{ "x": 9, "y": 0, "name": "golden_turret" },
-			{ "x": 3, "y": 3, "name": "laser" },
-			{ "x": 11, "y": 3, "name": "laser" },
+			{ "x": 8, "y": 4, "name": "drone" },
+			{ "x": 7, "y": 4, "name": "drone" },
+			{ "x": 6, "y": 0, "name": "golden_turret", "upgraded": true },
+			{ "x": 9, "y": 0, "name": "golden_turret", "upgraded": true },
+			{ "x": 3, "y": 3, "name": "laser", "upgraded": true },
+			{ "x": 11, "y": 3, "name": "laser", "upgraded": true },
 			{ "x": 5, "y": 6, "name": "bulwark" },
 			{ "x": 9, "y": 6, "name": "bulwark" },
 			{ "x": 7, "y": 1, "name": "repair_unit" },
@@ -1881,11 +1875,7 @@
 			{ "x": 3, "y": 5, "name": "bulwark" },
 			{ "x": 11, "y": 5, "name": "bulwark" },
 			{ "x": 5, "y": 3, "name": "drone" },
-			{ "x": 10, "y": 3, "name": "drone" },
-			{ "x": 7, "y": 6, "name": "drone" },
-			{ "x": 8, "y": 6, "name": "drone" },
-			{ "x": 0, "y": 3, "name": "golden_turret" },
-			{ "x": 15, "y": 3, "name": "golden_turret" }
+			{ "x": 10, "y": 3, "name": "drone" }
 		],
 		"props": { "tesla_coil": [[1, 6], [3, 2], [12, 2], [14, 6], [1, 9], [3, 13], [12, 13], [14, 9]] },
 		"section": 2,
@@ -1894,7 +1884,6 @@
 	"lantern_walk": {
 		"name": "Lantern Walk",
 		"units": [
-			{ "x": 7, "y": 4, "name": "zombie" },
 			{ "x": 3, "y": 6, "name": "ghoul" },
 			{ "x": 12, "y": 6, "name": "ghoul" },
 			{ "x": 6, "y": 2, "name": "wraith" },
@@ -1960,6 +1949,7 @@
 	"brood_lanterns": {
 		"name": "Brood Lanterns",
 		"units": [
+			{ "x": 3, "y": 0, "name": "broodmother" },
 			{ "x": 9, "y": 3, "name": "slime" },
 			{ "x": 5, "y": 3, "name": "slime" },
 			{ "x": 9, "y": 6, "name": "wraith" },
@@ -1972,8 +1962,6 @@
 			{ "x": 4, "y": 4, "name": "parasite" },
 			{ "x": 14, "y": 6, "name": "ghoul" },
 			{ "x": 1, "y": 6, "name": "ghoul" },
-			{ "x": 3, "y": 0, "name": "broodmother", "upgraded": true },
-			{ "x": 11, "y": 0, "name": "broodmother", "upgraded": true },
 			{ "x": 7, "y": 1, "name": "putrid_alchemist", "upgraded": true },
 			{ "x": 8, "y": 1, "name": "putrid_alchemist", "upgraded": true }
 		],
