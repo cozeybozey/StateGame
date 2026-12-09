@@ -51,6 +51,13 @@ public class Board
   private Node2D?[,] _warningMarks = new Node2D[GlobalConstants.GridSize.X, GlobalConstants.GridSize.Y];
   private bool _turnOrderDirty = false;
 
+  // Most unit slots the player can use
+  public int MaxUnitSlots => _gridOverlay.MaxUnitSlots;
+
+  // The cell that the Elixir of Strength marks while the player places units
+  public Vector2I? MarkedCell { get; private set; } = null;
+  private ElixirMark? _mark = null;
+
   public Board(Node world, GlobalSignals signals)
   {
     _unitsNode = world.GetNode("Units");
@@ -111,11 +118,13 @@ public class Board
       instance.ModulateSprite(new Color(0.8f, 0.8f, 0.8f));  // Darken the sprite to make it clear it's the enemy side
   }
 
-  private void SpawnProp(PropInfo propInfo, Vector2I cell)
+  // Placed props are part of the level; others appear during a battle
+  public Prop SpawnProp(PropInfo propInfo, Vector2I cell, bool placed = true)
   {
     Prop instance = GD.Load<PackedScene>(propInfo.ScenePath).Instantiate<Prop>();
-    instance.Initialize(propInfo, cell, placed: true);
+    instance.Initialize(propInfo, cell, placed);
     _propsNode.AddChild(instance);
+    return instance;
   }
 
   // Replaces what is on the cell
@@ -205,6 +214,7 @@ public class Board
         mark.QueueFree();
     _warningMarks = new Node2D[GlobalConstants.GridSize.X, GlobalConstants.GridSize.Y];
 
+    ClearMark();
     LevelUnits.Clear();
     EnemyUnitsCount = 0;
   }
@@ -258,6 +268,21 @@ public class Board
     foreach (Unit unit in Units)
       unit.ShowTurnOrder(null);
     _turnOrderDirty = false;
+  }
+
+  public void MarkCell(Vector2I cell, int amount)
+  {
+    ClearMark();
+    MarkedCell = cell;
+    _mark = new ElixirMark { Amount = amount, Position = GlobalFunctions.CellToGlobalPosition(cell, 1, 1, new Vector2I(0, 0)) };
+    _propsNode.AddChild(_mark);
+  }
+
+  public void ClearMark()
+  {
+    MarkedCell = null;
+    _mark?.QueueFree();
+    _mark = null;
   }
 
   private void AddWarningMark(Vector2I cell)
@@ -402,7 +427,7 @@ public class Board
       RemoveUnit(unit);
       RemovedUnits.Add(unit);
       if (InBattle)
-        Relics.OnUnitDied(unit, Units);
+        Relics.OnUnitDied(unit, this);
       UnitDied?.Invoke();
     }
     else if (entity is Terrain terrain)

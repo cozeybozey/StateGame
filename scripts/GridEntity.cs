@@ -331,6 +331,8 @@ public partial class GridEntity : Node2D
     Color color = amount < 0 ? Colors.Red : Colors.Yellow;
     if (amount != 0)
       PlayBuffSound(amount > 0);
+    if (amount > 0)
+      OnBuffed();
 
     if (_affected)
       _floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
@@ -341,6 +343,9 @@ public partial class GridEntity : Node2D
       SpawnFloatingText(text, color);
     }
   }
+
+  // One of its stats went up
+  protected virtual void OnBuffed() { }
 
   protected static void PlayBuffSound(bool positive)
   {

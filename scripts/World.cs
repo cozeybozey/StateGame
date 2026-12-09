@@ -450,7 +450,7 @@ public partial class World : Node2D
     }
     Relics.Owned.Add(relic.Id);
     UpdateRelicsButton();
-    _popup.ShowMessage($"You found a relic: {relic.Name}\n{relic.Description}", ("Okay", _popup.Close));
+    _popup.ShowMessage($"You found a relic: {relic.Title}\n{relic.Description}", ("Okay", _popup.Close));
   }
 
   // An elite pays with a choice of two relics
@@ -462,25 +462,25 @@ public partial class World : Node2D
       done();
       return;
     }
-    string text = string.Join("\n", offer.Select(r => $"{r.Name}: {r.Description}"));
-    _popup.ShowMessage($"Elite beaten! Choose a relic.\n\n{text}", offer.Select(r => (r.Name, (Action)(() =>
+    _popup.ShowRelics("Elite beaten! Choose a relic.", offer, relic =>
     {
-      Relics.Owned.Add(r.Id);
+      Relics.Owned.Add(relic.Id);
       UpdateRelicsButton();
       done();
-    }))).ToArray());
+    });
   }
 
   private void ShowRelics()
   {
-    List<(string, string)> owned = Relics.All.Where(r => Relics.Has(r.Id)).Select(r => (r.Name, r.Description)).ToList();
+    List<RelicInfo> relics = Relics.All.Where(r => Relics.Has(r.Id)).ToList();
+    List<(string, string)> owned = relics.Select(r => (r.Title, r.Description)).ToList();
     List<(string, string)> effects = Effects.Current.Where(e => !Effects.Get(e.Id).Curse)
       .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} For {e.FightsLeft} more won fights.")).ToList();
     List<(string, string)> curses = Effects.Current.Where(e => Effects.Get(e.Id).Curse)
       .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} Until a curse is lifted.")).ToList();
     List<(string, string)> hired = Effects.HiredUnits.Select(h => (h.Unit.Name, $"Hired for {h.FightsLeft} more won fights.")).ToList();
 
-    List<TradePanel.Section> sections = [new TradePanel.Section("Relics", owned.Count == 0 ? "None yet. Elites, treasure and some events give them." : "", [], owned)];
+    List<TradePanel.Section> sections = [new TradePanel.Section("Relics", owned.Count == 0 ? "None yet. Elites, treasure and some events give them." : "", [], owned, relics.Select(r => GamePalette.Rarity(r.Rarity)).ToList())];
     if (effects.Count > 0)
       sections.Add(new TradePanel.Section("Effects", "", [], effects));
     if (curses.Count > 0)
@@ -763,7 +763,7 @@ public partial class World : Node2D
     {
       RelicInfo? relic = GainRelic(place);
       if (relic != null)
-        return $"You get a relic: {relic.Name}. {relic.Description}";
+        return $"You get a relic: {relic.Title}. {relic.Description}";
     }
     int coins = Quests.RewardCoins(quest);
     UpdateCoins(coins);
@@ -984,6 +984,7 @@ public partial class World : Node2D
     _board.SpawnLevel(_activeLevel.Terrains[_gauntletIndex], _activeLevel.Props[_gauntletIndex], _activeLevel.Units[_gauntletIndex]);
     if (!_testing)
       Effects.ApplySetup(_board);
+    Relics.ApplySetup(_board, $"{_activeLevel.Id} {_gauntletIndex}");
     ShowButtons(_startButton, _quitButton);
   }
 

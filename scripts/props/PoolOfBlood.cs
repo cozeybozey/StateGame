@@ -11,7 +11,7 @@ public partial class PoolOfBlood : Prop
   {
     Unit unit = unitsGrid[OccupiedMainCell.X, OccupiedMainCell.Y];
 
-    if (unit != null && (unit.Types.Contains("demonic") || unit.Side && Relics.Has("blood_chalice")))
-      unit.ChangeHealth(2, this);
+    if (unit != null && unit.Types.Contains("demonic"))
+      unit.ChangeHealth(2 + (unit.Side ? Relics.Amount("blood_chalice") : 0), this);
   }
 }

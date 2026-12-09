@@ -83,6 +83,26 @@ public partial class MessagePopup : PanelContainer
     Show();
   }
 
+  // One card per relic; pressing a card takes it
+  public void ShowRelics(string message, List<RelicInfo> relics, Action<RelicInfo> onTaken)
+  {
+    Clear();
+    _message.Text = message;
+    foreach (RelicInfo relic in relics)
+    {
+      Button button = new Button
+      {
+        Text = $"{relic.Name}\n{UiHelpers.Capitalize(relic.Rarity)}\n\n{relic.Description}",
+        AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        CustomMinimumSize = new Vector2(230, 150),
+      };
+      StyleByRarity(button, relic.Rarity);
+      button.Pressed += () => onTaken(relic);
+      _responses.AddChild(button);
+    }
+    Show();
+  }
+
   private static Button MakeRewardButton(UnitInfo unitInfo)
   {
     Button button = new Button
@@ -99,12 +119,17 @@ public partial class MessagePopup : PanelContainer
     };
     button.AddThemeConstantOverride("icon_max_width", 64);
 
-    Color rarityColor = GamePalette.Rarity(unitInfo.Rarity);
+    StyleByRarity(button, unitInfo.Rarity);
+    return button;
+  }
+
+  private static void StyleByRarity(Button button, string rarity)
+  {
+    Color rarityColor = GamePalette.Rarity(rarity);
     button.AddThemeColorOverride("font_color", rarityColor);
     button.AddThemeStyleboxOverride("normal", GamePalette.Box(GamePalette.PanelLight, new Color(rarityColor, 0.6f), 2, 8, 10, 10));
     button.AddThemeStyleboxOverride("hover", GamePalette.Box(GamePalette.PanelLight.Lightened(0.1f), rarityColor, 2, 8, 10, 10));
     button.AddThemeStyleboxOverride("pressed", GamePalette.Box(GamePalette.Panel, rarityColor, 2, 8, 10, 10));
-    return button;
   }
 
   private void Clear()

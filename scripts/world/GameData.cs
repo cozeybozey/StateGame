@@ -117,17 +117,16 @@ public static class GameData
     }
   }
 
-  // Descriptions show the relic's amount in place of "{amount}"
   private static void LoadRelics()
   {
     Relics.All = ReadJson("res://scripts/world/relics.json").Select(entry =>
     {
       Dictionary relicData = (Dictionary)entry.Value;
       int amount = relicData.ContainsKey("amount") ? (int)relicData["amount"] : 0;
-      string description = ((string)relicData["description"]).Replace("{amount}", amount.ToString());
+      string rarity = relicData.ContainsKey("rarity") ? (string)relicData["rarity"] : "common";
       string sectionName = (string)relicData["section"];
       int section = sectionName == "any" ? Relics.AnySection : System.Array.IndexOf(WorldGenerator.SectionNames, sectionName);
-      return new RelicInfo(entry.Key.ToString(), (string)relicData["display_name"], description, section, amount);
+      return new RelicInfo(entry.Key.ToString(), (string)relicData["display_name"], (string)relicData["description"], section, amount, rarity);
     }).ToArray();
   }
 

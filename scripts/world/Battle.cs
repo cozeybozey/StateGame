@@ -40,6 +40,8 @@ public class Battle
   // The most cells that burned at once in this battle, checked at every turn end
   public int MostFires { get; private set; } = 0;
   private int _turnEndDamage = 1;
+  // Props that were there when the battle started
+  private HashSet<Prop> _startProps = new();
 
   public Battle(Board board, OverlayLayer activeUnitLayer, OverlayLayer targetedCellsLayer)
   {
@@ -65,6 +67,7 @@ public class Battle
     Relics.ApplyBattleStart(_board);
     LevelRules.ApplyBattleStart(_board, Rules);
     Effects.ApplyBattleStart(_board);
+    _startProps = _board.Props.ToHashSet();
 
     _tick = 0;
     _tickAccumulator = 0;
@@ -237,7 +240,13 @@ public class Battle
 
     // Use shallow copy to prevent spawned props having their turn end called as well
     foreach (Prop prop in _board.Props.ToList())
+    {
       prop.TurnEnd(_board.UnitsGrid, _board.TerrainGrid, _board.PropsGrid, _board.Units, _board.RemovedUnits);
+      // With Gaia's Seed, props that appeared during the battle act twice
+      if (Relics.Has("gaias_seed") && !_startProps.Contains(prop) && _board.Props.Contains(prop))
+        prop.TurnEnd(_board.UnitsGrid, _board.TerrainGrid, _board.PropsGrid, _board.Units, _board.RemovedUnits);
+    }
+    Relics.OnWorldActed(_board);
   }
 
   private void RespawnZombies()
@@ -251,8 +260,6 @@ public class Battle
 
       Unit revived = _board.SpawnUnit(zombie.GetStartInfo(), zombie.Side, cell.Value, beforeAdd: SetPlayData);
       revived.SpawnFloatingText("Revived", Colors.Green);
-      if (revived.Side && Relics.Has("grave_dirt"))
-        revived.ChangeDamage(Relics.Amount("grave_dirt"));
     }
 
     foreach (Unit zombie in zombies)

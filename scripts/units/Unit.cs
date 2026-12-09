@@ -104,7 +104,7 @@ public partial class Unit : GridEntity
 
   // Adds a unit to the battle. The cell was picked when the wind-up started, so it can be taken by now:
   // the unit then appears on another free cell of its side, or not at all when it has to be on this one.
-  protected void Summon(UnitInfo info, bool side, Vector2I cell, string text = "Created", bool onlyHere = false)
+  public void Summon(UnitInfo info, bool side, Vector2I cell, string text = "Created", bool onlyHere = false)
   {
     bool free = info.OccupiedCells.Select(offset => cell + offset).All(c => GlobalFunctions.IsCellInsideGrid(c)
       && _unitsGrid[c.X, c.Y] == null
@@ -155,6 +155,21 @@ public partial class Unit : GridEntity
       _actionBar.Value = ActionProgress;
     SpawnFloatingText(text, amount >= 0 ? Colors.Yellow : Colors.Red);
     PlayBuffSound(amount >= 0);
+    if (amount > 0)
+      OnBuffed();
+  }
+
+  private bool _speedFromBuff = false;
+
+  protected override void OnBuffed()
+  {
+    // The speed gained here is a buff as well, but does not give more speed
+    int speed = Relics.SpeedFromBuff(this);
+    if (_speedFromBuff || speed == 0)
+      return;
+    _speedFromBuff = true;
+    ChangeSpeed(speed);
+    _speedFromBuff = false;
   }
 
   // Badge in the unit's top-left corner showing its place in the turn order (placement phase only)

@@ -87,7 +87,7 @@ public static class Events
         {
           UnitInfo lost = world.LoseUnit(u => u.Types.Contains("demonic"))!;
           RelicInfo? relic = world.GainRelic(place);
-          return relic != null ? $"Your {lost.Name} leaves. You get {relic.Name}: {relic.Description}" : $"Your {lost.Name} leaves, and the priest blesses you.";
+          return relic != null ? $"Your {lost.Name} leaves. You get {relic.Title}: {relic.Description}" : $"Your {lost.Name} leaves, and the priest blesses you.";
         }),
         Leave(),
       ]),
@@ -147,13 +147,13 @@ public static class Events
         {
           UnitInfo lost = world.LoseRandomUnit()!;
           RelicInfo? relic = world.GainRelic(place);
-          return relic != null ? $"Your {lost.Name} is gone. You get {relic.Name}: {relic.Description}" : $"Your {lost.Name} is gone, for nothing.";
+          return relic != null ? $"Your {lost.Name} is gone. You get {relic.Title}: {relic.Description}" : $"Your {lost.Name} is gone, for nothing.";
         }),
         new("Take a relic and a curse", $"You get a relic. {Curse("weakened")}", Always, (world, place) =>
         {
           RelicInfo? relic = world.GainRelic(place);
           Effects.Add("weakened");
-          return (relic != null ? $"You get {relic.Name}: {relic.Description}\n" : "") + "You are Weakened until a curse is lifted.";
+          return (relic != null ? $"You get {relic.Title}: {relic.Description}\n" : "") + "You are Weakened until a curse is lifted.";
         }),
         Leave(),
       ]),

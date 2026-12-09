@@ -8,7 +8,7 @@ using System.Collections.Generic;
 public partial class TradePanel : PanelContainer
 {
   public record Row(UnitInfo Unit, string Note, string Action, bool Enabled, Action OnPressed);
-  public record Section(string Title, string Hint, List<Row> Rows, List<(string Name, string Text)>? Entries = null);
+  public record Section(string Title, string Hint, List<Row> Rows, List<(string Name, string Text)>? Entries = null, List<Color>? EntryColors = null);
 
   private Label _title = null!;
   private Label _subtitle = null!;
@@ -68,9 +68,14 @@ public partial class TradePanel : PanelContainer
       box.AddChild(new Label { Text = section.Hint, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
     foreach (Row row in section.Rows)
       box.AddChild(MakeRow(row));
-    foreach ((string name, string text) in section.Entries ?? [])
+    List<(string Name, string Text)> entries = section.Entries ?? [];
+    for (int i = 0; i < entries.Count; i++)
     {
-      box.AddChild(new Label { Text = name, ThemeTypeVariation = "ValueLabel" });
+      (string name, string text) = entries[i];
+      Label title = new() { Text = name, ThemeTypeVariation = "ValueLabel" };
+      if (section.EntryColors != null)
+        title.AddThemeColorOverride("font_color", section.EntryColors[i]);
+      box.AddChild(title);
       box.AddChild(new Label { Text = text, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
     }
     return box;

@@ -11,6 +11,12 @@
 		"amount": 2,
 		"description": "Every fight starts with {amount} bushes on free cells of your half."
 	},
+	"gaias_seed": {
+		"display_name": "Gaia's Seed",
+		"section": "Earth",
+		"description": "Spawned props play their turn twice.",
+		"rarity": "legendary"
+	},
 	"pack_collar": {
 		"display_name": "Pack Collar",
 		"section": "Earth",
@@ -20,7 +26,7 @@
 	"ember_heart": {
 		"display_name": "Ember Heart",
 		"section": "Earth",
-		"description": "Fire on your half does not hurt your units."
+		"description": "Take half damage from fire."
 	},
 	"halo": {
 		"display_name": "Halo",
@@ -34,22 +40,22 @@
 		"amount": 1,
 		"description": "Your healers and supporters start with +{amount} damage, so they heal and give more."
 	},
-	"shield_wall": {
-		"display_name": "Shield Wall",
-		"section": "Heaven",
-		"amount": 1,
-		"description": "Your units right behind a tank get +{amount} armor."
-	},
 	"watchtower_lens": {
 		"display_name": "Watchtower Lens",
 		"section": "Heaven",
 		"amount": 2,
 		"description": "Your snipers get +{amount} damage."
 	},
+	"holy_grail": {
+		"display_name": "Holy Grail",
+		"section": "any",
+		"description": "Give all possessed relics +1 amount on their effects.",
+		"rarity": "legendary"
+	},
 	"spare_parts": {
 		"display_name": "Spare Parts",
 		"section": "Future",
-		"amount": 3,
+		"amount": 2,
 		"description": "Your machinery units get +{amount} max health."
 	},
 	"blast_padding": {
@@ -63,11 +69,17 @@
 		"amount": 25,
 		"description": "Your machinery units start with {amount}% of their action bar filled."
 	},
+	"overclocker": {
+		"display_name": "Overclocker",
+		"section": "Future",
+		"amount": 1,
+		"description": "Whenever a machinery unit is buffed it also gains +{amount} speed.",
+		"rarity": "legendary"
+	},
 	"grave_dirt": {
 		"display_name": "Grave Dirt",
 		"section": "Graveyard",
-		"amount": 2,
-		"description": "Your zombies come back with +{amount} damage."
+		"description": "Your first unit that dies respawns as a zombie (Does not apply to zombies)."
 	},
 	"shroud": {
 		"display_name": "Shroud",
@@ -81,10 +93,18 @@
 		"amount": 1,
 		"description": "When one of your units dies, your closest unit gains +{amount} damage."
 	},
+	"witchs_plague": {
+		"display_name": "Witch's Plague",
+		"section": "Graveyard",
+		"amount": 1,
+		"description": "Every friendly unit has 'Deathrattle: Deal {amount} damage to a random enemy unit.'",
+		"rarity": "legendary"
+	},
 	"blood_chalice": {
 		"display_name": "Blood Chalice",
 		"section": "Hell",
-		"description": "Pools of blood heal all your units, not only demons."
+		"amount": 2,
+		"description": "Blood heals +{amount} extra to demons."
 	},
 	"hellfire_brand": {
 		"display_name": "Hellfire Brand",
@@ -97,10 +117,40 @@
 		"section": "Hell",
 		"description": "Betrayers cannot switch your units."
 	},
+	"bloody_mary": {
+		"display_name": "Bloody Mary",
+		"section": "Hell",
+		"description": "Every time the world plays a random blood pool is spawned on your side.",
+		"rarity": "legendary"
+	},
 	"war_drum": {
 		"display_name": "War Drum",
 		"section": "any",
 		"amount": 2,
 		"description": "Your war banners give +{amount} damage instead of +1."
+	},
+	"spartan_helmet": {
+		"display_name": "Spartan Helmet",
+		"section": "any",
+		"description": "Your units gain double their speed if using less than half of your max unit slots.",
+		"rarity": "legendary"
+	},
+	"elixir_of_strength": {
+		"display_name": "Elixir of Strength",
+		"section": "any",
+		"amount": 2,
+		"description": "At the start of a level mark an unblocked tile on your side. If a unit is placed on that tile it gains +{amount} damage, speed and health."
+	},
+	"flanking_bow": {
+		"display_name": "Flanking Bow",
+		"section": "any",
+		"amount": 4,
+		"description": "Your right-most unit gains +{amount} damage."
+	},
+	"shield_wall": {
+		"display_name": "Shield Wall",
+		"section": "any",
+		"amount": 1,
+		"description": "Your units right behind a tank get +{amount} armor."
 	}
 }
