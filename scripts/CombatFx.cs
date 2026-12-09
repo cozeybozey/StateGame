@@ -71,9 +71,10 @@ public partial class CombatFx : Node2D
     return SpawnEffect(source, targets, color, unitsGrid, lineWidth: 1.5f, lineAlpha: 0.45f, cellAlpha: 0.12f, holdTime: null, fadeTime: 0f);
   }
 
-  public void ShowStrike(Unit source, List<Vector2I> targets, Color color, Unit[,]? unitsGrid)
+  // The strikes of a burst are gone before the next one, so they show as separate shots
+  public void ShowStrike(Unit source, List<Vector2I> targets, Color color, Unit[,]? unitsGrid, bool burst = false)
   {
-    SpawnEffect(source, targets, color, unitsGrid, lineWidth: 3.0f, lineAlpha: 0.95f, cellAlpha: 0.35f, holdTime: 0.12f, fadeTime: 0.3f);
+    SpawnEffect(source, targets, color, unitsGrid, lineWidth: 3.0f, lineAlpha: 0.95f, cellAlpha: 0.35f, holdTime: burst ? 0.05f : 0.12f, fadeTime: burst ? 0.07f : 0.3f);
   }
 
   // Copy of a dying entity's sprite that shrinks and fades while moving by `drift`

@@ -131,6 +131,7 @@ public partial class Unit : GridEntity
     if (_actionBar != null)
       _actionBar.Value = ActionProgress;
     SpawnFloatingText(text, amount >= 0 ? Colors.Yellow : Colors.Red);
+    PlayBuffSound(amount >= 0);
   }
 
   // Badge in the unit's top-left corner showing its place in the turn order (placement phase only)
@@ -247,12 +248,14 @@ public partial class Unit : GridEntity
     _moveTarget = null;
     _movedThisAction = false;
     _attacksObstacle = false;
+    _hitsLeft = HitsPerAttack;
     _selectedTargets = GetTargets(_unitsGrid, _terrainGrid, _propsGrid, _units, _removedUnits);
     PulseActionBar();
 
     if (_selectedTargets.Count == 0)
     {
       // Nothing to telegraph, act immediately
+      Sfx.Play(Sound.Cast, -8);
       Act(_selectedTargets, _unitsGrid, _terrainGrid, _propsGrid, _units, _removedUnits);
       AfterAct();
       return;
@@ -280,8 +283,18 @@ public partial class Unit : GridEntity
         targetUnits.Add(target);
     }
 
-    fx?.ShowStrike(this, _selectedTargets, _actionColor, _unitsGrid);
+    fx?.ShowStrike(this, _selectedTargets, _actionColor, _unitsGrid, burst: HitsPerAttack > 1);
     PlayLunge(_selectedTargets);
+    if (_attacksObstacle || targetUnits.Any(u => u.Side != Side))
+      Sfx.Play(Sound.Attack, -8);
+    else
+      Sfx.Play(Sound.Cast, -8);
+
+    // A jump that found its spot taken can leave the strike without targets
+    Vector2I firstCell = _selectedTargets.Count > 0 ? _selectedTargets[0] : new Vector2I(-1, -1);
+    Unit? burstUnit = GlobalFunctions.IsCellInsideGrid(firstCell) ? _unitsGrid[firstCell.X, firstCell.Y] : null;
+    Vector2I burstOffset = burstUnit != null ? firstCell - burstUnit.OccupiedMainCell : Vector2I.Zero;
+    _hitsLeft--;
 
     if (_attacksObstacle)
       AttackObstacle(_selectedTargets[0]);
@@ -298,7 +311,26 @@ public partial class Unit : GridEntity
         target.PlayHitReaction(GlobalPosition);
     }
 
-    AfterAct();
+    if (_hitsLeft > 0 && !_dead && AimNextHit(burstUnit, firstCell, burstOffset))
+      _telegraphTicksLeft = GlobalConstants.BurstTicks;
+    else
+      AfterAct();
+  }
+
+  // Keeps a burst on the same unit, also when it moved, or on the same prop. Returns false when the target is gone.
+  private bool AimNextHit(Unit? unit, Vector2I cell, Vector2I offset)
+  {
+    if (unit != null)
+    {
+      if (!IsInstanceValid(unit) || unit._dead || !_units.Contains(unit))
+        return false;
+      _selectedTargets = [unit.OccupiedMainCell + offset];
+      return true;
+    }
+    if (!GlobalFunctions.IsCellInsideGrid(cell))
+      return false;
+    Prop prop = _propsGrid[cell.X, cell.Y];
+    return prop != null && IsInstanceValid(prop) && prop.Health > 0;
   }
 
   // Standing on consecrated ground lowers the damage of every hit by 1
@@ -309,19 +341,16 @@ public partial class Unit : GridEntity
     return GetOccupiedCells().Any(c => GlobalFunctions.IsCellInsideGrid(c) && _terrainGrid[c.X, c.Y] is Terrain t && GodotObject.IsInstanceValid(t) && t.Id == "consecrated_ground") ? 1 : 0;
   }
 
-  // Number of times an attack hits
+  // Number of times an attack on a single target hits. The hits are separate strikes, BurstTicks apart.
   protected virtual int HitsPerAttack => 1;
+  private int _hitsLeft = 0;
 
   // Always does at least 1 damage per hit, so every unit can break through
   private void AttackObstacle(Vector2I cell)
   {
-    for (int i = 0; i < HitsPerAttack; i++)
-    {
-      Prop obstacle = _propsGrid[cell.X, cell.Y];
-      if (obstacle == null || !IsInstanceValid(obstacle))
-        return;
+    Prop obstacle = _propsGrid[cell.X, cell.Y];
+    if (obstacle != null && IsInstanceValid(obstacle))
       obstacle.ChangeHealth(-Mathf.Max(Damage, obstacle.Armor + 1), this);
-    }
   }
 
   private void AfterAct()
@@ -545,6 +574,8 @@ public partial class Unit : GridEntity
     Side = !Side;
     UpdateHealthBar();
     SpawnFloatingText("Switched sides", Colors.Red);
+    if (SwitchedSides)
+      PlayBuffSound(false);
     _globalSignals.EmitSignal(GlobalSignals.SignalName.SideChanged, this);
   }
 
@@ -552,6 +583,7 @@ public partial class Unit : GridEntity
   {
     Stunned = true;
     SpawnFloatingText("Stunned", Colors.Red);
+    PlayBuffSound(false);
   }
 
   public override void Remove()

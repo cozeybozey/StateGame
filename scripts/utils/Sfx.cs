@@ -2,13 +2,13 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public enum Sound { Click, Place, Hit, Heal, Death, Coin, Victory, Defeat }
+public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat }
 
 // Short sound effects made from simple waves when the game starts, so the project needs no audio files
 public static class Sfx
 {
   private const int MixRate = 22050;
-  private const int Voices = 10;
+  private const int Voices = 16;
   // The same sound plays at most once per this many milliseconds, so a busy fight doesn't stack dozens of hits
   private const ulong MinGapMs = 60;
 
@@ -55,7 +55,7 @@ public static class Sfx
     free.Stream = _streams[sound];
     free.VolumeDb = volumeDb;
     // A little pitch variety keeps repeated hits from sounding mechanical
-    free.PitchScale = sound is Sound.Hit or Sound.Click or Sound.Place ? 0.92f + (float)_rng.NextDouble() * 0.16f : 1f;
+    free.PitchScale = sound is Sound.Hit or Sound.Attack or Sound.Cast or Sound.Move or Sound.Click or Sound.Place ? 0.92f + (float)_rng.NextDouble() * 0.16f : 1f;
     free.Play();
   }
 
@@ -85,6 +85,26 @@ public static class Sfx
         break;
       case Sound.Place:
         Tone(samples, 0.09f, 240, 150, Wave.Triangle, 0.7f, 30);
+        break;
+      case Sound.Attack:
+        Tone(samples, 0.08f, 760, 260, Wave.Triangle, 0.5f, 22);
+        break;
+      case Sound.Cast:
+        Tone(samples, 0.14f, 420, 560, Wave.Sine, 0.5f, 12);
+        break;
+      case Sound.Move:
+        // Two soft steps
+        Tone(samples, 0.05f, 210, 130, Wave.Triangle, 0.6f, 30);
+        Tone(samples, 0.05f, 0, 0, Wave.Sine, 0, 0);
+        Tone(samples, 0.06f, 250, 150, Wave.Triangle, 0.6f, 30);
+        break;
+      case Sound.Buff:
+        Tone(samples, 0.07f, 659, 659, Wave.Triangle, 0.45f, 8);
+        Tone(samples, 0.15f, 988, 988, Wave.Triangle, 0.45f, 12);
+        break;
+      case Sound.Debuff:
+        Tone(samples, 0.08f, 349, 330, Wave.Square, 0.22f, 8);
+        Tone(samples, 0.18f, 247, 208, Wave.Square, 0.22f, 10);
         break;
       case Sound.Hit:
         Tone(samples, 0.09f, 180, 90, Wave.Noise, 0.55f, 35);

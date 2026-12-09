@@ -38,8 +38,9 @@ public partial class GridEntity : Node2D
   // Private variables
   protected GlobalSignals _globalSignals = null!;
 	private bool _affected = false;
-	private double _damageIndicatorDuration = 0.3f;
-  private double _damageIndicatorTime = 0.3f;
+  // Shorter than the time between the shots of a burst, so every shot gets its own flash and number
+	private double _damageIndicatorDuration = 0.18f;
+  private double _damageIndicatorTime = 0.18f;
 	private string _floatingTextPath = "res://scenes/FloatingText.tscn";
 	private Queue<Tuple<string, Color>> _floatingTextQueue = new Queue<Tuple<string, Color>>();
   protected bool _dead = false;
@@ -324,6 +325,29 @@ public partial class GridEntity : Node2D
     return effectiveAmount;
   }
 
+  // Floating text, flash and sound of a buff or debuff
+  private void ShowStatChange(int amount, string stat)
+  {
+    string text = amount < 0 ? $"{amount} {stat}" : $"+{amount} {stat}";
+    Color color = amount < 0 ? Colors.Red : Colors.Yellow;
+    if (amount != 0)
+      PlayBuffSound(amount > 0);
+
+    if (_affected)
+      _floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
+    else
+    {
+      _affected = true;
+      ModulateSprite(new Color(1, 1, 1, 0.5f));
+      SpawnFloatingText(text, color);
+    }
+  }
+
+  protected static void PlayBuffSound(bool positive)
+  {
+    Sfx.Play(positive ? Sound.Buff : Sound.Debuff, -8);
+  }
+
   public virtual void ChangeDamage(int amount)
   {
 		if (_dead)
@@ -331,22 +355,7 @@ public partial class GridEntity : Node2D
 
     Damage += amount;
 
-		string text = $"+{amount} Damage";
-		Color color = Colors.Yellow;
-		if (amount < 0)
-		{
-			text = $"{amount} Damage";
-			color = Colors.Red;
-    }
-
-    if (_affected)
-			_floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
-		else
-		{
-			_affected = true;
-      ModulateSprite(new Color(1, 1, 1, 0.5f));
-			SpawnFloatingText(text, color);
-		}
+    ShowStatChange(amount, "Damage");
 	}
 
   public virtual void ChangeMaxHealth(int amount)
@@ -359,22 +368,7 @@ public partial class GridEntity : Node2D
 		_healthBar.MaxValue = MaxHealth;
     UpdateHealthBar();
 
-    string text = $"+{amount} Health";
-    Color color = Colors.Yellow;
-    if (amount < 0)
-    {
-      text = $"{amount} Health";
-      color = Colors.Red;
-    }
-
-    if (_affected)
-      _floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
-    else
-    {
-      _affected = true;
-      ModulateSprite(new Color(1, 1, 1, 0.5f));
-      SpawnFloatingText(text, color);
-    }
+    ShowStatChange(amount, "Health");
   }
 
   public virtual void ChangeArmor(int amount)
@@ -384,22 +378,7 @@ public partial class GridEntity : Node2D
 
     Armor += amount;
 
-    string text = $"+{amount} Armor";
-    Color color = Colors.Yellow;
-    if (amount < 0)
-    {
-      text = $"{amount} Armor";
-      color = Colors.Red;
-    }
-
-    if (_affected)
-      _floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
-    else
-    {
-      _affected = true;
-      ModulateSprite(new Color(1, 1, 1, 0.5f));
-      SpawnFloatingText(text, color);
-    }
+    ShowStatChange(amount, "Armor");
   }
 
   public virtual void ChangeSpeed(int amount)
@@ -409,22 +388,7 @@ public partial class GridEntity : Node2D
 
     Speed += amount;
 
-    string text = $"+{amount} Speed";
-    Color color = Colors.Yellow;
-    if (amount < 0)
-    {
-      text = $"{amount} Speed";
-      color = Colors.Red;
-    }
-
-    if (_affected)
-      _floatingTextQueue.Enqueue(new Tuple<string, Color>(text, color));
-    else
-    {
-      _affected = true;
-      ModulateSprite(new Color(1, 1, 1, 0.5f));
-      SpawnFloatingText(text, color);
-    }
+    ShowStatChange(amount, "Speed");
     _globalSignals.EmitSignal(GlobalSignals.SignalName.SpeedChanged, this);
   }
 
@@ -457,9 +421,15 @@ public partial class GridEntity : Node2D
     Vector2I relPos = GlobalFunctions.GetRelPosInCells(OccupiedCells, OccupiedCells[0]);
     GlobalPosition = GlobalFunctions.CellToGlobalPosition(OccupiedMainCell, cellDimensions.X, cellDimensions.Y, relPos);
     if (playing)
+    {
       PlayMove(oldVisualPosition);
+      Sfx.Play(Sound.Move, -4);
+    }
 		_globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntityMoved, this, oldMainCell, playing);
   }
+
+  private int _numberIndex = 0;
+  private ulong _lastNumberMs = 0;
 
   public void SpawnFloatingText(string text, Color color = new Color())
   {
@@ -468,6 +438,14 @@ public partial class GridEntity : Node2D
 
     floatingText.Text = text;
 		floatingText.Modulate = color;
+    // Numbers that follow each other quickly take turns in the middle, right and left, so every hit can be read
+    if (int.TryParse(text, out _))
+    {
+      ulong now = Time.GetTicksMsec();
+      _numberIndex = now - _lastNumberMs < 400 ? (_numberIndex + 1) % 3 : 0;
+      _lastNumberMs = now;
+      floatingText.SideOffset = _numberIndex switch { 1 => 13, 2 => -13, _ => 0 };
+    }
     floatingText.GlobalPosition = GlobalPosition + VisualOffset - new Vector2(0, 0.5f * GlobalConstants.TileSize);
 
     GetTree().CurrentScene.AddChild(floatingText);

@@ -15,6 +15,7 @@ public static class GlobalConstants
                                                     // Speed 10 = 100 ticks = acts every 5 seconds at 1x
   public const int TelegraphTicks = 6;              // Wind-up between targeting and acting (0.3s at 1x)
   public const int MoveTicks = 7;                   // Time a unit takes to travel before it strikes
+  public const int BurstTicks = 4;                  // Time between the hits of an attack that hits several times (0.2s at 1x)
 
   // Grid dimensions (columns x rows)
   public static readonly Vector2I GridSize = new Vector2I(16, 16);
