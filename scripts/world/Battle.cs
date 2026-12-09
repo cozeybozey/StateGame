@@ -252,7 +252,7 @@ public class Battle
       Unit revived = _board.SpawnUnit(zombie.GetStartInfo(), zombie.Side, cell.Value, beforeAdd: SetPlayData);
       revived.SpawnFloatingText("Revived", Colors.Green);
       if (revived.Side && Relics.Has("grave_dirt"))
-        revived.ChangeDamage(2);
+        revived.ChangeDamage(Relics.Amount("grave_dirt"));
     }
 
     foreach (Unit zombie in zombies)

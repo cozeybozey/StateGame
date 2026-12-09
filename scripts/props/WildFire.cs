@@ -37,7 +37,7 @@ public partial class WildFire : Prop
   // Relics and level rules make fire on one half of the board hotter
   private int BurnDamage()
   {
-    int extra = Side ? (LevelRules.Has("blazing") ? 2 : 0) : (Relics.Has("hellfire_brand") ? 2 : 0);
+    int extra = Side ? (LevelRules.Has("blazing") ? 2 : 0) : Relics.Amount("hellfire_brand");
     return Damage + extra;
   }
 }

@@ -633,7 +633,7 @@ public partial class MainMenu : Control
       Effects.Clear();
     Relics.Owned.Clear();
     if (saveData.ContainsKey("relics"))
-      Relics.Owned.UnionWith(saveData["relics"].AsGodotArray().Select(r => r.AsString()));
+      Relics.Owned.UnionWith(saveData["relics"].AsGodotArray().Select(r => r.AsString()).Where(id => Relics.All.Any(r => r.Id == id)));
     _world.Hub = saveData.ContainsKey("hub") ? Hub.Load(saveData["hub"].AsGodotDictionary()) : new Hub();
     if (!saveData.ContainsKey("hub"))
     {

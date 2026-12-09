@@ -1,0 +1,106 @@
+{
+	"climbing_gear": {
+		"display_name": "Climbing Gear",
+		"section": "Earth",
+		"amount": 1,
+		"description": "Your units that start on high ground get +{amount} damage."
+	},
+	"seed_pouch": {
+		"display_name": "Seed Pouch",
+		"section": "Earth",
+		"amount": 2,
+		"description": "Every fight starts with {amount} bushes on free cells of your half."
+	},
+	"pack_collar": {
+		"display_name": "Pack Collar",
+		"section": "Earth",
+		"amount": 2,
+		"description": "Your wolves get +{amount} max health."
+	},
+	"ember_heart": {
+		"display_name": "Ember Heart",
+		"section": "Earth",
+		"description": "Fire on your half does not hurt your units."
+	},
+	"halo": {
+		"display_name": "Halo",
+		"section": "Heaven",
+		"amount": 1,
+		"description": "The first of your units to die in a fight stays alive with {amount} health."
+	},
+	"prayer_beads": {
+		"display_name": "Prayer Beads",
+		"section": "Heaven",
+		"amount": 1,
+		"description": "Your healers and supporters start with +{amount} damage, so they heal and give more."
+	},
+	"shield_wall": {
+		"display_name": "Shield Wall",
+		"section": "Heaven",
+		"amount": 1,
+		"description": "Your units right behind a tank get +{amount} armor."
+	},
+	"watchtower_lens": {
+		"display_name": "Watchtower Lens",
+		"section": "Heaven",
+		"amount": 2,
+		"description": "Your snipers get +{amount} damage."
+	},
+	"spare_parts": {
+		"display_name": "Spare Parts",
+		"section": "Future",
+		"amount": 3,
+		"description": "Your machinery units get +{amount} max health."
+	},
+	"blast_padding": {
+		"display_name": "Blast Padding",
+		"section": "Future",
+		"description": "Barrels on your half do not hurt your units."
+	},
+	"power_grid": {
+		"display_name": "Power Grid",
+		"section": "Future",
+		"amount": 25,
+		"description": "Your machinery units start with {amount}% of their action bar filled."
+	},
+	"grave_dirt": {
+		"display_name": "Grave Dirt",
+		"section": "Graveyard",
+		"amount": 2,
+		"description": "Your zombies come back with +{amount} damage."
+	},
+	"shroud": {
+		"display_name": "Shroud",
+		"section": "Graveyard",
+		"amount": 1,
+		"description": "Your units that start in fog get +{amount} damage."
+	},
+	"bone_charm": {
+		"display_name": "Bone Charm",
+		"section": "Graveyard",
+		"amount": 1,
+		"description": "When one of your units dies, your closest unit gains +{amount} damage."
+	},
+	"blood_chalice": {
+		"display_name": "Blood Chalice",
+		"section": "Hell",
+		"description": "Pools of blood heal all your units, not only demons."
+	},
+	"hellfire_brand": {
+		"display_name": "Hellfire Brand",
+		"section": "Hell",
+		"amount": 2,
+		"description": "Fire on the enemy half deals {amount} more damage."
+	},
+	"iron_will": {
+		"display_name": "Iron Will",
+		"section": "Hell",
+		"description": "Betrayers cannot switch your units."
+	},
+	"war_drum": {
+		"display_name": "War Drum",
+		"section": "any",
+		"amount": 2,
+		"description": "Your war banners give +{amount} damage instead of +1."
+	}
+}

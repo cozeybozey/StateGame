@@ -19,7 +19,7 @@ public partial class WarBanner : Prop
 
         Unit unit = unitsGrid[cell.X, cell.Y];
         if (unit != null && unit.Side == Side && buffed.Add(unit))
-          unit.ChangeDamage(Side && Relics.Has("war_drum") ? 2 : Damage);
+          unit.ChangeDamage(Side && Relics.Has("war_drum") ? Relics.Amount("war_drum") : Damage);
       }
     }
   }

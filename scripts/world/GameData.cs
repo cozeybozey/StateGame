@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-// Reads the unit, terrain and prop definitions from their JSON files into GlobalConstants
+// Reads the unit, terrain, prop and relic definitions from their JSON files
 public static class GameData
 {
   public static void Load()
@@ -13,6 +13,7 @@ public static class GameData
     LoadUnits();
     LoadTerrains();
     LoadProps();
+    LoadRelics();
   }
 
   private static void LoadUnits()
@@ -114,6 +115,20 @@ public static class GameData
       GlobalConstants.PropsData[propsId] = new PropInfo(propsId, displayName, texture, scenePath,
         occupiedCells, health, health, damage, armor, description, rarity, damagable, movable, blocking, blocksSight, types);
     }
+  }
+
+  // Descriptions show the relic's amount in place of "{amount}"
+  private static void LoadRelics()
+  {
+    Relics.All = ReadJson("res://scripts/world/relics.json").Select(entry =>
+    {
+      Dictionary relicData = (Dictionary)entry.Value;
+      int amount = relicData.ContainsKey("amount") ? (int)relicData["amount"] : 0;
+      string description = ((string)relicData["description"]).Replace("{amount}", amount.ToString());
+      string sectionName = (string)relicData["section"];
+      int section = sectionName == "any" ? Relics.AnySection : System.Array.IndexOf(WorldGenerator.SectionNames, sectionName);
+      return new RelicInfo(entry.Key.ToString(), (string)relicData["display_name"], description, section, amount);
+    }).ToArray();
   }
 
   private static List<Vector2I> ParseCells(Dictionary data)

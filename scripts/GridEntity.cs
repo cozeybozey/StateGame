@@ -279,7 +279,7 @@ public partial class GridEntity : Node2D
       {
         if (this is Unit self && Relics.SavedByHalo(self))
         {
-          Health = 1;
+          Health = Mathf.Clamp(Relics.Amount("halo"), 1, MaxHealth);
           SpawnFloatingText("Saved by the Halo", GamePalette.Gold);
         }
         else
