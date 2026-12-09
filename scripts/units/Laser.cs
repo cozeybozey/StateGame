@@ -7,10 +7,15 @@ public partial class Laser : Unit
 {
   public override List<Vector2I> GetTargets(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
-    // The beam of each column reaches the first cell that blocks sight
-    return LineOfSight.GetColumn(OccupiedMainCell, Side, terrainGrid, propsGrid)
-      .Concat(LineOfSight.GetColumn(OccupiedMainCell + Vector2I.Right, Side, terrainGrid, propsGrid))
-      .ToList();
+    // The beam of each column goes through everything up to the edge of the board
+    return BeamColumn(OccupiedMainCell).Concat(BeamColumn(OccupiedMainCell + Vector2I.Right)).ToList();
+  }
+
+  private IEnumerable<Vector2I> BeamColumn(Vector2I cell)
+  {
+    int frontDir = Side ? -1 : 1;
+    for (Vector2I next = cell + new Vector2I(0, frontDir); GlobalFunctions.IsCellInsideGrid(next); next.Y += frontDir)
+      yield return next;
   }
 
   public static new int ScorePlacement(Vector2I pos, UnitInfo unitInfo, UnitInfo[,] unitsGrid, TerrainInfo[,] terrainGrid, PropInfo[,] propsGrid)
