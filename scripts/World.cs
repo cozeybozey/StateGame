@@ -1144,6 +1144,7 @@ public partial class World : Node2D
       return;
 
     EndBattle();
+    Sfx.Play(Sound.Defeat);
     if (_testing)
     {
       _popup.ShowMessage("Defeat", ("Try again", Retry), ("Back to editor", EndTest));
@@ -1175,6 +1176,7 @@ public partial class World : Node2D
       return;
 
     EndBattle();
+    Sfx.Play(Sound.Victory);
 
     if (_testing)
     {
@@ -1303,9 +1305,12 @@ public partial class World : Node2D
     Map.ShowCompleted(_activeLevel);
   }
 
-  public void UpdateCoins(int amount)
+  public void UpdateCoins(int amount, bool silent = false)
   {
     Coins += amount;
     _coinsCounter.Text = Coins.ToString();
+    // The starting coins come in before the world is ready, so they are silent too
+    if (amount > 0 && !silent && IsNodeReady())
+      Sfx.Play(Sound.Coin);
   }
 }

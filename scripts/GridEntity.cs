@@ -240,6 +240,7 @@ public partial class GridEntity : Node2D
     _globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntityDied, this);
     _healthBar.Hide();
     CombatFx.Instance?.ShowDeath(_sprite, VisualOffset, GetDeathDrift());
+    Sfx.Play(Sound.Death, -4);
     _sprite.Hide();
   }
 
@@ -267,6 +268,8 @@ public partial class GridEntity : Node2D
       int damageTaken = Mathf.Min(effectiveDamage, Health);
       Health -= effectiveDamage;
       displayedText = effectiveDamage.ToString();
+      if (effectiveDamage > 0)
+        Sfx.Play(Sound.Hit, -8);
 
       effectiveAmount = damageTaken;
       if (Health <= 0)
@@ -286,6 +289,8 @@ public partial class GridEntity : Node2D
       Health += effectiveHealing;
       displayedText = effectiveHealing.ToString();
       displayedColor = Colors.Green;
+      if (effectiveHealing > 0)
+        Sfx.Play(Sound.Heal, -10);
       _globalSignals.EmitSignal(GlobalSignals.SignalName.HealingReceived, this, effectiveHealing);
       if (unit != null && this is Unit) // Only track healing done to units
         _globalSignals.EmitSignal(GlobalSignals.SignalName.HealingDone, unit, effectiveHealing);

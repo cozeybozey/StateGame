@@ -25,6 +25,10 @@ public partial class MainMenu : Control
   private Button _cancelSaveGamesButton;
 
   private ColorRect _dimmer;
+  private Control _startScreen;
+  private PanelContainer _settingsPanel;
+  // Settings opened from the in-game menu return to it when closed
+  private bool _settingsFromMenu;
   private DecksHandler _decksHandler;
   private World _world;
 
@@ -66,19 +70,161 @@ public partial class MainMenu : Control
     _cancelSaveButton.Pressed += OnCancelSaveButtonPressed;
     _cancelSaveGamesButton.Pressed += OnCancelSaveGamesButtonPressed;
     MouseFilter = MouseFilterEnum.Ignore;
+
+    Settings.Load();
+    Sfx.Init(GetTree());
+    _optionsButton.Disabled = false;
+    _optionsButton.TooltipText = "";
+    BuildStartScreen();
+    BuildSettingsPanel();
+  }
+
+  // Shown when the game launches, over the freshly made world
+  private void BuildStartScreen()
+  {
+    _startScreen = new ColorRect { Color = GamePalette.Background, MouseFilter = MouseFilterEnum.Stop };
+    _startScreen.SetAnchorsPreset(LayoutPreset.FullRect);
+
+    VBoxContainer column = new() { Alignment = BoxContainer.AlignmentMode.Center };
+    column.SetAnchorsPreset(LayoutPreset.FullRect);
+    column.AddThemeConstantOverride("separation", 10);
+    _startScreen.AddChild(column);
+
+    Label title = new() { Text = "State Game", ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center };
+    title.AddThemeFontSizeOverride("font_size", 56);
+    column.AddChild(title);
+    column.AddChild(new Label { Text = "Build an army, place it well, and watch it fight", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
+    column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 24) });
+
+    string latest = LatestSave();
+    if (latest != null)
+      AddStartButton(column, "Continue", true, () =>
+      {
+        LoadGame("user://" + latest);
+        _startScreen.Hide();
+      }).TooltipText = latest.Replace(".json", "");
+    AddStartButton(column, "New game", latest == null, () => _startScreen.Hide());
+    AddStartButton(column, "Load game", false, OnLoadGameButtonPressed);
+    AddStartButton(column, "Settings", false, () => ShowSettings(fromMenu: false));
+    AddStartButton(column, "Quit", false, OnQuitGameButtonPressed);
+
+    // Under the dimmer and the menus, so loading and settings open dimmed on top of it
+    AddChild(_startScreen);
+    MoveChild(_startScreen, _dimmer.GetIndex());
+  }
+
+  private static Button AddStartButton(VBoxContainer column, string text, bool primary, Action onPressed)
+  {
+    Button button = UiHelpers.MakeButton(text, primary);
+    button.CustomMinimumSize = new Vector2(240, 42);
+    button.Pressed += onPressed;
+    column.AddChild(button);
+    return button;
+  }
+
+  // The save file written most recently, or null without saves
+  private static string LatestSave()
+  {
+    using DirAccess dir = DirAccess.Open("user://");
+    if (dir == null)
+      return null;
+    return dir.GetFiles().Where(file => file.EndsWith(".json"))
+      .OrderByDescending(file => FileAccess.GetModifiedTime("user://" + file))
+      .FirstOrDefault();
+  }
+
+  private void BuildSettingsPanel()
+  {
+    _settingsPanel = new PanelContainer { ThemeTypeVariation = "ModalPanel", Visible = false, CustomMinimumSize = new Vector2(360, 0) };
+    _settingsPanel.SetAnchorsPreset(LayoutPreset.Center);
+    _settingsPanel.GrowHorizontal = GrowDirection.Both;
+    _settingsPanel.GrowVertical = GrowDirection.Both;
+
+    VBoxContainer rows = new();
+    rows.AddThemeConstantOverride("separation", 12);
+    _settingsPanel.AddChild(rows);
+    rows.AddChild(new Label { Text = "Settings", ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center });
+
+    rows.AddChild(VolumeRow("Master volume", Settings.MasterVolume, value => Settings.MasterVolume = value));
+    rows.AddChild(VolumeRow("Sound effects", Settings.EffectsVolume, value => Settings.EffectsVolume = value));
+
+    CheckBox fullscreen = new() { Text = "Fullscreen", ButtonPressed = Settings.Fullscreen };
+    fullscreen.Toggled += on =>
+    {
+      Settings.Fullscreen = on;
+      Settings.Apply();
+    };
+    rows.AddChild(fullscreen);
+
+    Button close = UiHelpers.MakeButton("Done", primary: true);
+    close.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    close.Pressed += CloseSettings;
+    rows.AddChild(close);
+
+    AddChild(_settingsPanel);
+  }
+
+  private static HBoxContainer VolumeRow(string name, float value, Action<float> set)
+  {
+    HBoxContainer row = new();
+    row.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(130, 0) });
+    HSlider slider = new() { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+    Label percent = new() { Text = $"{Mathf.RoundToInt(value * 100)}%", CustomMinimumSize = new Vector2(44, 0), HorizontalAlignment = HorizontalAlignment.Right };
+    slider.ValueChanged += newValue =>
+    {
+      set((float)newValue);
+      percent.Text = $"{Mathf.RoundToInt(newValue * 100)}%";
+      Settings.Apply();
+    };
+    // A sample after letting go of the slider, to hear the new volume
+    slider.DragEnded += _ => Sfx.Play(Sound.Coin);
+    row.AddChild(slider);
+    row.AddChild(percent);
+    return row;
+  }
+
+  private void ShowSettings(bool fromMenu)
+  {
+    _settingsFromMenu = fromMenu;
+    _mainMenuPanel.Hide();
+    _settingsPanel.Show();
+  }
+
+  private void CloseSettings()
+  {
+    Settings.Save();
+    _settingsPanel.Hide();
+    if (_settingsFromMenu)
+      _mainMenuPanel.Show();
+  }
+
+  // Escape closes the open menu, or opens the in-game menu when none is open
+  public override void _UnhandledInput(InputEvent @event)
+  {
+    if (!@event.IsActionPressed("ui_cancel"))
+      return;
+    if (_settingsPanel.Visible)
+      CloseSettings();
+    else if (_saveGamePanel.Visible)
+      OnCancelSaveButtonPressed();
+    else if (_saveGamesPanel.Visible)
+      OnCancelSaveGamesButtonPressed();
+    else if (!_startScreen.Visible)
+      _mainMenuPanel.Visible = !_mainMenuPanel.Visible;
+    GetViewport().SetInputAsHandled();
   }
 
   // Called every frame. 'delta' is the elapsed time since the previous frame.
   public override void _Process(double delta)
   {
-    _dimmer.Visible = _mainMenuPanel.Visible || _saveGamesPanel.Visible || _saveGamePanel.Visible;
+    _dimmer.Visible = _mainMenuPanel.Visible || _saveGamesPanel.Visible || _saveGamePanel.Visible || _settingsPanel.Visible;
     _levelEditorButton.Disabled = !_world.CanOpenEditor;
     _loadGameButton.Disabled = _world.IsEditing;
   }
 
   private void OnOptionsButtonPressed()
   {
-
+    ShowSettings(fromMenu: true);
   }
 
   private void OnSaveGameButtonPressed()
@@ -147,7 +293,10 @@ public partial class MainMenu : Control
     if (forSaving)
       SaveGame("user://" + fileName);
     else
+    {
       LoadGame("user://" + fileName);
+      _startScreen.Hide();
+    }
     _saveGamesPanel.Hide();
   }
 
@@ -472,7 +621,7 @@ public partial class MainMenu : Control
         _world.Map.NodesPerLayer[layer, section] = sectionArray[section].AsInt32();
     }
 
-    _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins);
+    _world.UpdateCoins(saveData["coins"].AsInt32() - _world.Coins, silent: true);
     if (saveData.ContainsKey("quests"))
       Quests.Load(saveData["quests"].AsGodotDictionary());
     else

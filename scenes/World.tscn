@@ -1039,8 +1039,6 @@ tooltip_text = "Available outside of levels"
 layout_mode = 2
 text = "Options"
 custom_minimum_size = Vector2(0, 38)
-disabled = true
-tooltip_text = "Not available yet"
 
 [node name="QuitGameButton" type="Button" parent="CanvasLayer/Menus/MainMenu/Buttons"]
 layout_mode = 2

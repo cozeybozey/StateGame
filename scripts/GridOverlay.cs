@@ -75,6 +75,7 @@ public partial class GridOverlay : ReferenceRect, IUnitDragSource
 			return;
 
 		Vector2I targetCell = GetCellUnderMouse(atPosition);
+    Sfx.Play(Sound.Place);
 
     // Clear origin cell if it came from this overlay
     if (dragPayload.Source == this)
