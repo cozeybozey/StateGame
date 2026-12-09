@@ -502,5 +502,9 @@ public partial class DecksHandler : PanelContainer
     _selectedDeck = newSelectedDeck;
     _gridOverlay.ClearUnits();
     ClearUnitsSelection();
+
+    // The first deck is the selected one, so its units stand on the board
+    if (HasSelectedDeck)
+      SwitchDeck(_selectedDeck);
   }
 }
