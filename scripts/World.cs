@@ -505,6 +505,20 @@ public partial class World : Node2D
 
     int section = place.LevelSection;
     Quest? quest = section >= 0 && section < Quests.Lines.Length ? Quests.CurrentQuest(section) : null;
+    // A boss beaten before its quest was given ends the questline: its legendary unit joins you right away
+    if (place.Boss && firstWin && quest != null && !(quest.Kind == QuestKind.Boss && Quests.Taken[section]))
+    {
+      Questline done = Quests.Line(section);
+      UnitInfo legendary = GlobalConstants.UnitsData[done.Legendary];
+      GainUnit(legendary);
+      Quests.Current[section] = done.Steps.Length;
+      Quests.Taken[section] = false;
+      Quests.Ready[section] = false;
+      Quests.Collected[section] = 0;
+      Map.RefreshButtons();
+      news.Add($"The {legendary.Name} joins you! {done.Npc} has no more quests for you.");
+      quest = null;
+    }
     if (quest != null && Quests.Taken[section] && !Quests.Ready[section])
     {
       Questline line = Quests.Line(section);
