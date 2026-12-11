@@ -179,7 +179,11 @@ public partial class World : Node2D
     _levelEditor.Initialize(_board, selection, _gridOverlay, _decksHandler, _popup);
 
     _battle = new Battle(_board, _activeUnitLayer, _targetedCellsLayer);
-    _battle.TurnChanged += turn => _turnCounter.Text = turn.ToString();
+    _battle.TurnChanged += turn =>
+    {
+      _turnCounter.Text = turn.ToString();
+      FightLog.Turn = turn;
+    };
     _battle.WorldActing += _worldBar.PlayAction;
   }
 
@@ -1147,6 +1151,7 @@ public partial class World : Node2D
     _gridOverlay.SetInteractionLocked(true);
     ShowButtons(_pauseButton, _surrenderButton);
     _battle.Rules = _activeLevel.Rules;
+    FightLog.Begin(_board.Units);
     _battle.Start();
 
     // Immediately win or lose when you or the enemy has no units
@@ -1195,6 +1200,7 @@ public partial class World : Node2D
   private void EndBattle()
   {
     _battle.End();
+    FightLog.End();
     ShowButtons();
     _stats.ShowStats();
   }

@@ -15,6 +15,8 @@ public partial class GridEntity : Node2D
   // Info
   public string Id { get; set; } = null!;
   public string DisplayName { get; set; } = null!;
+  // The last one that damaged this entity, for the fight log
+  public GridEntity? LastHitBy { get; private set; }
 	public virtual List<Vector2I> OccupiedCells { get; set; } = [new Vector2I(0, 0)];
 	public string Description { get; set; } = null!;
 	public string Rarity { get; set; } = null!;
@@ -67,6 +69,8 @@ public partial class GridEntity : Node2D
 		_sprite.Texture = Texture;
     UpdateHealthBar();
 
+    if (!_placed && this is Unit)
+      FightLog.Add($"{FightLog.Name(this)} appeared");
     _globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntitySpawned, this, !_placed);
     if (!_placed && this is Unit)
     {
@@ -246,6 +250,8 @@ public partial class GridEntity : Node2D
       return;
 
     _dead = true;
+    if (this is Unit unit)
+      FightLog.UnitDied(unit, LastHitBy);
     _globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntityDied, this);
     _healthBar.Hide();
     CombatFx.Instance?.ShowDeath(_sprite, VisualOffset, GetDeathDrift());
@@ -272,6 +278,8 @@ public partial class GridEntity : Node2D
 
     if (amount <= 0)
     {
+      if (amount < 0 && unit != null && unit != this)
+        LastHitBy = unit;
       int damage = Mathf.Max(0, -amount - DamageReduction());
       int effectiveDamage = Mathf.Max(0, damage - Armor);
       int damageTaken = Mathf.Min(effectiveDamage, Health);
@@ -290,6 +298,7 @@ public partial class GridEntity : Node2D
         {
           Health = Mathf.Clamp(Relics.Amount("halo"), 1, MaxHealth);
           SpawnFloatingText("Saved by the Halo", GamePalette.Gold);
+          FightLog.Add($"The Halo saved {FightLog.Name(this)}");
         }
         else
           Die();

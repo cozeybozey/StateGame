@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// Tracks damage and healing per unit, and shows it after a battle
+// Tracks damage and healing per unit, and shows it after a battle with a summary and the fight log
 public partial class BattleStats : PanelContainer
 {
   // A C# dictionary keeps the unit reference after the unit's node is freed
@@ -11,6 +11,8 @@ public partial class BattleStats : PanelContainer
 
   private MenuButton _statisticButton = null!;
   private VBoxContainer[] _lists = null!;
+  private Label _summary = null!;
+  private VBoxContainer _log = null!;
 
   public override void _Ready()
   {
@@ -23,7 +25,15 @@ public partial class BattleStats : PanelContainer
       GetNode<VBoxContainer>("VBoxContainer/DamageDealt/VBoxContainer"),
       GetNode<VBoxContainer>("VBoxContainer/DamageTaken/VBoxContainer"),
       GetNode<VBoxContainer>("VBoxContainer/HealingDone/VBoxContainer"),
+      MakeLogList(),
     ];
+    _log = _lists[3];
+    _statisticButton.GetPopup().AddItem("Fight log", 3);
+
+    _summary = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(380, 0) };
+    Node column = GetNode("VBoxContainer");
+    column.AddChild(_summary);
+    column.MoveChild(_summary, GetNode("VBoxContainer/Header").GetIndex() + 1);
 
     GlobalSignals signals = GetNode<GlobalSignals>("/root/GlobalSignals");
     signals.DamageDealt += (entity, amount) => Record(entity, a => a.DamageDealth += amount);
@@ -53,7 +63,38 @@ public partial class BattleStats : PanelContainer
     Fill(_lists[0], a => a.DamageDealth);
     Fill(_lists[1], a => a.DamageTaken);
     Fill(_lists[2], a => a.HealingDone);
+    foreach (string line in FightLog.Lines.DefaultIfEmpty("Nothing happened."))
+      _log.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) });
+    _summary.Text = Summary();
     Show();
+  }
+
+  // How long the fight lasted, what each side lost and who did the most
+  private string Summary()
+  {
+    // Units that appear during the fight, and zombies that revive, can be defeated more than once, so defeats are counted apart from the starting armies
+    string text = $"The fight lasted {FightLog.Turn} turns. You started with {FightLog.PlayerStart} units and the enemy with {FightLog.EnemyStart}. "
+      + $"Your units were defeated {Times(FightLog.PlayerDeaths)}, the enemy's {Times(FightLog.EnemyDeaths)}.";
+    List<KeyValuePair<Unit, UnitActivity>> mine = _activity.Where(e => e.Key.Side).ToList();
+    if (mine.Count > 0 && mine.MaxBy(e => e.Value.DamageDealth) is { Value.DamageDealth: > 0 } best)
+      text += $" Your {best.Key.DisplayName} dealt the most damage: {best.Value.DamageDealth}.";
+    if (mine.Count > 0 && mine.MaxBy(e => e.Value.HealingDone) is { Value.HealingDone: > 0 } healer)
+      text += $" Your {healer.Key.DisplayName} healed the most: {healer.Value.HealingDone}.";
+    return text;
+  }
+
+  private static string Times(int count) => count == 1 ? "once" : $"{count} times";
+
+  // A scrolling list like the stat lists, placed after them
+  private VBoxContainer MakeLogList()
+  {
+    ScrollContainer scroll = new() { Visible = false, CustomMinimumSize = new Vector2(0, 190), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+    VBoxContainer list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    scroll.AddChild(list);
+    Node column = GetNode("VBoxContainer");
+    column.AddChild(scroll);
+    column.MoveChild(scroll, GetNode("VBoxContainer/HealingDone").GetIndex() + 1);
+    return list;
   }
 
   public void Reset()

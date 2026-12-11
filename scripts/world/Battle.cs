@@ -212,8 +212,13 @@ public class Battle
     foreach (Unit unit in _board.Units.ToList())
       unit.TurnEnd(_board.UnitsGrid, _board.TerrainGrid, _board.PropsGrid, _board.Units, _board.RemovedUnits);
 
+    if (_turn == LastTurnWithoutDamage + 1)
+      FightLog.Add("The fight is taking long: from now on every unit takes damage each turn");
     if (_turn % GlobalConstants.TurnsPerBoardUpdate == 0)
+    {
+      FightLog.Add("The world acted");
       ActWorld();
+    }
 
     _board.SortUnits();
   }

@@ -613,6 +613,7 @@ public partial class Unit : GridEntity
     Side = !Side;
     UpdateHealthBar();
     SpawnFloatingText("Switched sides", Colors.Red);
+    FightLog.Add($"{DisplayName} switched sides and now fights for {(Side ? "you" : "the enemy")}");
     if (SwitchedSides)
       PlayBuffSound(false);
     _globalSignals.EmitSignal(GlobalSignals.SignalName.SideChanged, this);
@@ -632,6 +633,7 @@ public partial class Unit : GridEntity
   {
     Stunned = true;
     SpawnFloatingText("Stunned", Colors.Red);
+    FightLog.Add($"{FightLog.Name(this)} was stunned");
     Sfx.Play(Sound.Stun, -8);
     CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Stun);
   }
