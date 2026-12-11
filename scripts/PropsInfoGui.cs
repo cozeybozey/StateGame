@@ -16,6 +16,7 @@ public partial class PropsInfoGui : VBoxContainer
   private Label _movable = null!;
   private Label _blocking = null!;
   private Label _description = null!;
+  private Label _keywords = null!;
   private HFlowContainer _types = null!;
   private Prop? _selectedProp = null!;
 
@@ -32,6 +33,7 @@ public partial class PropsInfoGui : VBoxContainer
     _movable = GetNode<Label>("Info/Stats/Movable/Value");
     _blocking = GetNode<Label>("Info/Stats/Blocking/Value");
     _description = GetNode<Label>("Info/Description/Value");
+    _keywords = KeywordsLabel.AddAfter(GetNode<Control>("Info/Description"));
     _types = GetNode<HFlowContainer>("Info/Types");
   }
 
@@ -53,6 +55,7 @@ public partial class PropsInfoGui : VBoxContainer
     _movable.Text = propInfo.Movable ? "Yes" : "No";
     _blocking.Text = propInfo.Blocking ? "Yes" : "No";
     _description.Text = propInfo.Description.ToString();
+    KeywordsLabel.Show(_keywords, propInfo.Description);
 
     UiHelpers.ShowTags(_types, propInfo.Types);
   }

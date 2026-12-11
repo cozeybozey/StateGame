@@ -10,6 +10,7 @@ public partial class TerrainsInfoGui : VBoxContainer
   private TextureRect _texture = null!;
   private Label _blocking = null!;
   private Label _description = null!;
+  private Label _keywords = null!;
   private HFlowContainer _types = null!;
   private Terrain? _selectedTerrain = null!;
 
@@ -21,6 +22,7 @@ public partial class TerrainsInfoGui : VBoxContainer
     _texture = GetNode<TextureRect>("Info/Id/Texture");
     _blocking = GetNode<Label>("Info/Stats/Blocking/Value");
     _description = GetNode<Label>("Info/Description/Value");
+    _keywords = KeywordsLabel.AddAfter(GetNode<Control>("Info/Description"));
     _types = GetNode<HFlowContainer>("Info/Types");
   }
 
@@ -37,6 +39,7 @@ public partial class TerrainsInfoGui : VBoxContainer
     _texture.Texture = terrainInfo.Texture;
     _blocking.Text = terrainInfo.Blocking ? "Yes" : "No";
     _description.Text = terrainInfo.Description.ToString();
+    KeywordsLabel.Show(_keywords, terrainInfo.Description);
 
     UiHelpers.ShowTags(_types, terrainInfo.Types);
   }
