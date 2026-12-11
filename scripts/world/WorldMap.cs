@@ -249,7 +249,7 @@ public partial class WorldMap : Panel
     button.TooltipText = level.Name;
     button.CustomMinimumSize = size;
     button.Position = GetLevelPosition(level) - size / 2.0f; // center the button on the position
-    button.AddThemeFontSizeOverride("font_size", 13);
+    button.AddThemeFontSizeOverride("font_size", Settings.FontSize(13));
     button.Pressed += () => Select(level);
 
     _buttons[level.Id] = button;
@@ -366,7 +366,7 @@ public partial class WorldMap : Panel
         ThemeTypeVariation = "ValueLabel",
       };
       label.AddThemeColorOverride("font_color", GamePalette.Section(section));
-      label.AddThemeFontSizeOverride("font_size", 13);
+      label.AddThemeFontSizeOverride("font_size", Settings.FontSize(13));
       label.AddThemeStyleboxOverride("normal", GamePalette.Box(GamePalette.Background, new Color(GamePalette.Section(section), 0.35f), 1, 10, 10, 2));
       // The section's emblem stands just left of its name
       label.AddChild(new TextureRect

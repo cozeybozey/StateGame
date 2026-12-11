@@ -50,7 +50,7 @@ public static class UiHelpers
     // Tags on one line keep their own height, even next to a wrapped long tag
     PanelContainer tag = new PanelContainer { ThemeTypeVariation = "ChipPanel", SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
     Label label = new Label { Text = text };
-    label.AddThemeFontSizeOverride("font_size", 12);
+    label.AddThemeFontSizeOverride("font_size", Settings.FontSize(12));
     if (text.Length > LongTag)
     {
       label.AutowrapMode = TextServer.AutowrapMode.WordSmart;

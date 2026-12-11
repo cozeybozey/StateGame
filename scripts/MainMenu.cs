@@ -211,6 +211,21 @@ VBoxContainer column, string text, bool primary, Action onPressed)
     };
     rows.AddChild(fullscreen);
 
+    HBoxContainer textRow = new();
+    textRow.AddChild(new Label { Text = "Text size", CustomMinimumSize = new Vector2(130, 0) });
+    OptionButton textSize = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    foreach ((string name, float scale) in Settings.TextScales)
+      textSize.AddItem(name);
+    textSize.Selected = Math.Max(0, Array.FindIndex(Settings.TextScales, s => Mathf.IsEqualApprox(s.Scale, Settings.TextScale)));
+    textSize.ItemSelected += index =>
+    {
+      Settings.TextScale = Settings.TextScales[index].Scale;
+      Settings.Apply();
+      Settings.Save();
+    };
+    textRow.AddChild(textSize);
+    rows.AddChild(textRow);
+
     Button tips = UiHelpers.MakeButton("Show tips again");
     tips.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     tips.Pressed += () =>
