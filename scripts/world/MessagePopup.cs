@@ -95,6 +95,9 @@ public partial class MessagePopup : PanelContainer
         Text = $"{relic.Name}\n{UiHelpers.Capitalize(relic.Rarity)}\n\n{relic.Description}",
         AutowrapMode = TextServer.AutowrapMode.WordSmart,
         CustomMinimumSize = new Vector2(230, 150),
+        Icon = relic.Icon,
+        IconAlignment = HorizontalAlignment.Center,
+        VerticalIconAlignment = VerticalAlignment.Top,
       };
       StyleByRarity(button, relic.Rarity);
       button.Pressed += () => onTaken(relic);

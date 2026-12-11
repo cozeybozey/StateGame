@@ -474,17 +474,19 @@ public partial class World : Node2D
   {
     List<RelicInfo> relics = Relics.All.Where(r => Relics.Has(r.Id)).ToList();
     List<(string, string)> owned = relics.Select(r => (r.Title, r.Description)).ToList();
-    List<(string, string)> effects = Effects.Current.Where(e => !Effects.Get(e.Id).Curse)
+    List<Effects.Active> effectsOn = Effects.Current.Where(e => !Effects.Get(e.Id).Curse).ToList();
+    List<Effects.Active> cursesOn = Effects.Current.Where(e => Effects.Get(e.Id).Curse).ToList();
+    List<(string, string)> effects = effectsOn
       .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} For {e.FightsLeft} more won fights.")).ToList();
-    List<(string, string)> curses = Effects.Current.Where(e => Effects.Get(e.Id).Curse)
+    List<(string, string)> curses = cursesOn
       .Select(e => (Effects.Get(e.Id).Name, $"{Effects.Get(e.Id).Description} Until a curse is lifted.")).ToList();
     List<(string, string)> hired = Effects.HiredUnits.Select(h => (h.Unit.Name, $"Hired for {h.FightsLeft} more won fights.")).ToList();
 
-    List<TradePanel.Section> sections = [new TradePanel.Section("Relics", owned.Count == 0 ? "None yet. Elites, treasure and some events give them." : "", [], owned, relics.Select(r => GamePalette.Rarity(r.Rarity)).ToList())];
+    List<TradePanel.Section> sections = [new TradePanel.Section("Relics", owned.Count == 0 ? "None yet. Elites, treasure and some events give them." : "", [], owned, relics.Select(r => GamePalette.Rarity(r.Rarity)).ToList(), relics.Select(r => (Texture2D?)r.Icon).ToList())];
     if (effects.Count > 0)
-      sections.Add(new TradePanel.Section("Effects", "", [], effects));
+      sections.Add(new TradePanel.Section("Effects", "", [], effects, null, effectsOn.Select(e => Effects.Icon(e.Id)).ToList()));
     if (curses.Count > 0)
-      sections.Add(new TradePanel.Section("Curses", "", [], curses));
+      sections.Add(new TradePanel.Section("Curses", "", [], curses, null, cursesOn.Select(e => Effects.Icon(e.Id)).ToList()));
     if (hired.Count > 0)
       sections.Add(new TradePanel.Section("Hired units", "", [], hired));
     _trade.Open("Relics and effects", $"You have {owned.Count} of {Relics.All.Length} relics.", sections, "Close", CloseTrade);
@@ -583,6 +585,9 @@ public partial class World : Node2D
   private bool IsQuestReady(int section, Quest quest) => Quests.Ready[section]
     || quest.Kind == QuestKind.Pay && Coins >= quest.Count;
 
+  private static Texture2D SectionEmblem(int section) =>
+    GD.Load<Texture2D>($"res://sprites/hub/section_{WorldGenerator.SectionNames[section].ToLower()}.png");
+
   private void ShowQuests()
   {
     List<(string, string)> lines = Quests.Lines.Select(line =>
@@ -597,16 +602,18 @@ public partial class World : Node2D
       return ($"{WorldGenerator.SectionNames[section]}: {line.Name} ({Quests.Current[section]}/{line.Steps.Length})", state);
     }).ToList();
 
-    List<(string, string)> challenges = Map.Levels.Values
+    List<LevelInfo> challengePlaces = Map.Levels.Values
       .Where(l => l.Challenge != "" && !l.ChallengeDone && l.Unlocked)
       .OrderBy(l => l.Tier)
+      .ToList();
+    List<(string, string)> challenges = challengePlaces
       .Select(l => ($"{l.Name} ({WorldGenerator.SectionNames[l.LevelSection]}, tier {l.Tier + 1})", $"{Quests.Describe(l.Challenge, l.Tier)}: {Quests.ChallengeCoins(l.Tier)} coins."))
       .ToList();
 
     _trade.Open("Quests", "Characters in the hub give quests one at a time. Each pays a reward, and the last quest of a questline gives the section's legendary unit.",
       [
-        new TradePanel.Section("Questlines", "", [], lines),
-        new TradePanel.Section("Challenges", challenges.Count == 0 ? "None open on places you can reach. Challenges sit on fights; replays count." : "On fights you can reach. Replays count.", [], challenges),
+        new TradePanel.Section("Questlines", "", [], lines, null, Quests.Lines.Select(line => (Texture2D?)SectionEmblem(line.Section)).ToList()),
+        new TradePanel.Section("Challenges", challenges.Count == 0 ? "None open on places you can reach. Challenges sit on fights; replays count." : "On fights you can reach. Replays count.", [], challenges, null, challengePlaces.Select(l => (Texture2D?)SectionEmblem(l.LevelSection)).ToList()),
       ], "Close", CloseTrade);
   }
 

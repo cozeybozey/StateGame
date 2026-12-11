@@ -10,6 +10,7 @@ public record RelicInfo(string Id, string Name, string Text, int Section, int Ba
   // The Holy Grail makes the number of every relic 1 higher
   public int Amount => BaseAmount > 0 && Relics.Has("holy_grail") ? BaseAmount + 1 : BaseAmount;
   public string Description => Text.Replace("{amount}", Amount.ToString());
+  public Texture2D? Icon => ResourceLoader.Exists($"res://sprites/icons/relic_{Id}.png") ? GD.Load<Texture2D>($"res://sprites/icons/relic_{Id}.png") : null;
 
   // The name, with the rarity unless it is common
   public string Title => Rarity == "common" ? Name : $"{Name} ({Rarity})";

@@ -8,7 +8,7 @@ using System.Collections.Generic;
 public partial class TradePanel : PanelContainer
 {
   public record Row(UnitInfo Unit, string Note, string Action, bool Enabled, Action OnPressed);
-  public record Section(string Title, string Hint, List<Row> Rows, List<(string Name, string Text)>? Entries = null, List<Color>? EntryColors = null);
+  public record Section(string Title, string Hint, List<Row> Rows, List<(string Name, string Text)>? Entries = null, List<Color>? EntryColors = null, List<Texture2D?>? EntryIcons = null);
 
   private Label _title = null!;
   private Label _subtitle = null!;
@@ -75,7 +75,18 @@ public partial class TradePanel : PanelContainer
       Label title = new() { Text = name, ThemeTypeVariation = "ValueLabel" };
       if (section.EntryColors != null)
         title.AddThemeColorOverride("font_color", section.EntryColors[i]);
-      box.AddChild(title);
+      Texture2D? icon = section.EntryIcons?[i];
+      if (icon == null)
+        box.AddChild(title);
+      else
+      {
+        HBoxContainer heading = new();
+        heading.AddThemeConstantOverride("separation", 6);
+        heading.AddChild(new TextureRect { Texture = icon, TextureFilter = CanvasItem.TextureFilterEnum.Nearest, StretchMode = TextureRect.StretchModeEnum.KeepCentered });
+        title.VerticalAlignment = VerticalAlignment.Center;
+        heading.AddChild(title);
+        box.AddChild(heading);
+      }
       box.AddChild(new Label { Text = text, ThemeTypeVariation = "MutedLabel", AutowrapMode = TextServer.AutowrapMode.Word });
     }
     return box;

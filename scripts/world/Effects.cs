@@ -38,6 +38,7 @@ public static class Effects
   public static readonly List<Hired> HiredUnits = new();
 
   public static EffectInfo Get(string id) => All.First(e => e.Id == id);
+  public static Texture2D? Icon(string id) => ResourceLoader.Exists($"res://sprites/icons/effect_{id}.png") ? GD.Load<Texture2D>($"res://sprites/icons/effect_{id}.png") : null;
   public static bool Has(string id) => Current.Any(e => e.Id == id);
   public static bool HasCurse => Current.Any(e => Get(e.Id).Curse);
 
