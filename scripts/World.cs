@@ -275,6 +275,7 @@ public partial class World : Node2D
     Map.Open();
     _decksHandler.Hide();
     _levelInfo.Show();
+    Hints.Show("map", "The world map", "Five sections lie around the hub, each with its own units. Besides fights there are recruit camps, shops, treasure and events. Beat a tier's gatekeeper to open the next tier. Click a place to see what it holds.");
   }
 
   private void CloseMap()
@@ -323,6 +324,7 @@ public partial class World : Node2D
       return;
     }
 
+    Hints.Show("recruit", "Recruit camps", "Pick one unit to join you for free. New units go to your collection; add them to a deck on the deck screen to fight with them.");
     _popup.ShowRewards("Recruit camp: choose a unit to join you", camp.Rewards, unit =>
     {
       _popup.Close();
@@ -340,6 +342,7 @@ public partial class World : Node2D
       return;
     }
 
+    Hints.Show("event", "Events", "Events give you a choice. Some cost coins or a unit, some bring a lasting effect or a curse. Choices you cannot take yet are left out.");
     EventInfo info = Events.Get(place.EventId);
     (string, Action)[] buttons = info.Options
       .Where(option => option.Available(this, place))
@@ -480,6 +483,7 @@ public partial class World : Node2D
 
   private void ShowRelics()
   {
+    Hints.Show("relics", "Relics and effects", "Relics are lasting bonuses for your army, each rewarding a way of playing. Events can add effects and curses that last a number of fights; they are listed here too.");
     List<RelicInfo> relics = Relics.All.Where(r => Relics.Has(r.Id)).ToList();
     List<(string, string)> owned = relics.Select(r => (r.Title, r.Description)).ToList();
     List<Effects.Active> effectsOn = Effects.Current.Where(e => !Effects.Get(e.Id).Curse).ToList();
@@ -598,6 +602,7 @@ public partial class World : Node2D
 
   private void ShowQuests()
   {
+    Hints.Show("quests", "Quests", "Each section's leader in the hub gives quests one at a time. Take one from them, finish it on the map, then go back to them. The last quest of a section wins you its legendary unit.");
     List<(string, string)> lines = Quests.Lines.Select(line =>
     {
       int section = line.Section;
@@ -643,6 +648,7 @@ public partial class World : Node2D
       shop.Rewards.Remove(unit);
       VisitShop(shop);
     })).ToList();
+    Hints.Show("shop", "Shops", "Spend coins from your wins on units of this section. Units from later stages cost more. You can come back while anything is left.");
     string hint = rows.Count == 0 ? "Sold out." : "";
     _trade.Open(shop.Name, $"You have {Coins} coins", [new TradePanel.Section("For sale", hint, rows)], "Leave", CloseTrade);
   }
@@ -665,6 +671,7 @@ public partial class World : Node2D
     _selection.Enabled = false;
     _hubArea.Open(Hub.Buildings);
     ShowButtons(_worldMapButton);
+    Hints.Show("hub", "The hub", "Click a building or a person. The market sells units, the scout finds a unit for you over a few fights, and each section's leader gives you quests that end with a legendary unit.");
   }
 
   private void LeaveHub()
@@ -943,6 +950,8 @@ public partial class World : Node2D
       ChooseRoundDeck();
     else
       SetUpLevel();
+    if (level.Kind == LevelKind.Elite)
+      Hints.Show("elite", "Elite fights", "Elites are tougher than normal fights and have a rule that helps the enemy, shown in the level info. Beating one wins you a relic.");
     if (level.HasBattle)
       Hints.Show("fight_place", "Place your army", "Drag units from the Units list on the right onto the lower half of the board. Each unit takes up unit slots; how many you have left is in the bottom left.");
   }
@@ -1296,6 +1305,7 @@ public partial class World : Node2D
     UpdateCoins(coins);
     FinishPlace(_activeLevel);
     string gateNews = QuestNews(_activeLevel, firstWin);
+    Hints.Show("reward", "Rewards", "Choose one unit to keep. Units you lose in a fight are not gone: your collection stays the same, and you can try any fight again.");
     _popup.ShowRewards($"{title}{gateNews}", GetRewards(), reward =>
     {
       _decksHandler.AddUnit(reward);
