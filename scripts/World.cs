@@ -110,6 +110,10 @@ public partial class World : Node2D
     _popup = GetNode<MessagePopup>("CanvasLayer/Results/MessagePanel");
     _trade = new TradePanel { Name = "TradePanel" };
     GetNode("CanvasLayer/Results").AddChild(_trade);
+    HintBox hintBox = new() { Name = "HintBox", Position = new Vector2(48, 48) };
+    GetNode("CanvasLayer").AddChild(hintBox);
+    Hints.SetBox(hintBox);
+    GetNode<GlobalSignals>("/root/GlobalSignals").GridEntitySpawned += OnGridEntitySpawned;
     _stats = GetNode<BattleStats>("CanvasLayer/Results/GameStats");
     _dimmer = GetNode<ColorRect>("CanvasLayer/Dimmer");
     _decksHandler = GetNode<DecksHandler>("CanvasLayer/SelectionUi/HBoxContainer/DecksHandler");
@@ -939,6 +943,18 @@ public partial class World : Node2D
       ChooseRoundDeck();
     else
       SetUpLevel();
+    if (level.HasBattle)
+      Hints.Show("fight_place", "Place your army", "Drag units from the Units list on the right onto the lower half of the board. Each unit takes up unit slots; how many you have left is in the bottom left.");
+  }
+
+  // The first fight teaches turn order and starting the battle as units are placed
+  private void OnGridEntitySpawned(GridEntity entity, bool playing)
+  {
+    if (playing || !_inLevel || _battle.Running || entity is not Unit unit || !unit.Side || !Hints.WasSeen("fight_place"))
+      return;
+    Hints.Show("fight_order", "Turn order", "The numbers on the units and the row of icons above the board show who acts next. Faster units act more often. Click any unit to see its stats and what it does.");
+    if (Hints.WasSeen("fight_order"))
+      Hints.Show("fight_start", "Start the battle", "Press Start battle when you are ready. Once the fight starts you only watch: where you put each unit decides who wins. You can change the speed in the bottom bar.");
   }
 
   // ---- Tournament

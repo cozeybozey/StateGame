@@ -208,6 +208,16 @@ VBoxContainer column, string text, bool primary, Action onPressed)
     };
     rows.AddChild(fullscreen);
 
+    Button tips = UiHelpers.MakeButton("Show tips again");
+    tips.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    tips.Pressed += () =>
+    {
+      Hints.Reset();
+      tips.Text = "Tips will show again";
+      tips.Disabled = true;
+    };
+    rows.AddChild(tips);
+
     Button close = UiHelpers.MakeButton("Done", primary: true);
     close.SizeFlagsHorizontal = SizeFlags.ExpandFill;
     close.Pressed += CloseSettings;

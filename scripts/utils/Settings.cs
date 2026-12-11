@@ -21,6 +21,7 @@ public static class Settings
       EffectsVolume = (float)file.GetValue("audio", "effects", EffectsVolume);
       MusicVolume = (float)file.GetValue("audio", "music", MusicVolume);
       Fullscreen = (bool)file.GetValue("display", "fullscreen", Fullscreen);
+      Hints.Seen.UnionWith((string[])file.GetValue("hints", "seen", System.Array.Empty<string>()));
     }
     Apply();
   }
@@ -32,6 +33,7 @@ public static class Settings
     file.SetValue("audio", "effects", EffectsVolume);
     file.SetValue("audio", "music", MusicVolume);
     file.SetValue("display", "fullscreen", Fullscreen);
+    file.SetValue("hints", "seen", System.Linq.Enumerable.ToArray(Hints.Seen));
     file.Save(FilePath);
   }
 
