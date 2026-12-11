@@ -5,20 +5,20 @@ using System.Linq;
 
 public partial class LevelInfoContainer : PanelContainer
 {
-  private Label _name;
-  private Label _hint;
+  private Label _name = null!;
+  private Label _hint = null!;
   private string _mapHint = "";
-  private VBoxContainer _details;
-  private HFlowContainer _tags;
-  private VBoxContainer _units;
-  private VBoxContainer _rewards;
-  private Control _unitsLabel;
-  private Control _unitsPanel;
-  private Control _rewardsLabel;
-  private Control _rewardsPanel;
-  private Button _startLevelButton;
+  private VBoxContainer _details = null!;
+  private HFlowContainer _tags = null!;
+  private VBoxContainer _units = null!;
+  private VBoxContainer _rewards = null!;
+  private Control _unitsLabel = null!;
+  private Control _unitsPanel = null!;
+  private Control _rewardsLabel = null!;
+  private Control _rewardsPanel = null!;
+  private Button _startLevelButton = null!;
   private string _unitsSelectionScenePath = "res://scenes/units/unit_selection.tscn";
-  private LevelInfo _activeLevel;
+  private LevelInfo _activeLevel = null!;
 
   [Signal]
   public delegate void StartLevelPressedEventHandler(LevelInfo levelInfo);

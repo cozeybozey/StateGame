@@ -583,7 +583,7 @@ public partial class LevelEditor : PanelContainer
       foreach (Vector2I target in GetBrushCells((Vector2I)((Vector2)from).Lerp(cell, (float)i / steps).Round()))
       {
         if (draw)
-          Draw(target);
+          Paint(target);
         else
           Erase(target);
       }
@@ -613,7 +613,7 @@ public partial class LevelEditor : PanelContainer
   }
 
   // Cells where the brush does not fit the game's own placement rules stay as they are
-  private void Draw(Vector2I cell)
+  private void Paint(Vector2I cell)
   {
     Unit unit = _board.UnitsGrid[cell.X, cell.Y];
     Prop prop = _board.PropsGrid[cell.X, cell.Y];

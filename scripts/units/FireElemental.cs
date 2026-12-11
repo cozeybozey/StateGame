@@ -72,7 +72,7 @@ public partial class FireElemental : Unit
       if (!GlobalFunctions.CanSpawnProp(_fireInfo, target, unitsGrid, terrainGrid, propsGrid))
         continue;
 
-      Prop propInstance = GD.Load<PackedScene>(_fireInfo.ScenePath).Instantiate() as Prop;
+      Prop propInstance = GD.Load<PackedScene>(_fireInfo.ScenePath).Instantiate<Prop>();
       propInstance!.Initialize(_fireInfo, target);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);

@@ -22,7 +22,7 @@ public partial class Prop : GridEntity
     Armor = propInfo.Armor;
     Description = propInfo.Description;
     Rarity = propInfo.Rarity;
-    Damagable = propInfo.Damagable;
+    Damageable = propInfo.Damageable;
     Movable = propInfo.Movable;
     Blocking = propInfo.Blocking;
     Types = propInfo.Types;
@@ -36,7 +36,7 @@ public partial class Prop : GridEntity
 	public PropInfo GetInfo()
 	{
 		return new PropInfo(Id, DisplayName, Texture, ScenePath, OccupiedCells, MaxHealth, Health, 
-      Damage, Armor, Description, Rarity, Damagable, Movable, Blocking, StartPropInfo.BlocksSight, Types);
+      Damage, Armor, Description, Rarity, Damageable, Movable, Blocking, StartPropInfo.BlocksSight, Types);
 	}
 
   public PropInfo GetStartInfo()

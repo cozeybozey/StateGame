@@ -40,7 +40,7 @@ public partial class WaterElemental : Unit
       if (!GlobalFunctions.CanSpawnProp(_waterInfo, target, unitsGrid, terrainGrid, propsGrid))
         continue;
 
-      Prop propInstance = GD.Load<PackedScene>(_waterInfo.ScenePath).Instantiate() as Prop;
+      Prop propInstance = GD.Load<PackedScene>(_waterInfo.ScenePath).Instantiate<Prop>();
       propInstance!.Initialize(_waterInfo, target);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);

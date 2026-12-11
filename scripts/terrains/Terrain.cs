@@ -8,7 +8,7 @@ public partial class Terrain : GridEntity
 
   public void Initialize(TerrainInfo terrainInfo, Vector2I startCell, bool placed = false)
 	{
-    Damagable = false;
+    Damageable = false;
     Movable = false;
 
     Id = terrainInfo.Id;

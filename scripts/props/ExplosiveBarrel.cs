@@ -21,7 +21,7 @@ public partial class ExplosiveBarrel : Prop
           unit.ChangeHealth(-Damage, this);
 
         Prop prop = propsGrid[cell.X, cell.Y];
-        if (prop != null && prop != this && IsInstanceValid(prop) && prop.Damagable)
+        if (prop != null && prop != this && IsInstanceValid(prop) && prop.Damageable)
           prop.ChangeHealth(-Damage, this);
       }
     }

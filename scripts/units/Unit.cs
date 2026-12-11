@@ -17,24 +17,24 @@ public partial class Unit : GridEntity
   private Node2D? _telegraph = null;
   private Color _actionColor = Colors.White;
 
-  protected List<Unit> _units;
-  protected List<Unit> _removedUnits;
-  protected Unit[,] _unitsGrid;
-  protected Terrain[,] _terrainGrid;
-  protected Prop[,] _propsGrid;
-  protected List<Vector2I> _selectedTargets;
-  protected List<Vector2I> _activeUnitCells;
+  protected List<Unit> _units = null!;
+  protected List<Unit> _removedUnits = null!;
+  protected Unit[,] _unitsGrid = null!;
+  protected Terrain[,] _terrainGrid = null!;
+  protected Prop[,] _propsGrid = null!;
+  protected List<Vector2I> _selectedTargets = null!;
+  protected List<Vector2I> _activeUnitCells = null!;
 
-  protected OverlayLayer _activeUnitsLayer;
-  protected OverlayLayer _targetedCellsLayer;
+  protected OverlayLayer _activeUnitsLayer = null!;
+  protected OverlayLayer _targetedCellsLayer = null!;
 
-  private TextureProgressBar _actionBar;
+  private TextureProgressBar _actionBar = null!;
   protected override bool Idles => true;
   public int ActionProgress = 0;
 
   public void Initialize(UnitInfo unitInfo, bool side, Vector2I startCell, bool placed = false)
 	{
-    Damagable = true;
+    Damageable = true;
     Movable = true;
     Blocking = true;
 

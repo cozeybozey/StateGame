@@ -90,8 +90,8 @@ public partial class GridOverlay : ReferenceRect, IUnitDragSource
       // Place the unit in the new cell
       PackedScene scene = GD.Load<PackedScene>(dragPayload.Unit.ScenePath);
       Node instance = scene.Instantiate();
-      Unit unit = instance as Unit;
-			unit!.Initialize(dragPayload.Unit, !EditsEnemySide, targetCell, placed:true);
+      Unit unit = (Unit)instance;
+      unit.Initialize(dragPayload.Unit, !EditsEnemySide, targetCell, placed:true);
       _unitsNode.AddChild(instance);
       _currentUnitSlotsCount += dragPayload.Unit.OccupiedCells.Count;
       _unitsCounter.Text = $"{_currentUnitSlotsCount}/{MaxUnitSlots}";
@@ -163,8 +163,8 @@ public partial class GridOverlay : ReferenceRect, IUnitDragSource
         {
           PackedScene scene = GD.Load<PackedScene>(unitInfo.ScenePath);
           Node instance = scene.Instantiate();
-          Unit newUnit = instance as Unit;
-          newUnit!.Initialize(unitInfo, !EditsEnemySide, new Vector2I(x, y), placed: true);
+          Unit newUnit = (Unit)instance;
+          newUnit.Initialize(unitInfo, !EditsEnemySide, new Vector2I(x, y), placed: true);
           _unitsNode.AddChild(instance);
           _currentUnitSlotsCount += newUnit.GetOccupiedCells().Count;
           _unitsCounter.Text = $"{_currentUnitSlotsCount}/{MaxUnitSlots}";

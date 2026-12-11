@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public partial class UnitActivity : RefCounted
 {
-	public int DamageDealth { get; set; }
+	public int DamageDealt { get; set; }
 	public int DamageTaken { get; set; }
 	public int HealingDone { get; set; }
 	public int HealingReceived { get; set; }
@@ -14,7 +14,7 @@ public partial class UnitActivity : RefCounted
 		int healingDone,
 		int healingReceived)
 	{
-		DamageDealth = damageDealt;
+		DamageDealt = damageDealt;
 		DamageTaken = damageTaken;
 		HealingDone = healingDone;
 		HealingReceived = healingReceived;

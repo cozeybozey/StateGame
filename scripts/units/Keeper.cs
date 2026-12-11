@@ -34,7 +34,7 @@ public partial class Keeper : Unit
       Unit targetUnit = unitsGrid[target.X, target.Y];
       if (targetUnit != null)
         targetUnit.ChangeHealth(-Damage, this);
-      else if (propsGrid[target.X, target.Y] is Prop prop && prop.Damagable)
+      else if (propsGrid[target.X, target.Y] is Prop prop && prop.Damageable)
         prop.ChangeHealth(-Damage, this);
     }
   }

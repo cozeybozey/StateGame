@@ -6,31 +6,31 @@ using System.Text.RegularExpressions;
 
 public partial class MainMenu : Control
 {
-  private PanelContainer _mainMenuPanel;
-  private Button _optionsButton;
-  private Button _saveGameButton;
-  private Button _loadGameButton;
-  private Button _quitGameButton;
-  private Button _levelEditorButton;
-  private Button _closeButton;
+  private PanelContainer _mainMenuPanel = null!;
+  private Button _optionsButton = null!;
+  private Button _saveGameButton = null!;
+  private Button _loadGameButton = null!;
+  private Button _quitGameButton = null!;
+  private Button _levelEditorButton = null!;
+  private Button _closeButton = null!;
 
-  private PanelContainer _saveGamePanel;
-  private LineEdit _saveName;
-  private Button _confirmSaveButton;
-  private Button _cancelSaveButton;
+  private PanelContainer _saveGamePanel = null!;
+  private LineEdit _saveName = null!;
+  private Button _confirmSaveButton = null!;
+  private Button _cancelSaveButton = null!;
 
-  private PanelContainer _saveGamesPanel;
-  private VBoxContainer _saveGames;
-  private Label _saveGamesLabel;
-  private Button _cancelSaveGamesButton;
+  private PanelContainer _saveGamesPanel = null!;
+  private VBoxContainer _saveGames = null!;
+  private Label _saveGamesLabel = null!;
+  private Button _cancelSaveGamesButton = null!;
 
-  private ColorRect _dimmer;
-  private Control _startScreen;
-  private PanelContainer _settingsPanel;
+  private ColorRect _dimmer = null!;
+  private Control _startScreen = null!;
+  private PanelContainer _settingsPanel = null!;
   // Settings opened from the in-game menu return to it when closed
   private bool _settingsFromMenu;
-  private DecksHandler _decksHandler;
-  private World _world;
+  private DecksHandler _decksHandler = null!;
+  private World _world = null!;
 
   // Written into every save; raise it when the save format changes so loading can convert older saves
   private const int SaveVersion = 1;
@@ -122,7 +122,7 @@ public partial class MainMenu : Control
     column.AddChild(new Label { Text = "Build an army, place it well, and watch it fight", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
     column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 24) });
 
-    string latest = LatestSave();
+    string? latest = LatestSave();
     if (latest != null)
       AddStartButton(column, "Continue", true, () =>
       {
@@ -182,7 +182,7 @@ VBoxContainer column, string text, bool primary, Action onPressed)
   }
 
   // The save file written most recently, or null without saves
-  private static string LatestSave()
+  private static string? LatestSave()
   {
     using DirAccess dir = DirAccess.Open("user://");
     if (dir == null)
@@ -602,6 +602,8 @@ string name, float value, Action<float> set)
     string json = file.GetAsText();
     var saveData = Json.ParseString(json).AsGodotDictionary();
 
+    // Grid cells are null when empty, and a unit or prop that no longer exists leaves its cell empty
+
     // Load decks
     _decksHandler.Decks.Clear();
     var decksData = saveData["decks"].AsGodotDictionary();
@@ -616,7 +618,7 @@ string name, float value, Action<float> set)
         int x = unitData["x"].AsInt32();
         int y = unitData["y"].AsInt32();
         string id = unitData["id"].AsString();
-        _decksHandler.Decks[deckName][x, y] = GlobalConstants.FindUnit(id);
+        _decksHandler.Decks[deckName][x, y] = GlobalConstants.FindUnit(id)!;
       }
     }
 
@@ -666,7 +668,7 @@ string name, float value, Action<float> set)
           int y = unitData["y"].AsInt32();
           string id = unitData["id"].AsString();
           UnitInfo? unit = GlobalConstants.FindUnit(id);
-          grid[x, y] = unit != null && unitData.ContainsKey("upgraded") && unitData["upgraded"].AsBool() ? unit.Upgrade() : unit;
+          grid[x, y] = unit != null && unitData.ContainsKey("upgraded") && unitData["upgraded"].AsBool() ? unit.Upgrade() : unit!;
         }
         units.Add(grid);
       }
@@ -698,7 +700,7 @@ string name, float value, Action<float> set)
           int x = propData["x"].AsInt32();
           int y = propData["y"].AsInt32();
           string id = propData["id"].AsString();
-          grid[x, y] = GlobalConstants.FindProp(id);
+          grid[x, y] = GlobalConstants.FindProp(id)!;
         }
         props.Add(grid);
       }

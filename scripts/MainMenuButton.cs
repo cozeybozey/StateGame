@@ -3,7 +3,7 @@ using System;
 
 public partial class MainMenuButton : Button
 {
-  private PanelContainer _mainMenu;
+  private PanelContainer _mainMenu = null!;
 
   // Called when the node enters the scene tree for the first time.
   public override void _Ready()

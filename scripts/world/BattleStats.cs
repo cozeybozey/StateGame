@@ -36,7 +36,7 @@ public partial class BattleStats : PanelContainer
     column.MoveChild(_summary, GetNode("VBoxContainer/Header").GetIndex() + 1);
 
     GlobalSignals signals = GetNode<GlobalSignals>("/root/GlobalSignals");
-    signals.DamageDealt += (entity, amount) => Record(entity, a => a.DamageDealth += amount);
+    signals.DamageDealt += (entity, amount) => Record(entity, a => a.DamageDealt += amount);
     signals.DamageTaken += (entity, amount) => Record(entity, a => a.DamageTaken += amount);
     signals.HealingDone += (entity, amount) => Record(entity, a => a.HealingDone += amount);
     signals.HealingReceived += (entity, amount) => Record(entity, a => a.HealingReceived += amount);
@@ -60,7 +60,7 @@ public partial class BattleStats : PanelContainer
 
   public void ShowStats()
   {
-    Fill(_lists[0], a => a.DamageDealth);
+    Fill(_lists[0], a => a.DamageDealt);
     Fill(_lists[1], a => a.DamageTaken);
     Fill(_lists[2], a => a.HealingDone);
     foreach (string line in FightLog.Lines.DefaultIfEmpty("Nothing happened."))
@@ -76,8 +76,8 @@ public partial class BattleStats : PanelContainer
     string text = $"The fight lasted {FightLog.Turn} turns. You started with {FightLog.PlayerStart} units and the enemy with {FightLog.EnemyStart}. "
       + $"Your units were defeated {Times(FightLog.PlayerDeaths)}, the enemy's {Times(FightLog.EnemyDeaths)}.";
     List<KeyValuePair<Unit, UnitActivity>> mine = _activity.Where(e => e.Key.Side).ToList();
-    if (mine.Count > 0 && mine.MaxBy(e => e.Value.DamageDealth) is { Value.DamageDealth: > 0 } best)
-      text += $" Your {best.Key.DisplayName} dealt the most damage: {best.Value.DamageDealth}.";
+    if (mine.Count > 0 && mine.MaxBy(e => e.Value.DamageDealt) is { Value.DamageDealt: > 0 } best)
+      text += $" Your {best.Key.DisplayName} dealt the most damage: {best.Value.DamageDealt}.";
     if (mine.Count > 0 && mine.MaxBy(e => e.Value.HealingDone) is { Value.HealingDone: > 0 } healer)
       text += $" Your {healer.Key.DisplayName} healed the most: {healer.Value.HealingDone}.";
     return text;

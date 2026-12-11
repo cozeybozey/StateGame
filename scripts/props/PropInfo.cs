@@ -14,7 +14,7 @@ public partial class PropInfo : RefCounted
   public int Armor { get; set; }
   public string Description { get; set; }
 	public string Rarity { get; set; }
-	public bool Damagable { get; set; }
+	public bool Damageable { get; set; }
 	public bool Movable { get; set; }
 	public bool Blocking { get; set; }
 	// Hides the units behind it
@@ -33,7 +33,7 @@ public partial class PropInfo : RefCounted
     int armor,
     string description,
 		string rarity,
-		bool damagable,
+		bool damageable,
 		bool movable,
 		bool blocking,
 		bool blocksSight,
@@ -51,7 +51,7 @@ public partial class PropInfo : RefCounted
     Armor = armor;
     Description = description;
     Rarity = rarity;
-		Damagable = damagable;
+		Damageable = damageable;
 		Movable = movable;
 		Blocking = blocking;
 		BlocksSight = blocksSight;

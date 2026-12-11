@@ -24,7 +24,7 @@ public partial class GridEntity : Node2D
   public int Cost { get; set; }
   public int Stage { get; set; }
   public bool Movable { get; set; }
-  public bool Damagable { get; set; }
+  public bool Damageable { get; set; }
   public bool Blocking { get; set; }
   public bool Side = true; // true for player, false for enemy
 
@@ -60,7 +60,7 @@ public partial class GridEntity : Node2D
     LayoutBars();
     _healthBar.MaxValue = MaxHealth;
     UpdateHealthBar();
-    if (!Damagable)
+    if (!Damageable)
       _healthBar.Hide();
     OccupiedMainCell = StartCell;
     Vector2I cellDimensions = GlobalFunctions.CellsToDimensions(OccupiedCells);
@@ -87,7 +87,7 @@ public partial class GridEntity : Node2D
     AdvanceMove((float)delta);
     AdvanceIdle((float)delta);
 
-    if (Damagable)
+    if (Damageable)
     {
       if (_affected)
       {
@@ -156,7 +156,7 @@ public partial class GridEntity : Node2D
   // The health bar runs along the top row of the entity's cells, so it never floats next to an L shape
   public virtual void LayoutBars()
   {
-    if (!Damagable)
+    if (!Damageable)
       return;
 
     PlaceBar(_healthBar, bottom: false);
@@ -240,7 +240,7 @@ public partial class GridEntity : Node2D
   protected virtual void UpdateHealthBar()
   {
     _healthBar.Value = Health;
-    _healthBar.Visible = Damagable && !_dead && Health < MaxHealth;
+    _healthBar.Visible = Damageable && !_dead && Health < MaxHealth;
   }
 
   public virtual void Die()
@@ -269,7 +269,7 @@ public partial class GridEntity : Node2D
 
   public virtual int ChangeHealth(int amount, GridEntity? unit)
   {
-    if (_dead || !Damagable)
+    if (_dead || !Damageable)
       return 0;
 
     string displayedText = "";
@@ -388,7 +388,7 @@ public partial class GridEntity : Node2D
 
   public virtual void ChangeMaxHealth(int amount)
   {
-    if (_dead || !Damagable)
+    if (_dead || !Damageable)
       return;
 
     MaxHealth += amount;
@@ -401,7 +401,7 @@ public partial class GridEntity : Node2D
 
   public virtual void ChangeArmor(int amount)
   {
-    if (_dead || !Damagable)
+    if (_dead || !Damageable)
       return;
 
     Armor += amount;

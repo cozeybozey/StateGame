@@ -12,7 +12,7 @@ public partial class PropsInfoGui : VBoxContainer
   private Label _health = null!;
   private Label _damage = null!;
   private Label _armor = null!;
-  private Label _damagable = null!;
+  private Label _damageable = null!;
   private Label _movable = null!;
   private Label _blocking = null!;
   private Label _description = null!;
@@ -29,7 +29,7 @@ public partial class PropsInfoGui : VBoxContainer
     _health = GetNode<Label>("Info/Stats/Health/Value");
     _damage = GetNode<Label>("Info/Stats/Damage/Value");
     _armor = GetNode<Label>("Info/Stats/Armor/Value");
-    _damagable = GetNode<Label>("Info/Stats/Damagable/Value");
+    _damageable = GetNode<Label>("Info/Stats/Damageable/Value");
     _movable = GetNode<Label>("Info/Stats/Movable/Value");
     _blocking = GetNode<Label>("Info/Stats/Blocking/Value");
     _description = GetNode<Label>("Info/Description/Value");
@@ -51,7 +51,7 @@ public partial class PropsInfoGui : VBoxContainer
     _health.Text = propInfo.Health.ToString() + '/' + propInfo.MaxHealth.ToString();
     _damage.Text = propInfo.Damage.ToString();
     _armor.Text = propInfo.Armor.ToString();
-    _damagable.Text = propInfo.Damagable ? "Yes" : "No";
+    _damageable.Text = propInfo.Damageable ? "Yes" : "No";
     _movable.Text = propInfo.Movable ? "Yes" : "No";
     _blocking.Text = propInfo.Blocking ? "Yes" : "No";
     _description.Text = propInfo.Description.ToString();

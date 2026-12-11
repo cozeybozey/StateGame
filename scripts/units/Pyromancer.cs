@@ -48,7 +48,7 @@ public partial class Pyromancer : Unit
       if (!GlobalFunctions.CanSpawnProp(_wildFireInfo, target, unitsGrid, terrainGrid, propsGrid))
         continue;
 
-      Prop propInstance = GD.Load<PackedScene>(_wildFireInfo.ScenePath).Instantiate() as Prop;
+      Prop propInstance = GD.Load<PackedScene>(_wildFireInfo.ScenePath).Instantiate<Prop>();
       propInstance!.Initialize(_wildFireInfo, target);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);

@@ -27,7 +27,7 @@ public partial class WildFire : Prop
       if (!GlobalFunctions.CanSpawnProp(GetInfo(), targetLocation, unitsGrid, terrainGrid, propsGrid))
         continue;
 
-      Prop propInstance = GD.Load<PackedScene>(ScenePath).Instantiate() as Prop;
+      Prop propInstance = GD.Load<PackedScene>(ScenePath).Instantiate<Prop>();
       propInstance!.Initialize(GetInfo(), targetLocation);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);

@@ -672,16 +672,16 @@ theme_type_variation = &"ValueLabel"
 text = ""
 horizontal_alignment = 2
 
-[node name="Damagable" type="HBoxContainer" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats"]
+[node name="Damageable" type="HBoxContainer" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats"]
 layout_mode = 2
 
-[node name="Text" type="Label" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats/Damagable"]
+[node name="Text" type="Label" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats/Damageable"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Damageable"
 size_flags_horizontal = 3
 
-[node name="Value" type="Label" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats/Damagable"]
+[node name="Value" type="Label" parent="CanvasLayer/SelectionUi/HBoxContainer/InfoContainer/Content/Scroll/VBoxContainer/PropsInfoContainer/Info/Stats/Damageable"]
 layout_mode = 2
 theme_type_variation = &"ValueLabel"
 text = ""

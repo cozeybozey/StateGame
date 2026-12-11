@@ -112,7 +112,7 @@ public class LevelGenerator
   {
     PropInfo[,] props = new PropInfo[GlobalConstants.GridSize.X, GlobalConstants.GridSize.Y];
     List<string> movableProps = ["bush", "vase", "broken_turret", "dark_bush", "demonic_vase"];
-    List<string> damagableProps = ["rock", "white_statue", "rock", "gravestone", "statue"];
+    List<string> damageableProps = ["rock", "white_statue", "rock", "gravestone", "statue"];
     List<string> specialProps1 = ["fire", "fire", "fire", "fire", "fire"];
     List<string> specialProps2 = ["wild_fire", "wild_fire", "wild_fire", "wild_fire", "wild_fire"];
 
@@ -166,9 +166,9 @@ public class LevelGenerator
       PlaceBlocking(cell.X, cell.Y);
     }
 
-    // Damagable prop
+    // Damageable prop
     int bushCount = _rng.Next(0, 4);
-    propInfo = GlobalConstants.PropsData[damagableProps[levelSection]];
+    propInfo = GlobalConstants.PropsData[damageableProps[levelSection]];
     for (int i = 0; i < bushCount; i++)
     {
       List<Vector2I> candidates = new();

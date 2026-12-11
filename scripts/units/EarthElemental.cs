@@ -44,7 +44,7 @@ public partial class EarthElemental : Unit
         if (!GlobalFunctions.CanSpawnProp(_rockInfo, cell, unitsGrid, terrainGrid, propsGrid))
           continue;
 
-        Prop propInstance = GD.Load<PackedScene>(_rockInfo.ScenePath).Instantiate() as Prop;
+        Prop propInstance = GD.Load<PackedScene>(_rockInfo.ScenePath).Instantiate<Prop>();
         propInstance!.Initialize(_rockInfo, cell);
         _propsNode.AddChild(propInstance);
         propInstance.SpawnFloatingText("Created", Colors.Green);

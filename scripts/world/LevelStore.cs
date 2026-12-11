@@ -81,7 +81,7 @@ public class LevelStore
     };
     foreach (Dictionary unit in data["units"].AsGodotArray())
     {
-      if (GlobalConstants.UnitsData.TryGetValue(unit["name"].AsString(), out UnitInfo unitInfo))
+      if (GlobalConstants.UnitsData.TryGetValue(unit["name"].AsString(), out UnitInfo? unitInfo))
         level.Units[unit["x"].AsInt32(), unit["y"].AsInt32()] = unit.ContainsKey("upgraded") && unit["upgraded"].AsBool() ? unitInfo.Upgrade() : unitInfo;
     }
     if (data.ContainsKey("rules"))
@@ -142,7 +142,7 @@ public class LevelStore
       return;
     foreach (KeyValuePair<Variant, Variant> kind in (Dictionary)data[field])
     {
-      if (!kinds.TryGetValue(kind.Key.AsString(), out T info))
+      if (!kinds.TryGetValue(kind.Key.AsString(), out T? info))
         continue;
       foreach (Array cell in kind.Value.AsGodotArray())
         grid[cell[0].AsInt32(), cell[1].AsInt32()] = info;

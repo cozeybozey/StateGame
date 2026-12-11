@@ -46,11 +46,11 @@ public static class GameData
       // Link unit info score placement function to unit specific class function using reflection
       string fileName = scenePath.GetFile().GetBaseName();
       string className = ToPascalCase(fileName);
-      Type type = Type.GetType(className);
+      Type? type = Type.GetType(className);
       if (type == null) continue;
       var method = type.GetMethod("ScorePlacement", BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy);
       if (method == null) continue;
-      GlobalConstants.UnitsData[unitId].ScorePlacement = (pos, unitInfo, unitsGrid, terrainGrid, propsGrid) => (int)method.Invoke(null, new object[] { pos, unitInfo, unitsGrid, terrainGrid, propsGrid });
+      GlobalConstants.UnitsData[unitId].ScorePlacement = (pos, unitInfo, unitsGrid, terrainGrid, propsGrid) => (int)method.Invoke(null, new object[] { pos, unitInfo, unitsGrid, terrainGrid, propsGrid })!;
     }
   }
 
@@ -104,7 +104,7 @@ public static class GameData
       int armor = (int)propData["armor"];
       string description = (string)propData["description"];
       string rarity = (string)propData["rarity"];
-      bool damagable = (bool)propData["damagable"];
+      bool damageable = (bool)propData["damageable"];
       bool movable = (bool)propData["movable"];
       bool blocking = (bool)propData["blocking"];
       bool blocksSight = propData.ContainsKey("blocks_sight") && (bool)propData["blocks_sight"];
@@ -113,7 +113,7 @@ public static class GameData
       List<Vector2I> occupiedCells = ParseCells(propData);
 
       GlobalConstants.PropsData[propsId] = new PropInfo(propsId, displayName, texture, scenePath,
-        occupiedCells, health, health, damage, armor, description, rarity, damagable, movable, blocking, blocksSight, types);
+        occupiedCells, health, health, damage, armor, description, rarity, damageable, movable, blocking, blocksSight, types);
     }
   }
 

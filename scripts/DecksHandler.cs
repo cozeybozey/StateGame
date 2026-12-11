@@ -11,33 +11,33 @@ public partial class DecksHandler : PanelContainer
   public List<UnitInfo> AvailableUnits = new List<UnitInfo>();
   public Dictionary<string, int> AmountPerUnit = new Dictionary<string, int>();
 
-  private string _selectedDeck;
+  private string _selectedDeck = null!;
   private string _unitsSelectionScenePath = "res://scenes/units/unit_selection.tscn";
   private bool _processUnitChanges = true;
 
-  private GlobalSignals _globalSignals;
-  private GridOverlay _gridOverlay;
+  private GlobalSignals _globalSignals = null!;
+  private GridOverlay _gridOverlay = null!;
 
   // Decks container
-  private VBoxContainer _decksContainer;
-  private Button _createDeckButton;
-  private VBoxContainer _decksList;
-  private Label _emptyHint;
-  private AcceptDialog _popup;
-  private LineEdit _nameInput;
+  private VBoxContainer _decksContainer = null!;
+  private Button _createDeckButton = null!;
+  private VBoxContainer _decksList = null!;
+  private Label _emptyHint = null!;
+  private AcceptDialog _popup = null!;
+  private LineEdit _nameInput = null!;
 
   // Units container
-  private VBoxContainer _unitsSelectionContainer;
-  private VBoxContainer _unitsList;
-  private Button _changeDeckButton;
+  private VBoxContainer _unitsSelectionContainer = null!;
+  private VBoxContainer _unitsList = null!;
+  private Button _changeDeckButton = null!;
 
   // Filters above the unit list
-  private LineEdit _search;
-  private OptionButton _typeFilter;
-  private OptionButton _rarityFilter;
-  private OptionButton _slotsFilter;
-  private OptionButton _sort;
-  private CheckBox _hidePlaced;
+  private LineEdit _search = null!;
+  private OptionButton _typeFilter = null!;
+  private OptionButton _rarityFilter = null!;
+  private OptionButton _slotsFilter = null!;
+  private OptionButton _sort = null!;
+  private CheckBox _hidePlaced = null!;
   private static readonly string[] Rarities = ["common", "rare", "epic", "legendary"];
 
   public override void _Ready()
@@ -224,7 +224,7 @@ public partial class DecksHandler : PanelContainer
       foreach (string unitId in _amountInDeckPerUnit.Keys)
       {
         UnitInfo unitInfo = GlobalConstants.UnitsData[unitId];
-        UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate() as UnitGui;
+        UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate<UnitGui>();
         unitGui!.Info = unitInfo;
 
         if (_amountInDeckPerUnit.ContainsKey(unitId))
@@ -240,7 +240,7 @@ public partial class DecksHandler : PanelContainer
     {
       foreach (UnitInfo availableUnit in AvailableUnits)
       {
-        UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate() as UnitGui;
+        UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate<UnitGui>();
         unitGui!.Info = availableUnit;
 
         unitGui.Amount = AmountPerUnit[availableUnit.Id];
@@ -269,7 +269,7 @@ public partial class DecksHandler : PanelContainer
     foreach (UnitInfo unitInfo in units)
     {
       // Add initial turrent selection unit
-      UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate() as UnitGui;
+      UnitGui unitGui = GD.Load<PackedScene>(_unitsSelectionScenePath).Instantiate<UnitGui>();
       unitGui!.Info = unitInfo;
       unitGui.Amount = 0;
       _unitsList.AddChild(unitGui);

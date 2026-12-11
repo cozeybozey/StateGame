@@ -258,7 +258,7 @@ public static class LevelRules
     }
     if (Has("fortified"))
     {
-      foreach (Prop prop in board.Props.Where(p => !p.Side && p.Damagable))
+      foreach (Prop prop in board.Props.Where(p => !p.Side && p.Damageable))
         prop.ChangeMaxHealth(prop.MaxHealth);
     }
   }

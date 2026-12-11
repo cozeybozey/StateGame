@@ -44,7 +44,7 @@ public partial class Shaman : Unit
       if (!GlobalFunctions.CanSpawnProp(totemInfo, target, unitsGrid, terrainGrid, propsGrid))
         continue;
 
-      Prop propInstance = GD.Load<PackedScene>(totemInfo.ScenePath).Instantiate() as Prop;
+      Prop propInstance = GD.Load<PackedScene>(totemInfo.ScenePath).Instantiate<Prop>();
       propInstance!.Initialize(totemInfo, target);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);
