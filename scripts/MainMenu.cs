@@ -135,6 +135,11 @@ public partial class MainMenu : Control
     AddStartButton(column, "Quit", false, OnQuitGameButtonPressed);
 
     // Under the dimmer and the menus, so loading and settings open dimmed on top of it
+    Label version = new() { Text = "v" + ProjectSettings.GetSetting("application/config/version").AsString(), ThemeTypeVariation = "MutedLabel" };
+    version.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight, LayoutPresetMode.KeepSize, 12);
+    version.GrowHorizontal = GrowDirection.Begin;
+    version.GrowVertical = GrowDirection.Begin;
+    _startScreen.AddChild(version);
     AddChild(_startScreen);
     MoveChild(_startScreen, _dimmer.GetIndex());
   }
