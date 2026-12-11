@@ -267,6 +267,7 @@ public partial class World : Node2D
   private void OpenMap()
   {
     Sfx.Play(Sound.Map, -6);
+    Music.Play("map");
     Map.Open();
     _decksHandler.Hide();
     _levelInfo.Show();
@@ -275,6 +276,8 @@ public partial class World : Node2D
   private void CloseMap()
   {
     Map.Close();
+    if (!_inLevel)
+      Music.Play("hub");
     _decksHandler.Show();
     _levelInfo.Hide();
   }
@@ -926,8 +929,11 @@ public partial class World : Node2D
 
   private void EnterLevel(LevelInfo level)
   {
-    CloseMap();
+    Map.Close();
+    _decksHandler.Show();
+    _levelInfo.Hide();
     _activeLevel = level;
+    Music.Play(level.Id == WorldGenerator.KeeperId ? "keeper" : level.Boss ? "boss" : Music.SectionTracks[Math.Clamp(level.LevelSection, 0, Music.SectionTracks.Length - 1)]);
     _gauntletIndex = 0;
     if (level.Tournament)
       ChooseRoundDeck();
@@ -1019,6 +1025,7 @@ public partial class World : Node2D
   private void LeaveLevel(bool keepPlacement = false)
   {
     _inLevel = false;
+    Music.Play("hub");
     _battle.Stop();
     _board.Clear();
     _combatFx.ClearAll();

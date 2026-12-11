@@ -73,6 +73,8 @@ public partial class MainMenu : Control
 
     Settings.Load();
     Sfx.Init(GetTree());
+    Music.Init(GetTree());
+    Music.Play("hub");
     _optionsButton.Disabled = false;
     _optionsButton.TooltipText = "";
     BuildStartScreen();
@@ -147,6 +149,7 @@ public partial class MainMenu : Control
 
     rows.AddChild(VolumeRow("Master volume", Settings.MasterVolume, value => Settings.MasterVolume = value));
     rows.AddChild(VolumeRow("Sound effects", Settings.EffectsVolume, value => Settings.EffectsVolume = value));
+    rows.AddChild(VolumeRow("Music", Settings.MusicVolume, value => Settings.MusicVolume = value));
 
     CheckBox fullscreen = new() { Text = "Fullscreen", ButtonPressed = Settings.Fullscreen };
     fullscreen.Toggled += on =>
