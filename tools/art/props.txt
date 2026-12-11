@@ -425,3 +425,79 @@ GgGgwggGgggwgG
 ..dmmdmmmmmMd
 ..dmmmmmMmmmd
 ..DDDDDDDDDDD
+
+= sap_pool props 1 1
+.
+.
+.
+.
+.
+....aaaaaa
+..aaoaaaaaaa
+.aaoOaaaaoaaa
+.aaaaaaaoOaaaa
+aaoaaaaaaaaaaa
+.aaaaoaaaaaaa
+..aaaOaaaaaa
+....aaaaaa
+@ a=c98a2e o=f0c060 O=8a5a14
+
+= sun_altar props 1 1
+......y
+...y..y..y
+....yyyyy
+..yyyaaayyy
+....yyyyy
+...y..y..y
+......y
+...wwwwwwww
+...WttttttW
+....wtttw
+....wtttw
+....wtttw
+...wwwwwwww
+..WWWWWWWWWW
+@ a=fff2b0
+
+= conveyor_belt props 1 1
+.
+.
+.
+.
+DDDDDDDDDDDDDDDD
+dmmdmmdmmdmmdmmd
+mmydmmydmmydmmyd
+dmmdmmdmmdmmdmmd
+DDDDDDDDDDDDDDDD
+.MdM.....MdM
+.
+
+= open_grave props 1 1
+.
+.
+..HHHHHHHHHH
+..HbbbbbbbbH
+.HbkkkkkkkkbH
+.HbkkkkkkkkbH
+.HbkkkwkkkkbH
+.HbkkkwwkkkbH
+.HbkkkkkkkkbH
+.HbkkkkkkkkbH
+..HbbbbbbbbH
+..HHHHHHHHHH
+@ k=1c1622
+
+= demon_idol props 1 1
+...r........r
+...rr......rr
+....rRRRRRRr
+....RrrrrrrR
+....RryrryrR
+....RrrrrrrR
+.....RrkkrR
+....RRrrrrRR
+...RrrRrrRrrR
+....RrrrrrrR
+....RRrrrrRR
+...dddddddddd
+..DDDDDDDDDDDD
