@@ -325,7 +325,7 @@ public partial class Unit : GridEntity
     fx?.ShowStrike(this, _selectedTargets, _actionColor, _unitsGrid, burst: HitsPerAttack > 1);
     PlayLunge(_selectedTargets);
     if (_attacksObstacle || targetUnits.Any(u => u.Side != Side))
-      Sfx.Play(Sound.Attack, -8);
+      Sfx.Play(AttackSounds.GetValueOrDefault(Id, Sound.Attack), -8);
     else
       Sfx.Play(Sound.Cast, -8);
 
@@ -618,11 +618,21 @@ public partial class Unit : GridEntity
     _globalSignals.EmitSignal(GlobalSignals.SignalName.SideChanged, this);
   }
 
+  // How a unit's attack sounds when it is not a plain melee strike
+  private static readonly Dictionary<string, Sound> AttackSounds = new()
+  {
+    ["archer"] = Sound.Arrow, ["sniper"] = Sound.Arrow, ["cherub"] = Sound.Arrow,
+    ["laser"] = Sound.Laser, ["turret"] = Sound.Laser, ["golden_turret"] = Sound.Laser, ["drone"] = Sound.Laser,
+    ["bomber"] = Sound.Explosion, ["cluster"] = Sound.Explosion, ["apocalypse"] = Sound.Explosion, ["nuke"] = Sound.Explosion,
+    ["fire_elemental"] = Sound.Fire, ["pyromancer"] = Sound.Fire, ["fire_enthusiast"] = Sound.Fire, ["hellhound"] = Sound.Fire,
+    ["imp"] = Sound.Fire, ["archdemon"] = Sound.Fire, ["lucifer"] = Sound.Fire,
+  };
+
   public void Stun()
   {
     Stunned = true;
     SpawnFloatingText("Stunned", Colors.Red);
-    PlayBuffSound(false);
+    Sfx.Play(Sound.Stun, -8);
     CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Stun);
   }
 

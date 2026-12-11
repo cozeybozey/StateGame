@@ -69,7 +69,10 @@ public partial class GridEntity : Node2D
 
     _globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntitySpawned, this, !_placed);
     if (!_placed && this is Unit)
+    {
       CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Summon);
+      Sfx.Play(Sound.Summon, -8);
+    }
 
     Start();
   }

@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat }
+public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat, Arrow, Laser, Explosion, Fire, Summon, Stun }
 
 // Short sound effects made from simple waves when the game starts, so the project needs no audio files
 public static class Sfx
@@ -55,7 +55,7 @@ public static class Sfx
     free.Stream = _streams[sound];
     free.VolumeDb = volumeDb;
     // A little pitch variety keeps repeated hits from sounding mechanical
-    free.PitchScale = sound is Sound.Hit or Sound.Attack or Sound.Cast or Sound.Move or Sound.Click or Sound.Place ? 0.92f + (float)_rng.NextDouble() * 0.16f : 1f;
+    free.PitchScale = sound is Sound.Hit or Sound.Attack or Sound.Arrow or Sound.Laser or Sound.Fire or Sound.Cast or Sound.Move or Sound.Click or Sound.Place ? 0.92f + (float)_rng.NextDouble() * 0.16f : 1f;
     free.Play();
   }
 
@@ -128,6 +128,31 @@ public static class Sfx
         foreach (float note in new[] { 392f, 330f, 262f })
           Tone(samples, 0.17f, note, note, Wave.Triangle, 0.5f, 5);
         Tone(samples, 0.5f, 196, 185, Wave.Triangle, 0.5f, 3);
+        break;
+      case Sound.Arrow:
+        // A quick whistle, then the thud
+        Tone(samples, 0.07f, 1800, 900, Wave.Sine, 0.3f, 10);
+        Tone(samples, 0.04f, 160, 110, Wave.Noise, 0.4f, 40);
+        break;
+      case Sound.Laser:
+        Tone(samples, 0.13f, 1500, 380, Wave.Square, 0.2f, 14);
+        break;
+      case Sound.Explosion:
+        Tone(samples, 0.42f, 110, 35, Wave.Noise, 0.75f, 7);
+        break;
+      case Sound.Fire:
+        // A breathy whoosh that rises and settles
+        Tone(samples, 0.08f, 200, 420, Wave.Noise, 0.35f, 4);
+        Tone(samples, 0.16f, 420, 160, Wave.Noise, 0.35f, 12);
+        break;
+      case Sound.Summon:
+        foreach (float note in new[] { 392f, 523f, 784f })
+          Tone(samples, 0.06f, note, note * 1.02f, Wave.Sine, 0.4f, 10);
+        break;
+      case Sound.Stun:
+        // A ringing bonk
+        Tone(samples, 0.05f, 300, 200, Wave.Noise, 0.45f, 30);
+        Tone(samples, 0.3f, 1320, 1240, Wave.Sine, 0.3f, 10);
         break;
     }
 
