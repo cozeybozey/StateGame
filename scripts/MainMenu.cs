@@ -72,6 +72,9 @@ public partial class MainMenu : Control
     MouseFilter = MouseFilterEnum.Ignore;
 
     Settings.Load();
+    // The project keeps its working name so saves stay in the same folder; players see the game's name
+    if (DisplayServer.GetName() != "headless")
+      DisplayServer.WindowSetTitle(GameTitle);
     Sfx.Init(GetTree());
     Music.Init(GetTree());
     Music.Play("hub");
@@ -81,18 +84,23 @@ public partial class MainMenu : Control
     BuildSettingsPanel();
   }
 
+  public const string GameTitle = "Pentarch";
+
   // Shown when the game launches, over the freshly made world
   private void BuildStartScreen()
   {
     _startScreen = new ColorRect { Color = GamePalette.Background, MouseFilter = MouseFilterEnum.Stop };
     _startScreen.SetAnchorsPreset(LayoutPreset.FullRect);
+    StartScreenArt art = new();
+    art.SetAnchorsPreset(LayoutPreset.FullRect);
+    _startScreen.AddChild(art);
 
     VBoxContainer column = new() { Alignment = BoxContainer.AlignmentMode.Center };
     column.SetAnchorsPreset(LayoutPreset.FullRect);
     column.AddThemeConstantOverride("separation", 10);
     _startScreen.AddChild(column);
 
-    Label title = new() { Text = "State Game", ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center };
+    Label title = new() { Text = GameTitle, ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center };
     title.AddThemeFontSizeOverride("font_size", 56);
     column.AddChild(title);
     column.AddChild(new Label { Text = "Build an army, place it well, and watch it fight", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
@@ -105,7 +113,7 @@ public partial class MainMenu : Control
         LoadGame("user://" + latest);
         _startScreen.Hide();
       }).TooltipText = latest.Replace(".json", "");
-    AddStartButton(column, "New game", latest == null, () => _startScreen.Hide());
+    AddStartButton(column, "New game", latest == null, () => ShowIntro(column));
     AddStartButton(column, "Load game", false, OnLoadGameButtonPressed);
     AddStartButton(column, "Settings", false, () => ShowSettings(fromMenu: false));
     AddStartButton(column, "Quit", false, OnQuitGameButtonPressed);
@@ -115,7 +123,40 @@ public partial class MainMenu : Control
     MoveChild(_startScreen, _dimmer.GetIndex());
   }
 
-  private static Button AddStartButton(VBoxContainer column, string text, bool primary, Action onPressed)
+  // A few lines on the world before a new game begins
+  private void ShowIntro(Control menu)
+  {
+    menu.Hide();
+    PanelContainer panel = new() { CustomMinimumSize = new Vector2(560, 0) };
+    panel.SetAnchorsPreset(LayoutPreset.Center);
+    panel.GrowHorizontal = GrowDirection.Both;
+    panel.GrowVertical = GrowDirection.Both;
+    VBoxContainer rows = new();
+    rows.AddThemeConstantOverride("separation", 14);
+    panel.AddChild(rows);
+    rows.AddChild(new Label { Text = GameTitle, ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center });
+    foreach (string paragraph in new[]
+    {
+      "The world is split into five realms: Earth, Heaven, the Future, the Graveyard and Hell. Lately the ground has been shaking, and their armies clash wherever the realms meet.",
+      "At the centre lies the hub, where the Keeper has watched over the realms for longer than anyone remembers. The Keeper asks you to find out what is causing the disturbance.",
+      "Gather units, build decks and place your army on the board. Once a fight starts you only watch: where you put each unit decides the battle.",
+    })
+      rows.AddChild(new Label { Text = paragraph, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(520, 0) });
+    Button begin = UiHelpers.MakeButton("Begin", primary: true);
+    begin.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+    begin.CustomMinimumSize = new Vector2(200, 42);
+    begin.Pressed += () =>
+    {
+      _startScreen.Hide();
+      panel.QueueFree();
+      menu.Show();
+    };
+    rows.AddChild(begin);
+    _startScreen.AddChild(panel);
+  }
+
+  private static Button AddStartButton(
+VBoxContainer column, string text, bool primary, Action onPressed)
   {
     Button button = UiHelpers.MakeButton(text, primary);
     button.CustomMinimumSize = new Vector2(240, 42);
