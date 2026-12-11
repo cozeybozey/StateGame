@@ -9,7 +9,8 @@ public partial class Charger : Unit
   public override int ChangeHealth(int amount, GridEntity? unit)
   {
     int effectiveAmount = base.ChangeHealth(amount, unit);
-    _damageTaken += effectiveAmount;
+    if (amount < 0)
+      _damageTaken += effectiveAmount;
     if (_damageTaken >= 15)
     {
       _damageTaken = 0;

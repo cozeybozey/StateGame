@@ -52,7 +52,7 @@ public partial class Mover : Unit
     foreach (Vector2I cell in targets)
     {
       Unit unit = unitsGrid[cell.X, cell.Y];
-      if (unit == null || unit == this)
+      if (unit == null || unit == this || unit.Side != Side)
         continue;
       if (buffed.Contains(unit))
         continue;

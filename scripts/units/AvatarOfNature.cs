@@ -11,8 +11,9 @@ public partial class AvatarOfNature : Unit
     List<Unit> targetedUnits = new List<Unit>();
     List<Prop> countedProps = new List<Prop>();
     
-    // Determine number of nature props
-    int numNatureProps = 0;
+
+    // One target, and one more for each nature prop
+    int maxTargets = 1;
     for (int x = 0; x < GlobalConstants.GridSize.X; x++)
     {
       for (int y = 0; y < GlobalConstants.GridSize.Y; y++)
@@ -21,7 +22,7 @@ public partial class AvatarOfNature : Unit
         Prop prop = propsGrid[x, y];
         if (prop != null && prop.Types.Contains("nature") && !countedProps.Contains(prop))
         {
-          numNatureProps++;
+          maxTargets++;
           countedProps.Add(prop);
         }
       }
@@ -38,7 +39,7 @@ public partial class AvatarOfNature : Unit
           {
             targets.Add(new Vector2I(x, y));
             targetedUnits.Add(unit);
-            if (targetedUnits.Count >= numNatureProps)
+            if (targetedUnits.Count >= maxTargets)
               return targets;
           }
         }
@@ -55,7 +56,7 @@ public partial class AvatarOfNature : Unit
           {
             targets.Add(new Vector2I(x, y));
             targetedUnits.Add(unit);
-            if (targetedUnits.Count >= numNatureProps)
+            if (targetedUnits.Count >= maxTargets)
               return targets;
           }
         }
