@@ -1235,7 +1235,8 @@ public partial class World : Node2D
     if (_activeLevel.Id == WorldGenerator.KeeperId)
     {
       Quests.KeeperBeaten = true;
-      _popup.ShowMessage("The Keeper falls, and the disturbance ends with them. The world is saved!\nThanks for playing the demo!", ("Okay", () => LeaveLevel()));
+      LeaveLevel();
+      EndingScreen.Open(_popup.GetParent().GetParent(), () => { });
       return;
     }
 
