@@ -32,6 +32,9 @@ public partial class MainMenu : Control
   private DecksHandler _decksHandler;
   private World _world;
 
+  // Whether any menu covers the game, so game shortcuts wait
+  public bool IsOpen => _startScreen.Visible || _mainMenuPanel.Visible || _settingsPanel.Visible || _saveGamePanel.Visible || _saveGamesPanel.Visible;
+
   // Called when the node enters the scene tree for the first time.
   public override void _Ready()
   {
@@ -217,6 +220,14 @@ VBoxContainer column, string text, bool primary, Action onPressed)
       tips.Disabled = true;
     };
     rows.AddChild(tips);
+
+    rows.AddChild(new Label
+    {
+      Text = "Keys: Space starts or pauses a battle, 1 to 7 set the speed, M opens the world map, Q the quests, R the relics, Esc the menu.",
+      ThemeTypeVariation = "MutedLabel",
+      AutowrapMode = TextServer.AutowrapMode.WordSmart,
+      CustomMinimumSize = new Vector2(320, 0),
+    });
 
     Button close = UiHelpers.MakeButton("Done", primary: true);
     close.SizeFlagsHorizontal = SizeFlags.ExpandFill;

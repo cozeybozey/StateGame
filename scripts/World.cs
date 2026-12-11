@@ -193,6 +193,12 @@ public partial class World : Node2D
     _startButton.Pressed += OnStartBattlePressed;
     _quitButton.Pressed += OnQuitLevelPressed;
     _pauseButton.Pressed += OnPausePressed;
+    _startButton.TooltipText = "Space";
+    _pauseButton.TooltipText = "Space";
+    _worldMapButton.TooltipText = "M";
+    _questsButton.TooltipText = "Q";
+    _relicsButton.TooltipText = "R";
+    _speedButton.TooltipText = "1 to 7";
     _surrenderButton.Pressed += OnSurrenderPressed;
     _speedButton.GetPopup().IdPressed += OnSpeedSelected;
     _levelInfo.StartLevelPressed += OnStartLevelPressed;
@@ -1178,6 +1184,38 @@ public partial class World : Node2D
   private void OnSurrenderPressed()
   {
     Lose();
+  }
+
+  // Keys for the bottom bar's buttons. Each works only while its button is shown and no window covers the game.
+  public override void _UnhandledKeyInput(InputEvent @event)
+  {
+    if (@event is not InputEventKey { Pressed: true, Echo: false } key || key.CtrlPressed || key.AltPressed)
+      return;
+    if (_dimmer.Visible || GetNode<MainMenu>("CanvasLayer/Menus").IsOpen || _levelEditor.Visible)
+      return;
+
+    Button? button = key.Keycode switch
+    {
+      Key.Space => _startButton.Visible ? _startButton : _pauseButton.Visible ? _pauseButton : null,
+      Key.M => _worldMapButton,
+      Key.Q => _questsButton,
+      Key.R => _relicsButton,
+      _ => null,
+    };
+    if (button != null && button.IsVisibleInTree() && !button.Disabled)
+    {
+      button.EmitSignal(BaseButton.SignalName.Pressed);
+      GetViewport().SetInputAsHandled();
+      return;
+    }
+
+    // 1 to 7 pick the game speed
+    int speed = (int)key.Keycode - (int)Key.Key1;
+    if (speed >= 0 && speed < Speeds.Length && _speedButton.IsVisibleInTree())
+    {
+      OnSpeedSelected(speed);
+      GetViewport().SetInputAsHandled();
+    }
   }
 
   private void OnPausePressed()
