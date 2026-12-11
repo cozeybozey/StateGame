@@ -472,7 +472,7 @@ public partial class LevelEditor : PanelContainer
     place.GetParent().AddChild(_rulesButton);
     place.GetParent().MoveChild(_rulesButton, place.GetIndex() + 1);
 
-    _upgradedToggle = new CheckBox { Text = "Place upgraded units", TooltipText = "Upgraded units have half again as much health and 1 more damage" };
+    _upgradedToggle = new CheckBox { Text = "Place upgraded units", TooltipText = "Upgraded units have half again as much health and 1 more power" };
     _upgradedToggle.Toggled += upgraded =>
     {
       foreach (UnitGui row in _unitList.GetChildren().Cast<UnitGui>())

@@ -355,7 +355,7 @@
 		"damagable": true,
 		"movable": false,
 		"blocking": true,
-		"description": "At the end of each turn of the world, units of its side next to it gain damage.",
+		"description": "At the end of each turn of the world, units of its side next to it gain power.",
 		"rarity": "common",
 		"types": [
 			"object"
@@ -540,7 +540,7 @@
 		"damagable": true,
 		"movable": false,
 		"blocking": true,
-		"description": "At the end of each turn of the world, every unit next to it gains 1 damage and loses 1 health, friend or foe.",
+		"description": "At the end of each turn of the world, every unit next to it gains 1 power and loses 1 health, friend or foe.",
 		"rarity": "common",
 		"types": []
 	}

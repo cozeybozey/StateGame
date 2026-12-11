@@ -374,7 +374,7 @@ public partial class GridEntity : Node2D
 
     Damage += amount;
 
-    ShowStatChange(amount, "Damage");
+    ShowStatChange(amount, "Power");
 	}
 
   public virtual void ChangeMaxHealth(int amount)

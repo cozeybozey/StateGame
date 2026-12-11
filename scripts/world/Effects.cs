@@ -31,7 +31,7 @@ public static class Effects
     new("tired", "Tired", "Your units start fights with -2 max health.", false),
     new("overclocked", "Overclocked", "Your machinery units start fights with half their action bar filled.", false),
     new("haunted", "Haunted", "Fights start with 3 gravestones in the way on your half.", true),
-    new("weakened", "Weakened", "Your units start fights with 1 less damage.", true),
+    new("weakened", "Weakened", "Your units start fights with 1 less power.", true),
   ];
 
   public static readonly List<Active> Current = new();

@@ -3,7 +3,7 @@
 		"display_name": "Climbing Gear",
 		"section": "Earth",
 		"amount": 1,
-		"description": "Your units that start on high ground get +{amount} damage."
+		"description": "Your units that start on high ground get +{amount} power."
 	},
 	"seed_pouch": {
 		"display_name": "Seed Pouch",
@@ -38,13 +38,13 @@
 		"display_name": "Prayer Beads",
 		"section": "Heaven",
 		"amount": 1,
-		"description": "Your healers and supporters start with +{amount} damage, so they heal and give more."
+		"description": "Your healers and supporters start with +{amount} power, so they heal and give more."
 	},
 	"watchtower_lens": {
 		"display_name": "Watchtower Lens",
 		"section": "Heaven",
 		"amount": 2,
-		"description": "Your snipers get +{amount} damage."
+		"description": "Your snipers get +{amount} power."
 	},
 	"holy_grail": {
 		"display_name": "Holy Grail",
@@ -85,13 +85,13 @@
 		"display_name": "Shroud",
 		"section": "Graveyard",
 		"amount": 1,
-		"description": "Your units that start in fog get +{amount} damage."
+		"description": "Your units that start in fog get +{amount} power."
 	},
 	"bone_charm": {
 		"display_name": "Bone Charm",
 		"section": "Graveyard",
 		"amount": 1,
-		"description": "When one of your units dies, your closest unit gains +{amount} damage."
+		"description": "When one of your units dies, your closest unit gains +{amount} power."
 	},
 	"witchs_plague": {
 		"display_name": "Witch's Plague",
@@ -127,7 +127,7 @@
 		"display_name": "War Drum",
 		"section": "any",
 		"amount": 2,
-		"description": "Your war banners give +{amount} damage instead of +1."
+		"description": "Your war banners give +{amount} power instead of +1."
 	},
 	"spartan_helmet": {
 		"display_name": "Spartan Helmet",
@@ -139,13 +139,13 @@
 		"display_name": "Elixir of Strength",
 		"section": "any",
 		"amount": 2,
-		"description": "At the start of a level mark an unblocked tile on your side. If a unit is placed on that tile it gains +{amount} damage, speed and health."
+		"description": "At the start of a level mark an unblocked tile on your side. If a unit is placed on that tile it gains +{amount} power, speed and health."
 	},
 	"flanking_bow": {
 		"display_name": "Flanking Bow",
 		"section": "any",
 		"amount": 4,
-		"description": "Your right-most unit gains +{amount} damage."
+		"description": "Your right-most unit gains +{amount} power."
 	},
 	"shield_wall": {
 		"display_name": "Shield Wall",

@@ -227,7 +227,7 @@ public static class LevelRules
 {
   public static readonly LevelRuleInfo[] All =
   [
-    new("fierce", "Fierce", "Enemy units start with +1 damage."),
+    new("fierce", "Fierce", "Enemy units start with +1 power."),
     new("armored", "Armored", "Enemy units start with +1 armor."),
     new("tough", "Tough", "Enemy units start with +3 max health."),
     new("swift", "Swift", "Enemy units start with a quarter of their action bar filled."),
