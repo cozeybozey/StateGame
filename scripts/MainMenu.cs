@@ -100,9 +100,17 @@ public partial class MainMenu : Control
     column.AddThemeConstantOverride("separation", 10);
     _startScreen.AddChild(column);
 
-    Label title = new() { Text = GameTitle, ThemeTypeVariation = "TitleLabel", HorizontalAlignment = HorizontalAlignment.Center };
-    title.AddThemeFontSizeOverride("font_size", 56);
-    column.AddChild(title);
+    // The pixel logo, drawn at four screen pixels per art pixel
+    Texture2D logo = GD.Load<Texture2D>("res://sprites/icon/logo.png");
+    column.AddChild(new TextureRect
+    {
+      Texture = logo,
+      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+      StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+      TextureFilter = TextureFilterEnum.Nearest,
+      CustomMinimumSize = logo.GetSize() * 2,
+      TooltipText = GameTitle,
+    });
     column.AddChild(new Label { Text = "Build an army, place it well, and watch it fight", ThemeTypeVariation = "MutedLabel", HorizontalAlignment = HorizontalAlignment.Center });
     column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 24) });
 
