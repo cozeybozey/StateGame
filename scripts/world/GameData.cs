@@ -110,6 +110,10 @@ public static class GameData
       bool blocksSight = propData.ContainsKey("blocks_sight") && (bool)propData["blocks_sight"];
       List<string> types = propData["types"].AsGodotArray().Select(t => t.AsString()).ToList();
 
+      // Cover must be breakable, or it would hide what is behind it for the whole fight
+      if (blocksSight && !damageable)
+        GD.PushWarning($"Prop {propsId} blocks sight but cannot be damaged");
+
       List<Vector2I> occupiedCells = ParseCells(propData);
 
       GlobalConstants.PropsData[propsId] = new PropInfo(propsId, displayName, texture, scenePath,

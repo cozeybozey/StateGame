@@ -459,7 +459,7 @@
 		"damageable": false,
 		"movable": false,
 		"blocking": true,
-		"blocks_sight": true,
+		"blocks_sight": false,
 		"description": "At the end of each turn of the world, sets fire to a free cell next to it.",
 		"rarity": "common",
 		"types": []
