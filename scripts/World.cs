@@ -308,7 +308,10 @@ public partial class World : Node2D
   private void StartLevel(LevelInfo level)
   {
     if (level.Tournament)
+    {
+      Hints.Show("tournament", "Tournaments", "A tournament is several fights in a row, one deck per round. The decks you submit cannot share units, so build them on the deck screen first.");
       SubmitTournamentDecks(level, new List<string>());
+    }
     else
       EnterLevel(level);
   }
