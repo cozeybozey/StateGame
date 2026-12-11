@@ -17,6 +17,10 @@ public static class Sfx
   private static readonly List<AudioStreamPlayer> _players = new();
   private static readonly Random _rng = new();
   private static Node? _host;
+  // Faster fights play more sounds at once, so each one is a little quieter: 2 dB softer per doubling above 1x
+  private static float _speedDb = 0;
+
+  public static void SetGameSpeed(float speed) => _speedDb = speed > 1 ? -2f * Mathf.Log(speed) / Mathf.Log(2) : 0;
 
   // Builds the sounds and makes every button click, including buttons added later
   public static void Init(SceneTree tree)
@@ -53,7 +57,7 @@ public static class Sfx
 
     AudioStreamPlayer? free = _players.Find(p => !p.Playing) ?? _players[0];
     free.Stream = _streams[sound];
-    free.VolumeDb = volumeDb;
+    free.VolumeDb = volumeDb + _speedDb;
     // A little pitch variety keeps repeated hits from sounding mechanical
     free.PitchScale = sound is Sound.Hit or Sound.Attack or Sound.Arrow or Sound.Laser or Sound.Fire or Sound.Cast or Sound.Move or Sound.Click or Sound.Place ? 0.92f + (float)_rng.NextDouble() * 0.16f : 1f;
     free.Play();

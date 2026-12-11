@@ -1157,6 +1157,7 @@ public partial class World : Node2D
   {
     float speed = Speeds[id];
     _battle.Speed = speed;
+    Sfx.SetGameSpeed(speed);
     _speedButton.Text = "Speed: " + _speedButton.GetPopup().GetItemText((int)id);
     // Visual effects shrink with game speed, but not fully, so they stay visible at high speeds
     _combatFx.GameSpeed = speed;

@@ -37,6 +37,7 @@ public static class Settings
 
   public static void Apply()
   {
+    AddLimiter();
     SetBusVolume(0, MasterVolume);
     SetBusVolume(EffectsBusIndex(), EffectsVolume);
     SetBusVolume(BusIndex(MusicBus), MusicVolume);
@@ -58,6 +59,17 @@ public static class Settings
     AudioServer.SetBusName(index, name);
     AudioServer.SetBusSend(index, "Master");
     return index;
+  }
+
+  // A limiter on Master keeps many sounds landing at once, as at high game speeds, from clipping
+  private static void AddLimiter()
+  {
+    for (int i = 0; i < AudioServer.GetBusEffectCount(0); i++)
+    {
+      if (AudioServer.GetBusEffect(0, i) is AudioEffectHardLimiter)
+        return;
+    }
+    AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -1f });
   }
 
   private static void SetBusVolume(int bus, float volume)
