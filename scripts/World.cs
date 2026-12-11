@@ -682,6 +682,7 @@ public partial class World : Node2D
   // A section's character opens the section's first places, gives its quests one at a time, and rewards each one you bring back
   private void TalkTo(int section)
   {
+    Texture2D portrait = Portrait(HubArea.SectionNpcs[section]);
     Map.OpenSection(section);
     Questline line = Quests.Line(section);
     Quest? quest = Quests.CurrentQuest(section);
@@ -689,32 +690,32 @@ public partial class World : Node2D
 
     if (quest == null)
     {
-      _popup.ShowMessage(Say($"Thanks to you, {WorldGenerator.SectionNames[section]} is at peace again."), ("Okay", _popup.Close));
+      _popup.ShowSpeech(portrait, Say($"Thanks to you, {WorldGenerator.SectionNames[section]} is at peace again."), ("Okay", _popup.Close));
       return;
     }
     if (Quests.Taken[section] && IsQuestReady(section, quest))
     {
       if (quest.Kind == QuestKind.Pay)
-        _popup.ShowMessage($"{Say(quest.Ask)}\n\nYou have {Coins} coins.", ($"Pay {quest.Count} coins", () => HandInQuest(section)), ("Not now", _popup.Close));
+        _popup.ShowSpeech(portrait, $"{Say(quest.Ask)}\n\nYou have {Coins} coins.", ($"Pay {quest.Count} coins", () => HandInQuest(section)), ("Not now", _popup.Close));
       else
         HandInQuest(section);
       return;
     }
     if (Quests.Taken[section])
     {
-      _popup.ShowMessage($"{Say(quest.Ask)}\n\n{QuestHint(section, quest)}", ("Okay", _popup.Close));
+      _popup.ShowSpeech(portrait, $"{Say(quest.Ask)}\n\n{QuestHint(section, quest)}", ("Okay", _popup.Close));
       return;
     }
     if (!Map.IsTierOpen(quest.Tier))
     {
-      _popup.ShowMessage(Say($"Not yet. Come back once tier {quest.Tier + 1} is open."), ("Okay", _popup.Close));
+      _popup.ShowSpeech(portrait, Say($"Not yet. Come back once tier {quest.Tier + 1} is open."), ("Okay", _popup.Close));
       return;
     }
 
     string offer = $"{Say(quest.Ask)}\n\nReward: {Quests.DescribeReward(line, quest)}.";
     if (quest.Kind == QuestKind.Pay && Coins >= quest.Count)
     {
-      _popup.ShowMessage($"{offer} You have {Coins} coins.",
+      _popup.ShowSpeech(portrait, $"{offer} You have {Coins} coins.",
         ($"Pay {quest.Count} coins", () =>
         {
           Quests.Taken[section] = true;
@@ -723,7 +724,7 @@ public partial class World : Node2D
         ("Not now", _popup.Close));
       return;
     }
-    _popup.ShowMessage(offer,
+    _popup.ShowSpeech(portrait, offer,
       ("Accept", () =>
       {
         Quests.Taken[section] = true;
@@ -732,10 +733,10 @@ public partial class World : Node2D
         if (quest.Kind is QuestKind.Fight or QuestKind.Boss && target != null && target.Completed)
         {
           Quests.Ready[section] = true;
-          _popup.ShowMessage($"You already won {target.Name}. {Quests.Say(quest.Found, BossName(section))}", ("Tell them", () => TalkTo(section)));
+          _popup.ShowSpeech(portrait, $"You already won {target.Name}. {Quests.Say(quest.Found, BossName(section))}", ("Tell them", () => TalkTo(section)));
         }
         else
-          _popup.ShowMessage($"Quest: {quest.Name}. {QuestHint(section, quest)}", ("Okay", _popup.Close));
+          _popup.ShowSpeech(portrait, $"Quest: {quest.Name}. {QuestHint(section, quest)}", ("Okay", _popup.Close));
         Map.RefreshButtons();
         _hubArea.QueueRedraw();
       }),
@@ -806,11 +807,14 @@ public partial class World : Node2D
   private bool AllBossesBeaten => Map.Levels.Values.Count(l => l.Boss && l.Completed) >= BossesToWin;
 
   // The Keeper sends you to the others, names the culprits once they are known, and turns out to be the real enemy
+  private static Texture2D Portrait(string building) => GD.Load<Texture2D>($"res://sprites/hub/portrait_{building}.png");
+
   private void TalkToKeeper()
   {
+    Texture2D portrait = Portrait("npc_keeper");
     if (AllBossesBeaten)
     {
-      _popup.ShowMessage("The Keeper: \"At last. Those five were the only ones strong enough to stand against me. All this time, they were fighting ME, and the world shook with it. Thank you for clearing them out of my way.\"\n\nThe Keeper was the cause of the disturbance all along.",
+      _popup.ShowSpeech(portrait, "The Keeper: \"At last. Those five were the only ones strong enough to stand against me. All this time, they were fighting ME, and the world shook with it. Thank you for clearing them out of my way.\"\n\nThe Keeper was the cause of the disturbance all along.",
         ("Fight the Keeper", FightKeeper),
         ("Not yet", _popup.Close));
       return;
@@ -819,13 +823,13 @@ public partial class World : Node2D
     List<string> culprits = Quests.Lines.Where(l => Quests.Revealed(l.Section)).Select(l => $"the {GlobalConstants.UnitsData[l.Legendary].Name}").ToList();
     if (culprits.Count == 0)
     {
-      _popup.ShowMessage("The Keeper: \"There is a disturbance in this world. Speak to the others, and find out what is going on.\"", ("Okay", _popup.Close));
+      _popup.ShowSpeech(portrait, "The Keeper: \"There is a disturbance in this world. Speak to the others, and find out what is going on.\"", ("Okay", _popup.Close));
       return;
     }
     List<LevelInfo> bosses = Map.Levels.Values.Where(l => l.Boss).ToList();
     string names = culprits.Count == 1 ? culprits[0] : $"{string.Join(", ", culprits.Take(culprits.Count - 1))} and {culprits[^1]}";
     string rest = culprits.Count < Quests.Lines.Length ? " Keep listening to the others; there will be more." : "";
-    _popup.ShowMessage($"The Keeper: \"So {names} {(culprits.Count == 1 ? "is" : "are")} behind it. The bosses at the edge of the world stand with them. They are the cause of the disturbance, and all of them must be defeated.{rest}\"\n\nBosses beaten: {bosses.Count(l => l.Completed)} of {bosses.Count}.", ("Okay", _popup.Close));
+    _popup.ShowSpeech(portrait, $"The Keeper: \"So {names} {(culprits.Count == 1 ? "is" : "are")} behind it. The bosses at the edge of the world stand with them. They are the cause of the disturbance, and all of them must be defeated.{rest}\"\n\nBosses beaten: {bosses.Count(l => l.Completed)} of {bosses.Count}.", ("Okay", _popup.Close));
   }
 
   private void FightKeeper()

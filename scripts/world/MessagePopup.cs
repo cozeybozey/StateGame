@@ -6,6 +6,8 @@ using System.Collections.Generic;
 public partial class MessagePopup : PanelContainer
 {
   private Label _message = null!;
+  // The speaker's portrait above the message, shown while a character talks
+  private TextureRect _portrait = null!;
   private HBoxContainer _responses = null!;
   private GlobalSignals _globalSignals = null!;
 
@@ -13,7 +15,25 @@ public partial class MessagePopup : PanelContainer
   {
     _message = GetNode<Label>("MessageContainer/Message");
     _responses = GetNode<HBoxContainer>("MessageContainer/Responses");
+    _portrait = new TextureRect
+    {
+      ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+      StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+      TextureFilter = TextureFilterEnum.Nearest,
+      CustomMinimumSize = new Vector2(96, 96),
+      Visible = false,
+    };
+    _message.GetParent().AddChild(_portrait);
+    _message.GetParent().MoveChild(_portrait, 0);
     _globalSignals = GetNode<GlobalSignals>("/root/GlobalSignals");
+  }
+
+  // A character's words, under their portrait
+  public void ShowSpeech(Texture2D portrait, string message, params (string Text, Action OnPressed)[] buttons)
+  {
+    ShowMessage(message, buttons);
+    _portrait.Texture = portrait;
+    _portrait.Show();
   }
 
   // The first button is the primary one
@@ -138,6 +158,7 @@ public partial class MessagePopup : PanelContainer
   private void Clear()
   {
     _message.Text = "";
+    _portrait.Hide();
     foreach (Node child in _responses.GetChildren())
       child.QueueFree();
   }
