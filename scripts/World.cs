@@ -10,6 +10,7 @@ public partial class World : Node2D
 
   // In the order of the speed button's menu
   private static readonly float[] Speeds = [0.5f, 1, 2, 4, 8, 16, 32];
+  public static IEnumerable<string> SpeedNames => Speeds.Select(speed => FormattableString.Invariant($"{speed}x"));
 
   public WorldMap Map { get; private set; } = null!;
   public int Coins { get; private set; } = 0;
@@ -204,6 +205,7 @@ public partial class World : Node2D
     _speedButton.TooltipText = "1 to 7";
     _surrenderButton.Pressed += OnSurrenderPressed;
     _speedButton.GetPopup().IdPressed += OnSpeedSelected;
+    OnSpeedSelected(Math.Clamp(Settings.DefaultSpeed, 0, Speeds.Length - 1));
     _levelInfo.StartLevelPressed += OnStartLevelPressed;
     Map.LevelSelected += ShowLevelInfo;
     _levelEditor.Closed += CloseEditor;

@@ -213,8 +213,16 @@ VBoxContainer column, string text, bool primary, Action onPressed)
     {
       Settings.Fullscreen = on;
       Settings.Apply();
+      Settings.ApplyWindowSize();
     };
     rows.AddChild(fullscreen);
+
+    rows.AddChild(OptionRow("Window size", Settings.WindowSizes.Select(s => $"{s.X} × {s.Y}"), Array.IndexOf(Settings.WindowSizes, Settings.WindowSize), index =>
+    {
+      Settings.WindowSize = Settings.WindowSizes[index];
+      Settings.ApplyWindowSize();
+    }));
+    rows.AddChild(OptionRow("Starting speed", World.SpeedNames, Settings.DefaultSpeed, index => Settings.DefaultSpeed = index));
 
     HBoxContainer textRow = new();
     textRow.AddChild(new Label { Text = "Text size", CustomMinimumSize = new Vector2(130, 0) });
@@ -257,7 +265,26 @@ VBoxContainer column, string text, bool primary, Action onPressed)
     AddChild(_settingsPanel);
   }
 
-  private static HBoxContainer VolumeRow(string name, float value, Action<float> set)
+  // A setting picked from a list; the choice is saved right away
+  private static HBoxContainer OptionRow(string name, IEnumerable<string> options, int selected, Action<int> set)
+  {
+    HBoxContainer row = new();
+    row.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(130, 0) });
+    OptionButton choice = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+    foreach (string option in options)
+      choice.AddItem(option);
+    choice.Selected = Math.Max(0, selected);
+    choice.ItemSelected += index =>
+    {
+      set((int)index);
+      Settings.Save();
+    };
+    row.AddChild(choice);
+    return row;
+  }
+
+  private static HBoxContainer VolumeRow(
+string name, float value, Action<float> set)
   {
     HBoxContainer row = new();
     row.AddChild(new Label { Text = name, CustomMinimumSize = new Vector2(130, 0) });
