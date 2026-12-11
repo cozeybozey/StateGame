@@ -63,7 +63,7 @@ public partial class MainMenu : Control
 
     _decksHandler = GetTree().CurrentScene.GetNode<DecksHandler>("CanvasLayer/SelectionUi/HBoxContainer/DecksHandler");
     _world = GetNode<World>("/root/World");
-    _world.Autosave += () => SaveGame("user://" + AutosaveFile);
+    _world.Autosave += () => SaveGame("user://" + AutosaveFile, inBackground: true);
 
     _optionsButton.Pressed += OnOptionsButtonPressed;
     _saveGameButton.Pressed += OnSaveGameButtonPressed;
@@ -428,7 +428,12 @@ string name, float value, Action<float> set)
     _saveGamesPanel.Show();
   }
 
-  private void SaveGame(string filePath)
+  // The autosave is written after the last one is done
+  private System.Threading.Tasks.Task _backgroundSave = System.Threading.Tasks.Task.CompletedTask;
+
+  // In the background the text is made and written on another thread, compact and through a temporary file,
+  // so the game does not stall and a save cut off halfway never replaces a whole one
+  private void SaveGame(string filePath, bool inBackground = false)
   {
     var saveData = new Godot.Collections.Dictionary();
 
@@ -582,7 +587,17 @@ string name, float value, Action<float> set)
     saveData["quests"] = Quests.Save();
     saveData["relics"] = new Godot.Collections.Array(Relics.Owned.Select(r => Variant.From(r)));
 
-    // Write to file
+    if (inBackground)
+    {
+      string path = ProjectSettings.GlobalizePath(filePath);
+      _backgroundSave = _backgroundSave.ContinueWith(_ =>
+      {
+        System.IO.File.WriteAllText(path + ".tmp", Json.Stringify(saveData));
+        System.IO.File.Move(path + ".tmp", path, overwrite: true);
+      });
+      return;
+    }
+
     string json = Json.Stringify(saveData, "\t");
     using var file = FileAccess.Open(filePath, FileAccess.ModeFlags.Write);
     file.StoreString(json);
@@ -796,6 +811,7 @@ string name, float value, Action<float> set)
 
   private void OnQuitGameButtonPressed()
   {
+    _backgroundSave.Wait();
     GetTree().Quit();
   }
 

@@ -13,6 +13,14 @@ public partial class BattleStats : PanelContainer
   private VBoxContainer[] _lists = null!;
   private Label _summary = null!;
   private VBoxContainer _log = null!;
+  // Lists are filled when first shown, since a big battle has hundreds of rows
+  private readonly bool[] _filled = new bool[4];
+  private int _shown = 0;
+
+  // Bar styles, shared by every row
+  private static readonly StyleBoxFlat BarBackground = GamePalette.Box(GamePalette.Background, GamePalette.Background, 0, 4, 0, 0);
+  private static readonly StyleBoxFlat PlayerBar = GamePalette.Box(GamePalette.Side(true), GamePalette.Panel, 0, 4, 0, 0);
+  private static readonly StyleBoxFlat EnemyBar = GamePalette.Box(GamePalette.Side(false), GamePalette.Panel, 0, 4, 0, 0);
 
   public override void _Ready()
   {
@@ -60,13 +68,27 @@ public partial class BattleStats : PanelContainer
 
   public void ShowStats()
   {
-    Fill(_lists[0], a => a.DamageDealt);
-    Fill(_lists[1], a => a.DamageTaken);
-    Fill(_lists[2], a => a.HealingDone);
-    foreach (string line in FightLog.Lines.DefaultIfEmpty("Nothing happened."))
-      _log.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) });
+    Array.Fill(_filled, false);
+    FillList(_shown);
     _summary.Text = Summary();
     Show();
+  }
+
+  private void FillList(int index)
+  {
+    if (_filled[index])
+      return;
+    _filled[index] = true;
+    switch (index)
+    {
+      case 0: Fill(_lists[0], a => a.DamageDealt); break;
+      case 1: Fill(_lists[1], a => a.DamageTaken); break;
+      case 2: Fill(_lists[2], a => a.HealingDone); break;
+      default:
+        foreach (string line in FightLog.Lines.DefaultIfEmpty("Nothing happened."))
+          _log.AddChild(new Label { Text = line, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(360, 0) });
+        break;
+    }
   }
 
   // How long the fight lasted, what each side lost and who did the most
@@ -146,8 +168,8 @@ public partial class BattleStats : PanelContainer
       SizeFlagsHorizontal = SizeFlags.ExpandFill,
       SizeFlagsVertical = SizeFlags.ShrinkCenter,
     };
-    bar.AddThemeStyleboxOverride("background", GamePalette.Box(GamePalette.Background, GamePalette.Background, 0, 4, 0, 0));
-    bar.AddThemeStyleboxOverride("fill", GamePalette.Box(GamePalette.Side(unit.Side), GamePalette.Panel, 0, 4, 0, 0));
+    bar.AddThemeStyleboxOverride("background", BarBackground);
+    bar.AddThemeStyleboxOverride("fill", unit.Side ? PlayerBar : EnemyBar);
     row.AddChild(bar);
 
     row.AddChild(new Label
@@ -164,6 +186,8 @@ public partial class BattleStats : PanelContainer
 
   private void OnStatisticSelected(long id)
   {
+    _shown = (int)id;
+    FillList(_shown);
     for (int i = 0; i < _lists.Length; i++)
       _lists[i].GetParent<ScrollContainer>().Visible = i == id;
     _statisticButton.Text = _statisticButton.GetPopup().GetItemText((int)id);

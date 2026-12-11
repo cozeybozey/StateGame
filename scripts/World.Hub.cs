@@ -272,7 +272,8 @@ public partial class World
     if (!place.Completed)
       CompleteLevel();
     Hub.Advance(Map);
-    if (!_testing)
+    // Inside a level the save waits until the level is left
+    if (!_testing && !_inLevel)
       Autosave?.Invoke();
     if (place.HasBattle)
     {
