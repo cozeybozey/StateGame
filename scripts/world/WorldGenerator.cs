@@ -83,8 +83,27 @@ public class WorldGenerator
     : [[LevelKind.Fight, LevelKind.Fight], [LevelKind.Recruit, _rng.NextDouble() < TreasureChance ? LevelKind.Treasure : LevelKind.Shop, LevelKind.Elite, LevelKind.Event], [LevelKind.Fight, LevelKind.Fight]];
 
   private const double TreasureChance = 0.3;
-  // Part of an elite's units that are upgraded
+  // Part of an elite's units that are upgraded, on top of its tier's share
   private const double EliteUpgrades = 0.4;
+  // Part of the units upgraded in each tier's fights and gatekeepers, so the late tiers lead up to the bosses
+  public static readonly double[] FightUpgrades = [0, 0, 0.2, 0.35];
+  public static readonly double[] GateUpgrades = [0, 0, 0.35, 0.5];
+
+  // A copy of the board with about `share` of its units upgraded
+  public static LevelBoard Strengthen(LevelBoard board, double share, Random rng)
+  {
+    if (share <= 0)
+      return board;
+    UnitInfo[,] units = (UnitInfo[,])board.Units.Clone();
+    foreach (Vector2I cell in Board.Cells)
+    {
+      if (units[cell.X, cell.Y] != null && rng.NextDouble() < share)
+        units[cell.X, cell.Y] = units[cell.X, cell.Y].Upgrade();
+    }
+    return board with { Units = units };
+  }
+
+  private static double TierShare(double[] shares, int tier) => shares[Math.Clamp(tier, 0, shares.Length - 1)];
 
   // A level outside the world, to try out a design
   public static LevelInfo CreateTestLevel(DesignedLevel level, int section)
@@ -212,7 +231,7 @@ public class WorldGenerator
 
   private LevelInfo CreateFight(string id, DesignedLevel designed, int section, int tier, int layer, int index)
   {
-    LevelBoard board = _levelGenerator.CreateDesignedLevel(designed, designed.Section);
+    LevelBoard board = Strengthen(_levelGenerator.CreateDesignedLevel(designed, designed.Section), TierShare(FightUpgrades, tier), _rng);
     LevelInfo fight = MakePlace(id, designed.Name, LevelKind.Fight, section, tier, layer, index, [], [board], CoinsPerWin + tier * CoinsPerTier);
     fight.Rules = designed.Rules.ToList();
     return fight;
@@ -234,15 +253,9 @@ public class WorldGenerator
   {
     List<DesignedLevel> all = _levelStore.Levels.Where(l => l.Layer == 2 * tier + 1 && l.Round == 0 && l.Section >= 0).ToList();
     DesignedLevel designed = all.Where(l => l.Section == section).Concat(all).OrderBy(_ => _rng.Next()).First();
-    LevelBoard board = _levelGenerator.CreateDesignedLevel(designed, designed.Section);
-    UnitInfo[,] units = (UnitInfo[,])board.Units.Clone();
-    foreach (Vector2I cell in Board.Cells)
-    {
-      if (units[cell.X, cell.Y] != null && _rng.NextDouble() < EliteUpgrades)
-        units[cell.X, cell.Y] = units[cell.X, cell.Y].Upgrade();
-    }
+    LevelBoard board = Strengthen(_levelGenerator.CreateDesignedLevel(designed, designed.Section), Math.Min(1, EliteUpgrades + TierShare(FightUpgrades, tier)), _rng);
 
-    LevelInfo elite = MakePlace(id, $"Elite: {designed.Name}", LevelKind.Elite, section, tier, layer, index, [], [board with { Units = units }], (CoinsPerWin + tier * CoinsPerTier) * 2);
+    LevelInfo elite = MakePlace(id, $"Elite: {designed.Name}", LevelKind.Elite, section, tier, layer, index, [], [board], (CoinsPerWin + tier * CoinsPerTier) * 2);
     List<LevelRuleInfo> rules = LevelRules.All.ToList();
     elite.Rules = designed.Rules.Append(rules[_rng.Next(rules.Count)].Id).Distinct().ToList();
     return elite;
@@ -259,7 +272,9 @@ public class WorldGenerator
     if (rounds.Count > 0)
     {
       List<LevelBoard> roundBoards = rounds.Select(round => _levelGenerator.CreateDesignedLevel(round, section)).ToList();
-      LevelInfo tournament = MakePlace(id, rounds[0].Name, LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, PickRewards(roundBoards), roundBoards, coins * TournamentCoinsFactor);
+      List<UnitInfo> roundRewards = PickRewards(roundBoards);
+      roundBoards = roundBoards.Select(round => Strengthen(round, TierShare(GateUpgrades, tier), _rng)).ToList();
+      LevelInfo tournament = MakePlace(id, rounds[0].Name, LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, roundRewards, roundBoards, coins * TournamentCoinsFactor);
       tournament.Tournament = true;
       tournament.Rules = rounds[0].Rules.ToList();
       return tournament;
@@ -267,7 +282,9 @@ public class WorldGenerator
 
     DesignedLevel? designed = here.FirstOrDefault();
     LevelBoard board = designed != null ? _levelGenerator.CreateDesignedLevel(designed, section) : _levelGenerator.CreateRandomLevel(designLayer + 1, section);
-    LevelInfo gatekeeper = MakePlace(id, designed?.Name ?? $"{SectionNames[section]} gate {tier + 1}", LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, PickRewards([board]), [board], coins);
+    List<UnitInfo> rewards = PickRewards([board]);
+    board = Strengthen(board, TierShare(GateUpgrades, tier), _rng);
+    LevelInfo gatekeeper = MakePlace(id, designed?.Name ?? $"{SectionNames[section]} gate {tier + 1}", LevelKind.Gatekeeper, section, tier, GateLayer(tier), 0, rewards, [board], coins);
     gatekeeper.Rules = designed?.Rules.ToList() ?? new();
     return gatekeeper;
   }
