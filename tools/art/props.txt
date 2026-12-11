@@ -1,0 +1,427 @@
+# Props: one cell each
+= bush props 1 1
+.
+.
+.....GGGGG
+...GGgjjgGGG
+..GgjjjggjjgG
+.GgjjggggjjgGG
+.GggggggggggggG
+.GgjjggggjjgggG
+.GggjggggggjggG
+.GGggggjjggggGG
+..GgggggggggGG
+..GGGgggggGGGG
+...GGGGGGGGGG
+....BBB..BBB
+
+= dark_bush props 1 1
+.
+.
+.....GGGGG
+...GGgjjgGGG
+..GgjjjggjjgG
+.GgjjggggjjgGG
+.GggggggggggggG
+.GgjjggrggjjggG
+.GggjggggggjggG
+.GGgggrgjjggrGG
+..GgggggggggGG
+..GGGgggggGGGG
+...GGGGGGGGGG
+....BBB..BBB
+@ g=2f5a3a G=1e3a26 j=4a7a52 r=a03040
+
+= rock props 1 1
+.
+.
+.
+.....mmmmm
+...mmnnnmmmM
+..mnnnmmmmmmM
+..mnmmmmmmMmM
+.mnmmmmmmmmmMM
+.mmmmmMmmmmmMM
+.mmmmmmmmmmMMM
+.MmmMmmmmmMMMM
+..MMmmmmMMMMM
+...MMMMMMMMM
+@ m=8a8a90 M=5a5a62 n=b0b0b8
+
+= statue props 1 1
+.....mmmm
+....mmmmmm
+....mmmmmm
+.....mMMm
+...mmmmmmmm
+..mmmmmmmmmm
+..mm.mmmm.mm
+..mm.mmmm.mm
+.....mmmm
+.....mm.mm
+.....mm.mm
+....mmm.mmm
+..MMMMMMMMMMMM
+..MmmmmmmmmmmM
+..MMMMMMMMMMMM
+@ m=6a6470 M=48424e
+
+= white_statue props 1 1
+.....mmmm
+.w..mmmmmm..w
+.ww.mmmmmm.ww
+.www.mMMm.www
+.wwwmmmmmmwww
+..wmmmmmmmmw
+...mmmmmmmm
+...m.mmmm.m
+.....mmmm
+.....mm.mm
+.....mm.mm
+....mmm.mmm
+..MMMMMMMMMMMM
+..MmmmmmmmmmmM
+..MMMMMMMMMMMM
+@ m=e8e4e0 M=b8b0b0 w=f8f8f8
+
+= gravestone props 1 1
+.
+.
+.....mmmmm
+....mnnnnnmM
+...mnmmmmmmmM
+...mnmmMmmmmM
+...mnmMMMmmmM
+...mnmmMmmmmM
+...mnmmMmmmmM
+...mnmmmmmmmM
+...mnmmmmmmmM
+...mmmmmmmmmM
+..jgGgjgGgjgGg
+..GGGGGGGGGGGG
+@ m=8a8a90 M=5a5a62 n=b0b0b8
+
+= cursed_grave props 1 1
+.
+.......v
+.....mmvmm
+....mnnvnnmM
+...mnmmvmmmmM
+...mnmvMvmmmM
+...mnmMkMmmmM
+...mnmvkvmmmM
+...mnmmkmmmmM
+...mnmmvmmmmM
+...mnmmmvmmmM
+..vmmmmmmmmmMv
+.vpvpvpvpvpvpv
+..PPPPPPPPPPPP
+@ m=6a6a74 M=44444e n=8a8a94 v=c080ff
+
+= explosive_barrel props 1 1
+.
+........
+.....bbbbbb.
+....bbBbbBbb.
+....RRRRRRRR.
+....bbbbbbbb.
+....bbbYYbbb.
+....bbYkkYbb.
+....bbYkkYbb.
+....bbbYYbbb.
+....bbbbbbbb.
+....RRRRRRRR.
+....bbBbbBbb.
+.....bbbbbb.
+........
+@ b=c8342c B=962019 R=6a1010 Y=f2c14e
+
+= vase props 1 1
+.
+.....yyyyyy
+....yaaaaaaY
+.....yyyyyY
+......yyyY
+.....yyyyyY
+....yyyrryyY
+...yyyrrrryyY
+...yyyyrryyyY
+...yyyyrryyyY
+...yyyyyyyyyY
+....yyyyyyyY
+.....yyyyyY
+....YYYYYYYY
+@ a=fff0a0
+
+= demonic_vase props 1 1
+.
+.....dddddd
+....dmmmmmmD
+.....ddddD
+......dddD
+.....ddddddD
+....ddrddrddD
+...dddrrrrdddD
+...ddddrrddddD
+...dddrddrdddD
+...ddddddddddD
+....ddddddddD
+.....ddddddD
+....DDDDDDDD
+@ d=4a2a3a D=2e1424 m=6a3a52 r=e03030
+
+= healing_spring props 1 1
+.
+.
+.
+.
+....mmmmmmm
+..mmnnnnnnnmm
+.mncccwcccccnm
+.mcccccccwcccm
+.mcwcccxcccccm
+.mcccccxxccwcm
+.mccccxxxcccMm
+..mMcccccccMm
+...mmMMMMMmm
+@ c=40d8b0 w=c8fff0 x=f0fff8 m=8a8a90 M=5a5a62 n=b0b0b8
+
+= pool_of_water props 1 1
+.
+.
+.
+.
+.
+....uuuuuu
+..uuiiiwiiuu
+.uiiwiiiiiiiu
+.uiiiiiiwiiiuuu
+.uuiiiiiiiiuuiiu
+...uuuuuuuu.uuu
+.
+@ u=2a5ab0 i=5a8ae0 w=c8e0ff
+
+= pool_of_blood props 1 1
+.
+.
+.
+.
+.
+....rrrrrr
+..rrqqqwqqrr
+.rqqwqqqqqqqr
+.rqqqqqqwqqqrrr
+.rrqqqqqqqqrrqqr
+...rrrrrrrr.rrr
+.
+@ r=7a1010 q=b82020 w=f07070
+
+= fire props 1 1
+.
+.
+.......a
+......aoa
+......aoa....a
+.....aoOoa..aoa
+..a..aoOoa..aoa
+.aoa.aoOOoaaoOoa
+.aoaaoOrOOoaoOa
+aoOoaoOrrOoaoOoa
+aoOOoOrrrrOoOOoa
+aOrrOrrrrrrOrrOa
+.aOrrrraarrrrOa
+..aoOrraarrOoa
+...aaooooooaa
+
+= wild_fire props 1 1
+.....a......a
+....aoa....aoa
+...aoOoa..aoOa
+...aoOOoaaoOOa
+..aoOrOOoaoOroa
+..aoOrrOoaoOrOa
+.aoOrrrOOoOrrOoa
+.aoOrrrrOOrrrrOa
+.aOrrrrrrrrrrrOa
+.aOrrrrwwrrrrrOa
+.aOrrrwwwwrrrrOa
+.aOrrrrwwrrrrrOa
+..aoOrrrrrrrrOa
+...aaooooooooa
+@ w=fff4c0
+
+= soul_lantern props 1 1
+......dd
+.....d..d
+.....dddd
+....dddddd
+...ddmmmmdd
+...dmjxxjmd
+...dmjxwjmd
+...dmjxxjmd
+...dmjjjjmd
+...dmjxjjmd
+...dmjjjjmd
+...ddmmmmdd
+....dddddd
+...dddddddd
+..DDDDDDDDDD
+@ j=40c070 x=a0f0b0 w=f0fff0
+
+= tesla_coil props 1 1
+....c......c
+.....c.yy.c
+......yaay
+...c.yaaaay.c
+......yaay
+.......nn
+......nbbn
+.....nbBBbn
+......nbbn
+.....nbBBbn
+......nbbn
+.....nbBBbn
+....nmmmmmmn
+...nmmmmmmmmn
+...MMMMMMMMMM
+@ b=b87333 B=8a5020 a=e0fbff
+
+= thorns props 1 1
+.
+..G.....G...G
+...G..G..G.GG
+.GgGGgGGgGgG
+..GgggGggggGG.G
+.GggwgggGgwggGG
+GggGgggwgggGgg
+.GggggGggggggGG
+GgwgGgggGgwgggG
+.GgggggggggGgg
+GgGgwggGgggwgG
+.GgggGgggGggGG
+..GGgggGgggGG
+...G.GG.GG.G
+@ g=5a7a2a G=3a5218 w=d8d0a0
+
+= totem_of_air props 1 1
+...bbbbbbbbbb
+..bBBBBBBBBBBb
+..bBkBBBBBBkBb
+..bBBBBBBBBBBb
+..bBBkkkkkkBBb
+...bbbbbbbbbb
+....bwwwwwwb
+....bwnnnnwb
+....bwnwwwwb
+....bwnnnnwb
+....bwwwwnwb
+....bwnnnnwb
+....bwwwwwwb
+....bBBBBBBb
+...BBBBBBBBBB
+@ b=a0692e B=6e4519 w=d8e8f8 n=f8fcff
+
+= totem_of_earth props 1 1
+...bbbbbbbbbb
+..bBBBBBBBBBBb
+..bBkBBBBBBkBb
+..bBBBBBBBBBBb
+..bBBkkkkkkBBb
+...bbbbbbbbbb
+....bggggggb
+....bgggjggb
+....bggjjggb
+....bgjjjjgb
+....bgjjjjgb
+....bggjjggb
+....bgggGggb
+....bBBBBBBb
+...BBBBBBBBBB
+@ b=a0692e B=6e4519
+
+= totem_of_fire props 1 1
+...bbbbbbbbbb
+..bBBBBBBBBBBb
+..bBkBBBBBBkBb
+..bBBBBBBBBBBb
+..bBBkkkkkkBBb
+...bbbbbbbbbb
+....bOOOOOOb
+....bOOaOOOb
+....bOaoaOOb
+....bOaooaOb
+....baoooraOb
+....baorroab
+....bOarraOb
+....bBBBBBBb
+...BBBBBBBBBB
+@ b=a0692e B=6e4519 O=8a3a14
+
+= totem_of_water props 1 1
+...bbbbbbbbbb
+..bBBBBBBBBBBb
+..bBkBBBBBBkBb
+..bBBBBBBBBBBb
+..bBBkkkkkkBBb
+...bbbbbbbbbb
+....bUUUUUUb
+....bUUiUUUb
+....bUUiiUUb
+....bUiiiiUb
+....biiwiiiUb
+....biiwiiib
+....bUiiiiUb
+....bBBBBBBb
+...BBBBBBBBBB
+@ b=a0692e B=6e4519 w=e0f0ff
+
+= war_banner props 1 1
+....kk
+...kYYk
+....kk
+....nnkkkkkkkk
+....nnkRRRRRRk
+....nnkRRRRRRk
+....nnkRRYYRRk
+....nnkRYYYYRk
+....nnkRRYYRRk
+....nnkRRRRRRk
+....nnkRRkkRRk
+....nnkRk..kRk
+....nnkk....kk
+....nn
+..kknnkk
+@ n=6b4020 R=c8342c Y=f2c14e
+
+= brimstone_vent props 1 1
+.
+.
+.
+.......o
+......oao
+.....oaaao
+.......o
+....ddddddd
+...dddrrrddd
+..ddrrooorrdd
+..ddroaaaordd
+.ddddroaordddd
+.dDdddrrrdddDdd
+..DDDDDDDDDDDD
+@ d=4a3a3a D=2e2424
+
+= broken_turret props 1 1
+.
+.
+.
+.
+......MMM.
+.....Mmmmd.MM
+....MmmmmMddM
+....MmkmmMM
+.....MmmM.r
+.......M.a
+...dd.ddMMdd
+..dmmdmmmmmMd
+..dmmmmmMmmmd
+..DDDDDDDDDDD

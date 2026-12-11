@@ -17,7 +17,7 @@
 	},
 	"healer": {
 		"display_name": "Healer",
-		"texture": "res://sprites/units/green_unit.png",
+		"texture": "res://sprites/units/healer.png",
 		"scene": "res://scenes/units/healer.tscn",
 		"cells": [[0, 0]],
 		"stage": 1,
@@ -226,7 +226,7 @@
 
 	"turret": {
 		"display_name": "Turret",
-		"texture": "res://sprites/units/blue_unit.png",
+		"texture": "res://sprites/units/turret.png",
 		"scene": "res://scenes/units/turret.tscn",
 		"cells": [[0, 0]],
 		"stage": 1,

@@ -1,0 +1,274 @@
+# Graveyard: rotten units
+= zombie units 1 1
+.
+.....hhhh
+....hhhhzz
+....hzzzzzz
+....hzzezze
+....zzzzzzz
+....zZbbbZ
+.....ZZZZ
+...tttttttTTzzz
+...tTtttttTTzZz
+...ttTttt.tt
+...tt.tTtt
+...pppppp
+...ppP.pP
+...pp..zp
+..kkk..kkk
+@ h=3a3a2a e=f7e26b b=5a1a1a t=7a6d8c T=544a63 p=4a5568 P=343c4a
+
+= ghoul units 1 1
+.
+.
+.....zzzzz
+....zzzzzzz
+....zkezkez
+....zzzzzzz
+....zZwZwZz
+.....ZZZZZ
+...ZzzzzzzzZ
+..zZzZzzZzZzz
+.zz.ZzzzzzZ.zz
+.z..ZzzzzzZ..z
+....lllllll
+....ZzZ.ZzZ
+...zzZ...Zzz
+...zz.....zz
+@ z=9aa58a Z=6b7560 e=e34040 l=4a3a2a
+
+= gravedigger units 1 1
+.
+....hhhhhhh
+...hhhhhhhhh
+....dsssssd
+....dsesesd
+....dsssssd
+.....sSSSs....m
+...ddddddddd.mmm
+..sdddddddddsmm
+..sdddddddddsb
+..slllllllllsb
+...ddddddddd.b
+....ddd.ddd..b
+....ddd.ddd..b
+...kkkk.kkkk.b
+@ h=3b3030 s=c9b8a0 S=a8967c d=4a4250
+
+= parasite units 1 1
+.
+.
+.
+.
+.....xxxxx
+...xxzzzzzxx
+..xzzzzzzzzzx
+.xzzezzzzzezzx
+.zzzzzzzzzzzzz
+.ZzzzbbbbbzzzZ
+..ZzzzzzzzzZ
+.z.Z.z.z.z.Z.z
+z..z.z...z.z..z
+.
+@ z=b0c040 Z=7a8a20 x=d8e870 b=3a1a10
+
+= putrid_alchemist units 1 1
+.
+.....ddddd
+....ddddddd
+....dzzzzzd
+....dzezezd
+....dzzzzzd
+.....zZZZz
+...ppppppppp
+..zpppppppppzww
+..zpppppppppzxw
+..zpppppppppwxxw
+...ppppppppwxxxw
+...ppppppppwwwww
+..ppppppppppp
+..PPPPPPPPPPP
+@ x=a8e040 p=5a4a3a P=3e3428
+
+= wraith units 1 1
+.
+.....ddddd
+....ddddddd
+...ddDDDDDdd
+...dDkkkkkDd
+...dDcDkcDDd
+...dDkkkkkDd
+...ddDkkkDdd
+..dddddddddd
+.ddddddddddddd
+dd.dddddddddd.dd
+d..ddddddddd...d
+...dddddddddd
+...dd.ddd.dd
+....d..d..d
+@ d=8a90a8 D=5a607a c=7af0ff
+
+= small_slime units 1 1
+.
+.
+.
+.
+.
+.
+......xxxx
+....xxjjjjxx
+...xjwjjjjjjx
+..xjjjjjjjjjjx
+..jjjekjjjekjj
+..jjjjjjjjjjjj
+..GjjjjjjjjjjG
+...GGGGGGGGGG
+@ x=a8f070 j=6ad84a G=3a9a2a e=10300a
+
+= slime units 2 2
+.
+.
+.
+.
+.
+.
+.
+............xxxxxxxx
+.........xxxjjjjjjjjxxx
+.......xxjjjjjjjjjjjjjjxx
+......xjjwwjjjjjjjjjjjjjjx
+.....xjjwwjjjjjjjjjjjjjjjjx
+....xjjjjjjjjjjjjjjjjjjjjjjx
+....xjjjjjjjjjjjjjjjjjjjjjjx
+...xjjjjjjjjjjjjjjjjjjjjjjjjx
+...jjjjjjjeekjjjjjjeekjjjjjj
+..jjjjjjjjeekjjjjjjeekjjjjjjj
+..jjjjjjjjjjjjjjjjjjjjjjjjjjj
+..jjjjjjjjjjjjjjjjjjjjjjjjjjj
+..jjjjjjjjjjjkkkkkjjjjjjjjjjj
+..jjjjjjjjjjjjkkkjjjjjjjjjjjj
+..jjjjjjjjjjjjjjjjjjjjjjjjjjj
+..GjjjjjjjjjjjjjjjjjjjjjjjjjG
+..GjjjjjjjjjjjjjjjjjjjjjjjjjG
+...GjjjjjjjjjjjjjjjjjjjjjjjG
+...GGjjjjjjjjjjjjjjjjjjjjjGG
+....GGGGGGGGGGGGGGGGGGGGGG
+@ x=a8f070 j=6ad84a G=3a9a2a e=10300a
+
+= blob units 1 1
+.
+.
+.
+.....pppppp
+...ppvvppppppp
+..pvvppppppppp
+.ppvpppppppppppp
+.ppppekpppekpppp
+.pppppppppppppp
+.ppppppkkkppppp
+.pppppppppppppp
+.Ppppppppppppppp
+..PppppppppppppP
+...PPPPPPPPPPP
+@ p=b06ad0 P=7a3a9a v=d8a0f0 e=200a30
+
+= consumer units 1 1
+.
+.
+....zzzzzzz
+...zzzzzzzzz
+..zzzezzzezzz
+..zzzzzzzzzzz
+..zkkkkkkkkkz
+..zkwkwkwkwkz
+..zkkkkkkkkkz
+..zkwkwkwkwkz
+..zzkkkkkkkzz
+..zzzzzzzzzzz
+...zzz...zzz
+...zZz...zZz
+..ZZZZ...ZZZZ
+@ z=7a8a50 Z=4a5a30
+
+= cultist units 1 1
+.
+......pp
+.....pPPp
+....pPPPPp
+...pPPkkPPp
+...pPkekePp
+...pPkkkkPp
+...ppPkkPpp
+..ppppppppp
+..spppppppps
+..sppppzppps
+...ppppzpppp
+...pppzzzppp
+..ppppppppppp
+..PPPPPPPPPPP
+@ p=4a3a5a P=2e2440 e=c0f040 z=9ab060
+
+= broodmother units 2 2
+.
+.
+.
+....zz................zz
+.....zz..............zz
+......zz....xxxx....zz
+.......zz.xxzzzzxx.zz
+........zxzzzzzzzzxz
+.......xzzzzzzzzzzzzx
+......xzzzezzzzezzzzzx
+......zzzzzzzzzzzzzzzz
+....zzzzzzZbbbbZzzzzzzzz
+...zz.zzzzzzZbbZzzzzzz.zz
+..zz..zzzzzzzzzzzzzzzz..zz
+.zz...ZzzzzzzzzzzzzzzZ...zz
+.z....xxxxxxxxxxxxxxxxx....z
+.....xzzzzzzzzzzzzzzzzzx
+....xzzZzzzzZzzzzZzzzzZzx
+...xzzzzzzzzzzzzzzzzzzzzzx
+...zzzzzzZzzzzzzzZzzzzzzzz
+...zzzzzzzzzzzzzzzzzzzzzzz
+...ZzzzzZzzzzzzzzzzzZzzzzZ
+....ZzzzzzzzzzzzzzzzzzzzZ
+.....ZZzzzzzzzzzzzzzzzZZ
+...zz..ZZZZZZZZZZZZZZZZ..zz
+..zz...zz....zz....zz...zz
+.zz...zz.....zz.....zz...zz
+.z...zz......zz......zz...z
+.....z.......zz.......z
+@ z=8a9a40 Z=5a6a20 x=b8c860 b=4a1a10 e=e04040
+
+= abomination units 2 2
+# L shape: top two cells and the lower left cell
+.
+.
+......ssss..........ZZZZZ
+.....sSSSSs.......ZzzzzzZ
+.....sesSes......ZzzezezzZ
+.....sSSSSs......ZzzzzzzzZ
+......sbbs........ZzkkkzZ
+.....zzzzzzz.......ZzzzZ
+...zzzzzzzzzzzzzzzzzzzzzzz
+..zzzZzzzzzzzzzzzzzzzzZzzzz
+.zzzzzzzzZzzzzzzzzzzzzzzzzzz
+.zzzzzwzzzzzzzzzzZzzzzzzzzzz
+.zzzzzzwzzzzzzzzzzzzzzwzzzzz
+..zzzzzzwzzzzzZzzzzzzzzwzzz
+..zzzzzzzzzzzzzzzzzzzzzzzz
+...zzzzzzzzzzzzzzZzzzzzzzz
+...zzzZzzzzzzzzzzzzzzzzz
+...zzzzzzzzzzzzz..zzzzz
+...zzzzzzzzzzzzz...zzz
+...zzzzzzzzzZzzz....zz
+...zzzzZzzzzzzzz
+...zzzzzzzzzzzzz
+...zzzzzzzzzzzzz
+...zzzzzzzzzzzzz
+....zzzzzzzzzzz
+....zzzz...zzzz
+....zzzz...zzzz
+....ZZZZ...ZZZZ
+...ZZZZZ...ZZZZZ
+@ z=a0a878 Z=6a7050 s=d0c8b0 S=a8a088 b=5a1a10 w=e8d8c8

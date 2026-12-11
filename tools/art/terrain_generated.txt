@@ -1,0 +1,343 @@
+# Made by gen_terrain.pl, edit that script instead of this file
+
+= grass terrains 1 1 flat
+@ b=5f9a3e d=4a7f2e l=7cbf55
+lbbbbblbbbbbdbbb
+dbbbbbdbbbbbbbbb
+dbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbdbbbbbbbbbb
+bldbbbblbbbdbbbb
+bdbbbbbdbbbbblbd
+bdbbbbblbbbbbdbb
+bdbbbbbdbbbbbbbb
+bbbbbblbbbbbbbbb
+bbbbbbdbbbbbbbbb
+blbbbbbbbbbbdbbb
+bdddbbbbbbbbbblb
+bbbblbbdbbbbbbdb
+bblbdbbbbbbbbbbb
+bbdbbbbbbbbbbbbb
+
+= dark_grass terrains 1 1 flat
+@ b=2f4f24 d=223a1a l=4a6b33 r=6a2030
+bdbbbbbbbbbbbbbb
+bbbbbbdbbbbbbbbb
+bbbbbbbbbbbbbbdb
+blbbbbdlbbbbbbbb
+bdbbbbbdbbbbbbbb
+dlbbblbbbbbbbbbd
+bddbbddbbbbbbbbb
+bblbbbbbbbbbbbbl
+bbdbbbbbbbbbbbbd
+bbbbbbbbbbbbbbbb
+bbbbrbbbbbbbbbbb
+bbbblbbbbbbdbbbr
+lbbbdblbbbbbbbdb
+lbbbbbdbbbdbbbbb
+dbbbbbbbldbbbbbb
+bdbbbbbbdbbbbbbb
+
+= mud terrains 1 1 flat
+@ b=6b4a2e d=553a22 l=86603c
+ddbbbbbbbbbbbbbb
+dbbbbbbbbblbbbbb
+bbbbbbbbbldbbbbb
+bbbbbbbbddbbbbbb
+bbbbbbbbdbbbbbbb
+bbbbbbbbbbblbbbb
+bbbbbbbbbbddbbbb
+lbbbbbbbbbdbbbbb
+dbbbbbbbbbbbbbbd
+bbbbbbbbbbbbbbbd
+bbbbblbbbbbbbbbb
+bbbbddbbbbbbbbbb
+bbbbdblbbbbbbbbb
+bbbbbddbbbbbbbbb
+bbbbbdbbbbbbbbbb
+blbbbbbbbbbbbbbb
+
+= water terrains 1 1 flat
+@ b=3f6fd0 d=2a4a94 l=7aa2f0
+bbbbbllbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbllbbdbbbb
+bllbbdbbbllbbbbb
+bbbllbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbdblllbddbbbbll
+llbbbblllbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbllbbdbbbbbbbb
+
+= holy_water terrains 1 1 flat
+@ b=7ec8e0 d=5aa8c8 l=d8f4ff y=f5d142
+bbbbbbbbbbbbllbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+llbldbbdbbbbbbbb
+bbllbllbbbbllbbd
+bbbbbbbbbbbbbllb
+bbbbbbbbbbbllbbd
+bbbbbbbbbbbbbllb
+bbbbbllbbdbbbbbb
+bbbbbbbylbbbbbbb
+bbbbbybbbbbbbbby
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbllbbdb
+
+= poisoned_water terrains 1 1 flat
+@ b=5ab83a d=3a8a2a l=a8f070 o=c8ff90
+bbbbbllbbbllbbbb
+bbbbbbbbbbbbbbbb
+bbbbbllbbdbbbbbb
+bbbbbbbllbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbboobbbbbbbb
+bbbbbloobdbboobb
+bbbbbbbllbbboobb
+bbbbbbbbbbbbbbbb
+bbdbbbbbbbbbbbll
+loobbbbbbbbbbbbb
+boobbbbbbbbbbbbb
+bbbbbbbbbboobbbb
+bbbbbbbbbboobbbb
+bbbbbbbbbbbbbbbb
+bbbllbbdllbbdbbb
+
+= oil terrains 1 1 flat
+@ b=1e1e24 d=121216 l=4a4a5a p=6a4a8a
+bbbbbbbllbbdbbbb
+bbbbbbbbbllbbbbb
+bbbbbbbbbbbbbbbb
+bllbbdbbbbbbbbbb
+bbbllllbbdbbbbbb
+bbbbbbbllbbbbbbb
+bbbbbbbpbbbbbbbb
+bbbbbbpbbbbbbbbb
+bbbbbbbbbbbllbbd
+bbbbbbbbbbbbbllb
+bbbbbbllbbdbbbbb
+bbbbbbbbllbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbpbbbbbbbb
+
+= blood terrains 1 1 flat
+@ b=a01a1a d=7a1010 l=d84040
+bbblllbdbbbbbbbb
+bbbbbllbbbbbbbbb
+bbbbbllbbdbbbbbb
+bbbbbbbllbbbbbbb
+bbbllbbdbbbbbbbb
+bbbbbllbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbllbbdbbbbbb
+bbbbbbbllllbbdbb
+bbllbbdbbbbllbbb
+
+= fog terrains 1 1 flat
+@ b=c8ccd4 d=aab0bc l=eef0f4
+bbbblbllllbbbbbb
+bbbllllbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bdbbbbbbbbbbbdbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbddblbbbbbb
+bbbbbbbbllllbllb
+lbbbbbbbbbbbllll
+bbblbbbbbbbbbbbb
+bbllllbbbbbblbbb
+dbbbbbbbbbbllllb
+bbbbbbbbbbbbblbb
+bbbbbbbbbbbbldll
+bblbbbbbbbbbbbbb
+dllllbbldbbbbbbb
+
+= gray_floor_tiles terrains 1 1 flat
+@ b=6a6a74 d=3e3e46 l=85858f
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+
+= lower_gray_floor_tiles terrains 1 1 flat
+@ b=3e3e46 d=26262c l=4e4e58
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+
+= white_floor_tiles terrains 1 1 flat
+@ b=d8d2d0 d=a8a0a0 l=f0ecea
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+llllllldllllllld
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+lbbbbbbdlbbbbbbd
+dddddddddddddddd
+
+= stone_floor terrains 1 1 flat
+@ b=7a7a80 d=4a4a50 l=96969c
+dlllldllllldllll
+dbbbbdbbbbbdbbbb
+dbbbbdbbbbbdbbbb
+dddddddddddddddd
+llldlllldlllldll
+bbbdbbbbdbbbbdbb
+bbbdbbbbdbbbbdbb
+dddddddddddddddd
+ldlllldllldlllll
+bdbbbbdbbbdbbbbb
+bdbbbbdbbbdbbbbb
+dddddddddddddddd
+lllldlllldlllldl
+bbbbdbbbbdbbbbdb
+bbbbdbbbbdbbbbdb
+dddddddddddddddd
+
+= hole_in_floor terrains 1 1 flat
+@ b=6a6a74 d=3e3e46 l=85858f k=0c0a10 e=24222a
+llllllldllllllld
+lbbbbbedlbbbbbbd
+lbbbbeekebebbbbd
+lbbeeekkkkeebbbd
+lbbekkkkkkkeebbd
+lbbkkkkkkkkkeebd
+leekkkkkkkkkkbbd
+ddkkkkkkkkkkkedd
+llekkkkkkkkkkkld
+lbekkkkkkkkkkeed
+lbbkkkkkkkkkeebd
+lbbbkkkkkkkkebbd
+lbbbbkkkkkkeebbd
+lbbbbbeekebbbbbd
+lbbbbbbdlebbbbbd
+dddddddddddddddd
+
+= consecrated_ground terrains 1 1 flat
+@ b=f0ecdc d=d0c8b0 l=fffcf0 y=e0b030
+llllllllllllllld
+lbbbbbbbbbbbbbbd
+lbbbbbyyyybbbbbd
+lbbbyyybbyyybbbd
+lbbyybbyybbyybbd
+lbbybbbyybbbybbd
+lbyybyyyyyybyybd
+lbybbyyyyyybbybd
+lbybbbbyybbbbybd
+lbyybbbyybbbyybd
+lbbybbbyybbbybbd
+lbbyybbyybbyybbd
+lbbbyyybbyyybbbd
+lbbbbbyyyybbbbbd
+lbbbbbbbbbbbbbbd
+dddddddddddddddd
+
+= high_ground terrains 1 1 flat
+@ b=a8b060 d=8a9048 l=c8d080 c=8a6a40 C=5e4a2e
+llllllllllllllll
+bllbllbllbllbllb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbblbbb
+bbbbbbbbbbbbdbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbl
+bbbbbbbbbbbblbbd
+bbbbbbbbbbbbdbbb
+bbbblblbbbbbbbbl
+bbbbdbdbbbbbbbbd
+dddddddddddddddd
+cccccccccccccccc
+cccccccccccccccc
+CCCCCCCCCCCCCCCC
+
+= mountain terrains 1 1 flat
+@ b=7a6044 d=5e4a33 l=9a8060 g=6b5a42 w=f0f0f4 s=c8c8d0
+gggggggggggggggg
+gggggggggggggggg
+gggggggwsggggggg
+gggggggwsggggggg
+ggggggwwssgggggg
+ggggggwwssgggggg
+gggggllbbddggggg
+gggggllbbddggggg
+gggglllbbdddgggg
+ggggllbbbbddgggg
+ggglllbbbbdddggg
+ggllllbbbbddddgg
+ggllllbbbbddddgg
+glllllbbbbdddddg
+gllllbbbbbbddddg
+lllllbbbbbbddddd
+
+= green_mountain terrains 1 1 flat
+@ b=4f8a3a d=356b28 l=6faa50 g=5f9a3e w=f0f0f4 s=c8c8d0
+gggggggggggggggg
+gggggggggggggggg
+gggggggwsggggggg
+gggggggwsggggggg
+ggggggwwssgggggg
+ggggggwwssgggggg
+gggggllbbddggggg
+gggggllbbddggggg
+gggglllbbdddgggg
+ggggllbbbbddgggg
+ggglllbbbbdddggg
+ggllllbbbbddddgg
+ggllllbbbbddddgg
+glllllbbbbdddddg
+gllllbbbbbbddddg
+lllllbbbbbbddddd
