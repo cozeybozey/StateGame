@@ -38,6 +38,9 @@ public partial class World : Node2D
   // Fighting a level from the editor, without rewards or progress
   private bool _testing = false;
 
+  // Raised after each place and each level, so the game can be saved; not while testing a level from the editor
+  public event Action? Autosave;
+
   // The player's placement right before the battle, to retry the level with
   private UnitInfo[,] _playerUnitsBeforeBattle = new UnitInfo[GlobalConstants.GridSize.X, GlobalConstants.GridSize.Y];
 
@@ -942,6 +945,8 @@ public partial class World : Node2D
     if (!place.Completed)
       CompleteLevel();
     Hub.Advance(Map);
+    if (!_testing)
+      Autosave?.Invoke();
     if (place.HasBattle)
     {
       foreach (UnitInfo leaving in Effects.FightWon())
@@ -1079,6 +1084,8 @@ public partial class World : Node2D
 
     _gridOverlay.SetInteractionLocked(false);
     ShowButtons(_worldMapButton);
+    if (!_testing)
+      Autosave?.Invoke();
   }
 
   private void ShowButtons(params Button[] visible)

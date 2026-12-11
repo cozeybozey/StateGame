@@ -147,8 +147,14 @@ public static class Effects
   {
     Clear();
     foreach (Godot.Collections.Dictionary effect in data["effects"].AsGodotArray())
-      Current.Add(new Active { Id = effect["id"].AsString(), FightsLeft = effect["fights"].AsInt32() });
+    {
+      if (All.Any(e => e.Id == effect["id"].AsString()))
+        Current.Add(new Active { Id = effect["id"].AsString(), FightsLeft = effect["fights"].AsInt32() });
+    }
     foreach (Godot.Collections.Dictionary unit in data["hired"].AsGodotArray())
-      HiredUnits.Add(new Hired { Unit = GlobalConstants.UnitsData[unit["id"].AsString()], FightsLeft = unit["fights"].AsInt32() });
+    {
+      if (GlobalConstants.FindUnit(unit["id"].AsString()) is UnitInfo hired)
+        HiredUnits.Add(new Hired { Unit = hired, FightsLeft = unit["fights"].AsInt32() });
+    }
   }
 }

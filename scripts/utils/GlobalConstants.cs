@@ -24,6 +24,11 @@ public static class GlobalConstants
   public static Godot.Collections.Dictionary<string, UnitInfo> UnitsData = new Godot.Collections.Dictionary<string, UnitInfo>();
   public static Godot.Collections.Dictionary<string, TerrainInfo> TerrainsData = new Godot.Collections.Dictionary<string, TerrainInfo>();
   public static Godot.Collections.Dictionary<string, PropInfo> PropsData = new Godot.Collections.Dictionary<string, PropInfo>();
+
+  // Lookups for saves, which can name units, terrain or props that a later version of the game removed
+  public static UnitInfo? FindUnit(string id) => UnitsData.TryGetValue(id, out UnitInfo unit) ? unit : null;
+  public static TerrainInfo? FindTerrain(string id) => TerrainsData.TryGetValue(id, out TerrainInfo terrain) ? terrain : null;
+  public static PropInfo? FindProp(string id) => PropsData.TryGetValue(id, out PropInfo prop) ? prop : null;
   public static readonly Dictionary<string, HashSet<string>> PropTerrainCompatibility = new()
   {
     { "vegetation", new HashSet<string> { "vegetation" } },

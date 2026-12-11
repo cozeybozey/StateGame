@@ -107,7 +107,7 @@ public class Hub
       Market = Units(data["market"].AsGodotArray()),
       RestockAt = data["restockAt"].AsInt32(),
       ScoutOffer = Units(data["scoutOffer"].AsGodotArray()),
-      Scouting = scouting != "" ? GlobalConstants.UnitsData[scouting] : null,
+      Scouting = scouting != "" ? GlobalConstants.FindUnit(scouting) : null,
       ScoutReadyAt = data["scoutReadyAt"].AsInt32(),
       Buildings = data.ContainsKey("buildings") ? LoadBuildings(data["buildings"].AsGodotDictionary()) : new(HubArea.DefaultCells),
     };
@@ -142,6 +142,6 @@ public class Hub
 
   private static List<UnitInfo> Units(Godot.Collections.Array ids)
   {
-    return ids.Select(id => GlobalConstants.UnitsData[id.AsString()]).ToList();
+    return ids.Select(id => GlobalConstants.FindUnit(id.AsString())).OfType<UnitInfo>().ToList();
   }
 }

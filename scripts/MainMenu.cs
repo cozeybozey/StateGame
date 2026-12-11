@@ -32,6 +32,10 @@ public partial class MainMenu : Control
   private DecksHandler _decksHandler;
   private World _world;
 
+  // Written into every save; raise it when the save format changes so loading can convert older saves
+  private const int SaveVersion = 1;
+  private const string AutosaveFile = "Autosave.json";
+
   // Whether any menu covers the game, so game shortcuts wait
   public bool IsOpen => _startScreen.Visible || _mainMenuPanel.Visible || _settingsPanel.Visible || _saveGamePanel.Visible || _saveGamesPanel.Visible;
 
@@ -59,6 +63,7 @@ public partial class MainMenu : Control
 
     _decksHandler = GetTree().CurrentScene.GetNode<DecksHandler>("CanvasLayer/SelectionUi/HBoxContainer/DecksHandler");
     _world = GetNode<World>("/root/World");
+    _world.Autosave += () => SaveGame("user://" + AutosaveFile);
 
     _optionsButton.Pressed += OnOptionsButtonPressed;
     _saveGameButton.Pressed += OnSaveGameButtonPressed;
@@ -543,6 +548,7 @@ VBoxContainer column, string text, bool primary, Action onPressed)
       amountOfNodesPerLayerPerSection.Add(sectionArray);
     }
     saveData["amountOfNodesPerLayerPerSection"] = amountOfNodesPerLayerPerSection;
+    saveData["version"] = SaveVersion;
     saveData["coins"] = _world.Coins;
     saveData["hub"] = _world.Hub.Save();
     saveData["effects"] = Effects.Save();
@@ -583,7 +589,7 @@ VBoxContainer column, string text, bool primary, Action onPressed)
         int x = unitData["x"].AsInt32();
         int y = unitData["y"].AsInt32();
         string id = unitData["id"].AsString();
-        _decksHandler.Decks[deckName][x, y] = GlobalConstants.UnitsData[id];
+        _decksHandler.Decks[deckName][x, y] = GlobalConstants.FindUnit(id);
       }
     }
 
@@ -596,7 +602,8 @@ VBoxContainer column, string text, bool primary, Action onPressed)
       var unitData = unitEntry.AsGodotDictionary();
       string id = unitData["id"].AsString();
       int amount = unitData["amount"].AsInt32();
-      UnitInfo unitInfo = GlobalConstants.UnitsData[id];
+      if (GlobalConstants.FindUnit(id) is not UnitInfo unitInfo)
+        continue;
       _decksHandler.AvailableUnits.Add(unitInfo);
       _decksHandler.AmountPerUnit[id] = amount;
     }
@@ -613,7 +620,8 @@ VBoxContainer column, string text, bool primary, Action onPressed)
 
       List<UnitInfo> rewards = new();
       foreach (var rewardEntry in levelData["rewards"].AsGodotArray())
-        rewards.Add(GlobalConstants.UnitsData[rewardEntry.AsString()]);
+        if (GlobalConstants.FindUnit(rewardEntry.AsString()) is UnitInfo reward)
+          rewards.Add(reward);
 
       var nextNodes = new List<string>();
       foreach (var nextNode in levelData["nextNodes"].AsGodotArray())
@@ -630,7 +638,8 @@ VBoxContainer column, string text, bool primary, Action onPressed)
           int x = unitData["x"].AsInt32();
           int y = unitData["y"].AsInt32();
           string id = unitData["id"].AsString();
-          grid[x, y] = unitData.ContainsKey("upgraded") && unitData["upgraded"].AsBool() ? GlobalConstants.UnitsData[id].Upgrade() : GlobalConstants.UnitsData[id];
+          UnitInfo? unit = GlobalConstants.FindUnit(id);
+          grid[x, y] = unit != null && unitData.ContainsKey("upgraded") && unitData["upgraded"].AsBool() ? unit.Upgrade() : unit;
         }
         units.Add(grid);
       }
@@ -646,7 +655,7 @@ VBoxContainer column, string text, bool primary, Action onPressed)
           int x = terrainData["x"].AsInt32();
           int y = terrainData["y"].AsInt32();
           string id = terrainData["id"].AsString();
-          grid[x, y] = GlobalConstants.TerrainsData[id];
+          grid[x, y] = GlobalConstants.FindTerrain(id) ?? GlobalConstants.TerrainsData["grass"];
         }
         terrains.Add(grid);
       }
@@ -662,7 +671,7 @@ VBoxContainer column, string text, bool primary, Action onPressed)
           int x = propData["x"].AsInt32();
           int y = propData["y"].AsInt32();
           string id = propData["id"].AsString();
-          grid[x, y] = GlobalConstants.PropsData[id];
+          grid[x, y] = GlobalConstants.FindProp(id);
         }
         props.Add(grid);
       }
