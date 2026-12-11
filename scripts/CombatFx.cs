@@ -176,6 +176,7 @@ public partial class CombatFx : Node2D
 
     if (holdTime == null)
       return root;
+    ShowProjectiles(from, ends, color);
 
     Tween tween = root.CreateTween();
     tween.TweenInterval(Mathf.Max(0.02f, holdTime.Value * TimeScale));
@@ -196,7 +197,114 @@ public partial class CombatFx : Node2D
     return points;
   }
 
+  public enum Burst { Hit, Heal, Buff, Debuff, Stun, Summon }
+
+  // Small pixel particles on an entity, one look per kind of event:
+  // sparks for a hit, rising plus signs for a heal, rising or sinking chevrons for a buff or debuff,
+  // stars circling over the head for a stun and a ring of dust for a summon
+  public void ShowBurst(Vector2 center, Burst kind)
+  {
+    float t = TimeScale;
+    Node2D root = new Node2D();
+    AddChild(root);
+    float half = GlobalConstants.TileSize * 0.5f;
+    switch (kind)
+    {
+      case Burst.Hit:
+        for (int i = 0; i < 6; i++)
+        {
+          float a = Mathf.Tau * i / 6 + GD.Randf() * 0.6f;
+          Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+          Polygon2D spark = Pixel(center, i % 2 == 0 ? new Color(1f, 0.85f, 0.4f) : new Color(1f, 0.35f, 0.2f), 2);
+          root.AddChild(spark);
+          spark.CreateTween().TweenProperty(spark, "position", dir * (8 + GD.Randf() * 6), 0.22f * t).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        }
+        break;
+      case Burst.Heal:
+      case Burst.Buff:
+      case Burst.Debuff:
+        for (int i = 0; i < 3; i++)
+        {
+          Vector2 start = center + new Vector2((i - 1) * 9, half * 0.3f - (i % 2) * 5);
+          Color color = kind == Burst.Heal ? new Color(0.45f, 1f, 0.45f) : kind == Burst.Buff ? new Color(1f, 0.85f, 0.3f) : new Color(0.75f, 0.45f, 1f);
+          Polygon2D sign = kind == Burst.Heal ? Plus(start, color) : Chevron(start, color, kind == Burst.Buff);
+          root.AddChild(sign);
+          Tween move = sign.CreateTween();
+          move.TweenInterval(i * 0.05f * t);
+          move.TweenProperty(sign, "position", new Vector2(0, kind == Burst.Debuff ? 10 : -14), 0.4f * t).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        }
+        break;
+      case Burst.Stun:
+        for (int i = 0; i < 3; i++)
+        {
+          Polygon2D star = Plus(Vector2.Zero, new Color(1f, 0.95f, 0.4f), 1);
+          root.AddChild(star);
+          float offset = Mathf.Tau * i / 3;
+          Vector2 orbit = center + new Vector2(0, -half + 2);
+          star.CreateTween().TweenMethod(Callable.From<float>(a => star.Position = orbit + new Vector2(Mathf.Cos(a + offset) * 9, Mathf.Sin(a + offset) * 3)), 0f, Mathf.Tau, 0.7f * t);
+        }
+        break;
+      case Burst.Summon:
+        for (int i = 0; i < 10; i++)
+        {
+          float a = Mathf.Tau * i / 10;
+          Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.5f);
+          Polygon2D dust = Pixel(center + new Vector2(0, half * 0.6f), new Color(0.92f, 0.9f, 0.85f), 2);
+          root.AddChild(dust);
+          dust.CreateTween().TweenProperty(dust, "position", dir * half, 0.3f * t).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+        }
+        break;
+    }
+    Tween fade = root.CreateTween();
+    fade.TweenInterval((kind == Burst.Stun ? 0.45f : 0.2f) * t);
+    fade.TweenProperty(root, "modulate:a", 0.0f, 0.25f * t);
+    fade.TweenCallback(Callable.From(root.QueueFree));
+  }
+
+  // A bright pip that flies from the source to each end of a strike, so shots read as travelling
+  private void ShowProjectiles(Vector2 from, List<Vector2> ends, Color color)
+  {
+    foreach (Vector2 to in ends)
+    {
+      Polygon2D pip = Pixel(Vector2.Zero, color.Lightened(0.5f), 3);
+      AddChild(pip);
+      pip.Position = from;
+      Tween tween = pip.CreateTween();
+      tween.TweenProperty(pip, "position", to, 0.1f * TimeScale).SetTrans(Tween.TransitionType.Linear);
+      tween.TweenCallback(Callable.From(pip.QueueFree));
+    }
+  }
+
+  private static Polygon2D Pixel(Vector2 at, Color color, float size)
+  {
+    float h = size / 2;
+    return new Polygon2D { Polygon = new[] { at + new Vector2(-h, -h), at + new Vector2(h, -h), at + new Vector2(h, h), at + new Vector2(-h, h) }, Color = color };
+  }
+
+  // A plus sign made of 2-pixel squares; unit scales its arm length
+  private static Polygon2D Plus(Vector2 at, Color color, int unit = 2)
+  {
+    float a = unit, b = unit * 3;
+    return new Polygon2D
+    {
+      Color = color,
+      Polygon = new[] { at + new Vector2(-a, -b), at + new Vector2(a, -b), at + new Vector2(a, -a), at + new Vector2(b, -a), at + new Vector2(b, a), at + new Vector2(a, a),
+        at + new Vector2(a, b), at + new Vector2(-a, b), at + new Vector2(-a, a), at + new Vector2(-b, a), at + new Vector2(-b, -a), at + new Vector2(-a, -a) },
+    };
+  }
+
+  private static Polygon2D Chevron(Vector2 at, Color color, bool up)
+  {
+    float s = up ? 1 : -1;
+    return new Polygon2D
+    {
+      Color = color,
+      Polygon = new[] { at + new Vector2(-5, 3 * s), at + new Vector2(0, -2 * s), at + new Vector2(5, 3 * s), at + new Vector2(5, 6 * s), at + new Vector2(0, 1 * s), at + new Vector2(-5, 6 * s) },
+    };
+  }
+
   public void ClearAll()
+
   {
     foreach (Node child in GetChildren())
       child.QueueFree();

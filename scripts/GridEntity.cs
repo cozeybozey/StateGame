@@ -68,6 +68,8 @@ public partial class GridEntity : Node2D
     UpdateHealthBar();
 
     _globalSignals.EmitSignal(GlobalSignals.SignalName.GridEntitySpawned, this, !_placed);
+    if (!_placed && this is Unit)
+      CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Summon);
 
     Start();
   }
@@ -273,7 +275,10 @@ public partial class GridEntity : Node2D
       Health -= effectiveDamage;
       displayedText = effectiveDamage.ToString();
       if (effectiveDamage > 0)
+      {
         Sfx.Play(Sound.Hit, -8);
+        CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Hit);
+      }
 
       effectiveAmount = damageTaken;
       if (Health <= 0)
@@ -294,7 +299,10 @@ public partial class GridEntity : Node2D
       displayedText = effectiveHealing.ToString();
       displayedColor = Colors.Green;
       if (effectiveHealing > 0)
+      {
         Sfx.Play(Sound.Heal, -10);
+        CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Heal);
+      }
       effectiveAmount = effectiveHealing;
     }
     UpdateHealthBar();
@@ -331,7 +339,10 @@ public partial class GridEntity : Node2D
     string text = amount < 0 ? $"{amount} {stat}" : $"+{amount} {stat}";
     Color color = amount < 0 ? Colors.Red : Colors.Yellow;
     if (amount != 0)
+    {
       PlayBuffSound(amount > 0);
+      CombatFx.Instance?.ShowBurst(GlobalPosition, amount > 0 ? CombatFx.Burst.Buff : CombatFx.Burst.Debuff);
+    }
     if (amount > 0)
       OnBuffed();
 

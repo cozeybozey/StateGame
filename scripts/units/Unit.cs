@@ -623,6 +623,7 @@ public partial class Unit : GridEntity
     Stunned = true;
     SpawnFloatingText("Stunned", Colors.Red);
     PlayBuffSound(false);
+    CombatFx.Instance?.ShowBurst(GlobalPosition, CombatFx.Burst.Stun);
   }
 
   public override void Remove()
