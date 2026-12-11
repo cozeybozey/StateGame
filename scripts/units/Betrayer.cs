@@ -8,12 +8,12 @@ public partial class Betrayer : Unit
 
   public override List<Vector2I> GetTargets(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
-    // Make sure unit cannot target itself
+    // Only enemies it can see are turned
     List<Unit> availableUnits = new List<Unit>();
     foreach (Unit unit in units)
     {
       bool protectedByIronWill = !Side && unit.Side && Relics.Has("iron_will");
-      if (unit != this && !protectedByIronWill && LineOfSight.CanSee(GetOccupiedCells(), unit.OccupiedMainCell, terrainGrid, propsGrid))
+      if (unit.Side != Side && !protectedByIronWill && LineOfSight.CanSee(GetOccupiedCells(), unit.OccupiedMainCell, terrainGrid, propsGrid))
         availableUnits.Add(unit);
     }
 

@@ -19,7 +19,8 @@ public partial class Cherub : Unit
     if (targets.Count == 0) return;
 
     Unit target = unitsGrid[targets[0].X, targets[0].Y];
-    if (target == null) return;
+    // An enemy first in the column takes the blessing for itself, so the cherub holds it back
+    if (target == null || target.Side != Side) return;
 
     target.ChangeDamage(Damage);
     target.ChangeSpeed(Damage);

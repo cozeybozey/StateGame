@@ -14,8 +14,8 @@ public partial class Consumer : Unit
 
     if (_shouldConsume)
     {
-      // Predicate makes sure closest unit has to be friendly
-      Tuple<Unit, Vector2I>? closestAlly = GetClosestUnit(units, u => u.Side == Side);
+      // Only an ally that is already badly hurt, at half health or less, is worth consuming
+      Tuple<Unit, Vector2I>? closestAlly = GetClosestUnit(units, u => u.Side == Side && u != this && u.Health * 2 <= u.MaxHealth);
 
       if (closestAlly != null)
       {
@@ -24,7 +24,6 @@ public partial class Consumer : Unit
       else
       {
         // No valid ally to consume — fallback to attacking frontmost enemies this turn
-        SpawnFloatingText("No ally to consume", Colors.Red);
         int numTargets = 1 + _consumedCount;
         List<Vector2I> enemies = FindFrontmostEnemies(unitsGrid, numTargets);
         result.AddRange(enemies);
@@ -50,7 +49,9 @@ public partial class Consumer : Unit
       return;
     }
 
-    if (_shouldConsume)
+    // With no ally to consume the targets are enemies, which it attacks instead
+    bool attack = !_shouldConsume || targets.All(t => !GlobalFunctions.IsCellInsideGrid(t) || unitsGrid[t.X, t.Y]?.Side != Side);
+    if (!attack)
     {
       // Consume attempt: only consume on consume-turn. If consumption succeeds, switch to attack next turn (false).
       Vector2I alliedTarget = targets[0];
@@ -88,7 +89,7 @@ public partial class Consumer : Unit
     }
     else
     {
-      // Attack turn: deal damage to enemy targets only
+      // Attack: deal damage to enemy targets only
       for (int i = 0; i < targets.Count; i++)
       {
         Vector2I t = targets[i];

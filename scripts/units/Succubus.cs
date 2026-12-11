@@ -16,7 +16,8 @@ public partial class Succubus : Unit
     foreach (Vector2I target in targets)
     {
       Unit targetUnit = unitsGrid[target.X, target.Y];
-      if (targetUnit != null)
+      // An ally first in the column shields the enemy behind it
+      if (targetUnit != null && targetUnit.Side != Side)
       {
         targetUnit.Stun();
       }

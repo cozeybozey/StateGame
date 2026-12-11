@@ -26,6 +26,11 @@ public partial class Saboteur : Unit
       }
     }
 
+    // Behind an ally it waits for the way to clear instead of exploding
+    Vector2I ahead = new(OccupiedMainCell.X, OccupiedMainCell.Y + (Side ? -1 : 1));
+    if (GlobalFunctions.IsCellInsideGrid(ahead) && unitsGrid[ahead.X, ahead.Y] is Unit blocker && blocker != this && blocker.Side == Side)
+      return [];
+
     if (Side)
     {
       if (!GlobalFunctions.CanMoveToCell(this, new Vector2I(OccupiedMainCell.X, OccupiedMainCell.Y - 1), unitsGrid, terrainGrid, propsGrid))
@@ -61,7 +66,7 @@ public partial class Saboteur : Unit
       foreach (Vector2I target in targets)
       {
         Unit targetUnit = unitsGrid[target.X, target.Y];
-        if (targetUnit != null)
+        if (targetUnit != null && targetUnit.Side != Side)
         {
           targetUnit.ChangeHealth(-Damage, this);
         }
