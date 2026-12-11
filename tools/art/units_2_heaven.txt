@@ -292,3 +292,21 @@
 .....nnnnnnnnnnnnnnnnnnnn
 .....MMMMMMMMMMMMMMMMMMMM
 @ n=d4dbe3 a=fff3b0
+
+= choir_leader units 1 1
+.....yyyyy
+....y.....y
+.....hhhhh
+....hsssssh
+....hsesesh
+....hsssssh
+.....ssqss
+...wwwwwwwww
+..swwbbbbbwws
+..swbwwwwwbws
+...wbwwwwwbw
+...wwbbbbbww
+...wwwwywwww
+...wwwwywwww
+..WwwwwwwwwwW
+..WWWWWWWWWWW

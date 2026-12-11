@@ -348,3 +348,20 @@ WwwwwrrrrrrRRrroaorRRrrrrrrwwwwW
 ....dDcDDDDcDDDDDcDDDDDcDDDDd
 ....ddddddddddddddddddddddddd
 @ d=3a3550 D=24203a s=8a8aa0 c=a070ff C=6040c0 w=f0e0ff
+
+= warlord units 1 1
+..w.........w
+..ww.MMMMM.ww
+...wMmmmmmMw
+....MrrrrrM...m
+....rryryrr..mnm
+....rrrrrrr..mnm
+.....rRRRr....b
+...MMmmmmmMM..b
+..rMmmmmmmmMr.b
+..rMmMmmmMmMrrb
+...MmmmmmmmM..b
+...MmmmmmmmM
+....RRRRRRR
+....RRR.RRR
+...DDDD.DDDD

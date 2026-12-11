@@ -272,3 +272,20 @@ d..ddddddddd...d
 ....ZZZZ...ZZZZ
 ...ZZZZZ...ZZZZZ
 @ z=a0a878 Z=6a7050 s=d0c8b0 S=a8a088 b=5a1a10 w=e8d8c8
+
+= lich units 1 1
+....y.y.y.y
+....yyyyyyy
+.....wwwww
+....wwwwwww
+....wkcwkcw
+....wwwkwww
+.....wkwkw
+...ppppppppp
+..pPppvvvppPp
+..wPpppvpppPw
+...Ppppvppp.c
+...PpppppppPC
+...Ppppvppp.
+..PPpppppppPP
+..PPPPPPPPPPP

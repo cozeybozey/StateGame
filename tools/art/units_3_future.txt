@@ -233,3 +233,20 @@
 ...MMMMMMMMMMMMMMMMMMMMMMMM
 ...DDDDDDDDDDDDDDDDDDDDDDDD
 @ b=8a3a2a B=6a2a1e
+
+= signal_relay units 1 1
+......c
+.....nmn
+......m
+....mmmmmm
+...mnnnnnnm
+...mncccccm
+...mncCcCcm
+...mnnnnnnm
+....mmmmmm
+...MmmmmmmM
+..Mmmd.dmmmM
+..MmmmcmmmmM
+...MmmmmmmM
+....dd..dd
+...DDD..DDD

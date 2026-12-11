@@ -1359,5 +1359,95 @@
 		"types": [
 			"demonic"
 		]
+	},
+	"rootwarden": {
+		"display_name": "Rootwarden",
+		"texture": "res://sprites/units/rootwarden.png",
+		"scene": "res://scenes/units/rootwarden.tscn",
+		"cells": [[0, 0]],
+		"stage": 1,
+		"cost": 1,
+		"targeting": "closest",
+		"description": "Deal damage to closest visible unit. When the fight starts, the allies directly left and right of it gain +1 armor.",
+		"health": 12,
+		"damage": 3,
+		"armor": 0,
+		"speed": 7,
+		"rarity": "common",
+		"types": [
+			"primal"
+		]
+	},
+	"choir_leader": {
+		"display_name": "Choir Leader",
+		"texture": "res://sprites/units/choir_leader.png",
+		"scene": "res://scenes/units/choir_leader.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Deal damage to closest visible unit. When the fight starts, every other friendly holy unit gains +2 max health.",
+		"health": 8,
+		"damage": 2,
+		"armor": 0,
+		"speed": 7,
+		"rarity": "rare",
+		"types": [
+			"holy"
+		]
+	},
+	"signal_relay": {
+		"display_name": "Signal Relay",
+		"texture": "res://sprites/units/signal_relay.png",
+		"scene": "res://scenes/units/signal_relay.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Deal damage to closest visible unit. When the fight starts, gain +1 damage for each other friendly machinery unit in the same row.",
+		"health": 9,
+		"damage": 2,
+		"armor": 0,
+		"speed": 8,
+		"rarity": "rare",
+		"types": [
+			"machinery"
+		]
+	},
+	"lich": {
+		"display_name": "Lich",
+		"texture": "res://sprites/units/lich.png",
+		"scene": "res://scenes/units/lich.tscn",
+		"cells": [[0, 0]],
+		"stage": 3,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Deal damage to closest visible unit. When the fight starts, if every friendly unit is rotten, gain +3 damage and +8 max health.",
+		"health": 10,
+		"damage": 3,
+		"armor": 0,
+		"speed": 7,
+		"rarity": "epic",
+		"types": [
+			"rotten"
+		]
+	},
+	"warlord": {
+		"display_name": "Warlord",
+		"texture": "res://sprites/units/warlord.png",
+		"scene": "res://scenes/units/warlord.tscn",
+		"cells": [[0, 0]],
+		"stage": 2,
+		"cost": 2,
+		"targeting": "closest",
+		"description": "Deal damage to closest visible unit. When the fight starts, every friendly demonic unit behind it in the same column gains +1 damage.",
+		"health": 12,
+		"damage": 3,
+		"armor": 0,
+		"speed": 7,
+		"rarity": "rare",
+		"types": [
+			"demonic"
+		]
 	}
 }

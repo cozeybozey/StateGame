@@ -514,3 +514,21 @@
 ..MmM.MmM.MmM
 ..MMM.MMM.MMM
 @ m=a8adb8 M=5a5f6a
+
+= rootwarden units 1 1
+.
+.....GGGGG..j
+....GgjgjgG.jj
+....GhhhhhG.b
+....hbebebh.b
+....hbbbbbh.b
+.....hBBBh..b
+...GGgggggGGb
+..jgggbbbgggb
+..jgggbbbggjb
+...gggbbbgg.b
+...GgggggGg.b
+....hhhhhhh.b
+....hhh.hhh.b
+....HHH.HHH
+...BBBB.BBBB
