@@ -76,6 +76,7 @@ public partial class GridEntity : Node2D
 	public override void _Process(double delta)
 	{
     AdvanceMove((float)delta);
+    AdvanceIdle((float)delta);
 
     if (Damagable)
     {
@@ -492,6 +493,26 @@ public partial class GridEntity : Node2D
     tween.TweenProperty(_sprite, "position", dir * 4.0f, 0.04f * t);
     tween.TweenProperty(_sprite, "position", -dir * 1.5f, 0.06f * t);
     tween.TweenProperty(_sprite, "position", Vector2.Zero, 0.08f * t);
+  }
+
+  // Entities that bob up and down while standing still; units do, props do not
+  protected virtual bool Idles => false;
+  private const float IdleStepTime = 0.55f;
+  private float _idleTime = -1;
+
+  // Two-step idle bob: the sprite moves up one pixel and back, out of step with its neighbours.
+  // It waits while a lunge or reaction moves the sprite.
+  private void AdvanceIdle(float delta)
+  {
+    if (!Idles || _dead || _sprite == null)
+      return;
+    if (_idleTime < 0)
+      _idleTime = GD.Randf() * 2 * IdleStepTime;
+    _idleTime += delta;
+    if (_spriteTween != null && _spriteTween.IsValid() && _spriteTween.IsRunning())
+      return;
+    bool up = (int)(_idleTime / IdleStepTime) % 2 == 1;
+    _sprite.Position = new Vector2(0, up ? -1 : 0);
   }
 
   // Small "pop" for buffs / heals

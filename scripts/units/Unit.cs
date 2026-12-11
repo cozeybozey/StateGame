@@ -29,6 +29,7 @@ public partial class Unit : GridEntity
   protected OverlayLayer _targetedCellsLayer;
 
   private TextureProgressBar _actionBar;
+  protected override bool Idles => true;
   public int ActionProgress = 0;
 
   public void Initialize(UnitInfo unitInfo, bool side, Vector2I startCell, bool placed = false)
