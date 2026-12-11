@@ -44,7 +44,9 @@
 		"armor": 1,
 		"speed": 0,
 		"rarity": "common",
-		"types": []
+		"types": [
+			"machinery"
+		]
 	},
 	"booster": {
 		"display_name": "Booster",
