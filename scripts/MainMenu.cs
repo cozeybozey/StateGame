@@ -42,6 +42,9 @@ public partial class MainMenu : Control
   // Called when the node enters the scene tree for the first time.
   public override void _Ready()
   {
+    ErrorReport.Install();
+    ErrorReport.FirstError += () => Hints.Show("error_report", "Something went wrong",
+      "The game ran into an error and wrote down what happened. You can keep playing. To help fix it, open Settings and press Copy error report, then send the text to the developer.");
     _dimmer = GetNode<ColorRect>("Dimmer");
     _mainMenuPanel = GetNode<PanelContainer>("MainMenu");
     _optionsButton = GetNode<Button>("MainMenu/Buttons/OptionsButton");
@@ -253,6 +256,24 @@ VBoxContainer column, string text, bool primary, Action onPressed)
       tips.Disabled = true;
     };
     rows.AddChild(tips);
+
+    HBoxContainer reportRow = new();
+    reportRow.AddThemeConstantOverride("separation", 8);
+    Button copyReport = UiHelpers.MakeButton("Copy error report");
+    copyReport.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    copyReport.TooltipText = "Copies the game's version and this session's errors, to send to the developer";
+    copyReport.Pressed += () =>
+    {
+      DisplayServer.ClipboardSet(ErrorReport.Text());
+      copyReport.Text = ErrorReport.Count == 0 ? "Copied (no errors)" : "Copied";
+    };
+    reportRow.AddChild(copyReport);
+    Button openFolder = UiHelpers.MakeButton("Open log folder");
+    openFolder.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    openFolder.TooltipText = "Opens the folder with errors.txt, the logs and the saves";
+    openFolder.Pressed += ErrorReport.OpenFolder;
+    reportRow.AddChild(openFolder);
+    rows.AddChild(reportRow);
 
     rows.AddChild(new Label
     {
