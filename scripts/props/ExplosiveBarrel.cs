@@ -7,6 +7,7 @@ public partial class ExplosiveBarrel : Prop
   public override void DeathRattle(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
     SpawnFloatingText("Boom", Colors.Orange);
+    Sfx.Play(Sound.Explosion, -4);
     for (int dx = -1; dx <= 1; dx++)
     {
       for (int dy = -1; dy <= 1; dy++)

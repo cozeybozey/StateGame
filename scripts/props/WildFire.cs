@@ -31,6 +31,7 @@ public partial class WildFire : Prop
       propInstance!.Initialize(GetInfo(), targetLocation);
       _propsNode.AddChild(propInstance);
       propInstance.SpawnFloatingText("Created", Colors.Green);
+      Sfx.Play(Sound.Fire, -10);
     }
   }
 }

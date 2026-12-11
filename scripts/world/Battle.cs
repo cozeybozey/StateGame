@@ -260,6 +260,7 @@ public class Battle
 
       Unit revived = _board.SpawnUnit(zombie.GetStartInfo(), zombie.Side, cell.Value, beforeAdd: SetPlayData);
       revived.SpawnFloatingText("Revived", Colors.Green);
+      Sfx.Play(Sound.Rise, -6);
     }
 
     foreach (Unit zombie in zombies)

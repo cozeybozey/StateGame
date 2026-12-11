@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat, Arrow, Laser, Explosion, Fire, Summon, Stun }
+public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat, Arrow, Laser, Explosion, Fire, Summon, Stun, Totem, Rise }
 
 // Short sound effects made from simple waves when the game starts, so the project needs no audio files
 public static class Sfx
@@ -148,6 +148,17 @@ public static class Sfx
       case Sound.Summon:
         foreach (float note in new[] { 392f, 523f, 784f })
           Tone(samples, 0.06f, note, note * 1.02f, Wave.Sine, 0.4f, 10);
+        break;
+      case Sound.Totem:
+        // Two hollow knocks on wood
+        Tone(samples, 0.05f, 520, 380, Wave.Triangle, 0.5f, 45);
+        Tone(samples, 0.03f, 0, 0, Wave.Sine, 0, 0);
+        Tone(samples, 0.07f, 440, 320, Wave.Triangle, 0.5f, 40);
+        break;
+      case Sound.Rise:
+        // A low groan that swells and sinks
+        Tone(samples, 0.18f, 95, 120, Wave.Square, 0.18f, 2);
+        Tone(samples, 0.24f, 120, 80, Wave.Square, 0.18f, 8);
         break;
       case Sound.Stun:
         // A ringing bonk

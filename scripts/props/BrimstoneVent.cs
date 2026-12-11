@@ -27,6 +27,7 @@ public partial class BrimstoneVent : Prop
     Vector2I target = cells.OrderBy(_ => GD.Randi()).First();
     Prop fire = GD.Load<PackedScene>(fireInfo.ScenePath).Instantiate<Prop>();
     fire.Initialize(fireInfo, target);
+    Sfx.Play(Sound.Fire, -10);
     GetTree().CurrentScene.GetNode("Props").AddChild(fire);
   }
 }

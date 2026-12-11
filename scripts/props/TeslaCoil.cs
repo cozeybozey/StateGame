@@ -24,6 +24,7 @@ public partial class TeslaCoil : Prop
     if (target == null)
       return;
     SpawnFloatingText("Zap", GamePalette.Section(2));
+    Sfx.Play(Sound.Laser, -8);
     target.ChangeHealth(-Damage, this);
   }
 }

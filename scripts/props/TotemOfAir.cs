@@ -9,6 +9,7 @@ public partial class TotemOfAir : Prop
 
   public override void TurnEnd(Unit[,] unitsGrid, Terrain[,] terrainGrid, Prop[,] propsGrid, List<Unit> units, List<Unit> deadUnits)
   {
+    Sfx.Play(Sound.Totem, -10);
     Unit? randomFriendlyUnit = units
       .Where(u => u.Side == Side)
       .OrderBy(_ => GD.Randi())

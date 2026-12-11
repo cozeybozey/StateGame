@@ -12,5 +12,6 @@ public partial class CursedGrave : Prop
     zombie.Initialize(zombieInfo, Side, OccupiedMainCell);
     deadUnits.Add(zombie);
     SpawnFloatingText("A zombie stirs", GamePalette.Section(3));
+    Sfx.Play(Sound.Rise, -6);
   }
 }
