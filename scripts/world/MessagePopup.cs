@@ -77,8 +77,10 @@ public partial class MessagePopup : PanelContainer
     confirmButton.Disabled = true;
     confirmButton.Pressed += () =>
     {
-      if (selected != null)
-        onTaken(selected);
+      if (selected == null)
+        return;
+      Sfx.Play(Sound.Reward, -6);
+      onTaken(selected);
     };
 
     List<Button> rewardButtons = new();
@@ -120,7 +122,11 @@ public partial class MessagePopup : PanelContainer
         VerticalIconAlignment = VerticalAlignment.Top,
       };
       StyleByRarity(button, relic.Rarity);
-      button.Pressed += () => onTaken(relic);
+      button.Pressed += () =>
+      {
+        Sfx.Play(Sound.Reward, -6);
+        onTaken(relic);
+      };
       _responses.AddChild(button);
     }
     Show();

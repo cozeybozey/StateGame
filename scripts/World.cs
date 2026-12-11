@@ -266,6 +266,7 @@ public partial class World : Node2D
 
   private void OpenMap()
   {
+    Sfx.Play(Sound.Map, -6);
     Map.Open();
     _decksHandler.Hide();
     _levelInfo.Show();
@@ -746,6 +747,7 @@ public partial class World : Node2D
   // The character takes what the quest asked for, gives its reward and tells what comes next
   private void HandInQuest(int section)
   {
+    Sfx.Play(Sound.Quest, -4);
     Questline line = Quests.Line(section);
     Quest quest = Quests.CurrentQuest(section)!;
     if (quest.Kind == QuestKind.Pay)
@@ -1336,7 +1338,7 @@ public partial class World : Node2D
     Coins += amount;
     _coinsCounter.Text = Coins.ToString();
     // The starting coins come in before the world is ready, so they are silent too
-    if (amount > 0 && !silent && IsNodeReady())
-      Sfx.Play(Sound.Coin);
+    if (amount != 0 && !silent && IsNodeReady())
+      Sfx.Play(amount > 0 ? Sound.Coin : Sound.Spend);
   }
 }

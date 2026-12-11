@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat, Arrow, Laser, Explosion, Fire, Summon, Stun, Totem, Rise }
+public enum Sound { Click, Place, Attack, Cast, Move, Hit, Heal, Buff, Debuff, Death, Coin, Victory, Defeat, Arrow, Laser, Explosion, Fire, Summon, Stun, Totem, Rise, Map, Spend, Reward, Quest }
 
 // Short sound effects made from simple waves when the game starts, so the project needs no audio files
 public static class Sfx
@@ -159,6 +159,27 @@ public static class Sfx
         // A low groan that swells and sinks
         Tone(samples, 0.18f, 95, 120, Wave.Square, 0.18f, 2);
         Tone(samples, 0.24f, 120, 80, Wave.Square, 0.18f, 8);
+        break;
+      case Sound.Map:
+        // Paper unrolling
+        Tone(samples, 0.16f, 900, 1600, Wave.Noise, 0.2f, 6);
+        break;
+      case Sound.Spend:
+        Tone(samples, 0.06f, 1319, 1319, Wave.Square, 0.2f, 10);
+        Tone(samples, 0.12f, 880, 880, Wave.Square, 0.2f, 14);
+        break;
+      case Sound.Reward:
+        // A sparkle climbing up
+        foreach (float note in new[] { 784f, 988f, 1175f, 1568f })
+          Tone(samples, 0.05f, note, note, Wave.Sine, 0.35f, 12);
+        Tone(samples, 0.2f, 2093, 2093, Wave.Sine, 0.25f, 10);
+        break;
+      case Sound.Quest:
+        // A short fanfare
+        Tone(samples, 0.1f, 523, 523, Wave.Square, 0.2f, 6);
+        Tone(samples, 0.1f, 523, 523, Wave.Square, 0.2f, 6);
+        Tone(samples, 0.12f, 784, 784, Wave.Square, 0.2f, 6);
+        Tone(samples, 0.4f, 1047, 1047, Wave.Triangle, 0.45f, 4);
         break;
       case Sound.Stun:
         // A ringing bonk
