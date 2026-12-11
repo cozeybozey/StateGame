@@ -368,6 +368,14 @@ public partial class WorldMap : Panel
       label.AddThemeColorOverride("font_color", GamePalette.Section(section));
       label.AddThemeFontSizeOverride("font_size", 13);
       label.AddThemeStyleboxOverride("normal", GamePalette.Box(GamePalette.Background, new Color(GamePalette.Section(section), 0.35f), 1, 10, 10, 2));
+      // The section's emblem stands just left of its name
+      label.AddChild(new TextureRect
+      {
+        Texture = GD.Load<Texture2D>($"res://sprites/hub/section_{WorldGenerator.SectionNames[section].ToLower()}.png"),
+        TextureFilter = TextureFilterEnum.Nearest,
+        Position = new Vector2(-30, -6),
+        MouseFilter = MouseFilterEnum.Ignore,
+      });
       _content.AddChild(label);
       _sectionLabels.Add(label);
     }

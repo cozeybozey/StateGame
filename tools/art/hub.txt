@@ -1,0 +1,241 @@
+# Hub buildings and characters, and the section emblems on the world map
+= market hub 2 2
+.
+.
+.....rrwwrrwwrrwwrrwwrrww
+....rrwwrrwwrrwwrrwwrrwwrr
+...rrwwrrwwrrwwrrwwrrwwrrww
+..RRWWRRWWRRWWRRWWRRWWRRWWRR
+..RRWWRRWWRRWWRRWWRRWWRRWWRR
+...r..w..r..w..r..w..r..w.r
+...B......................B
+...b......................b
+...b......................b
+...b......................b
+...b...yy....cc....qq.....b
+...b..yyyy..cccc..qqqq....b
+...b..yYYy..cCCc..qRRq....b
+..bbbbbbbbbbbbbbbbbbbbbbbbbb
+..bBBBBBBBBBBBBBBBBBBBBBBBBb
+..bbbbbbbbbbbbbbbbbbbbbbbbbb
+..bBbbbbbbbbbbbbbbbbbbbbbbBb
+..bBbhhhhhhhhhhhhhhhhhhhbbBb
+..bBbhHHHHHHHHHHHHHHHHHhbbBb
+..bBbhhhhhhhhhhhhhhhhhhhbbBb
+..bBbhHHHHHHHHHHHHHHHHHhbbBb
+..bBbhhhhhhhhhhhhhhhhhhhbbBb
+..bBbbbbbbbbbbbbbbbbbbbbbbBb
+..bBBBBBBBBBBBBBBBBBBBBBBBBb
+..bb.....................bb
+..BB.....................BB
+@ c=5fd6c9 C=2a8f85 q=f2695c
+
+= scout hub 2 2
+.
+.
+..............yy
+.............yRRy
+.............yRRy
+..............bb
+..............GG
+.............GggG
+............GgggjG
+...........GggggjjG
+..........GgggggjjjG
+.........GgggggGjjjjG
+........GgggggGGjjjjjG
+.......GgggggGkkGjjjjjG
+......GgggggGkkkkGjjjjjG
+.....GgggggGkkkkkkGjjjjjG
+....GgggggGkkkkkkkkGjjjjjG
+...GgggggGkkkkkkkkkkGjjjjjG
+..GGGGGGGkkkkkkkkkkkkGGGGGGG
+..bBbbbbBkkkkkkkkkkkkBbbbbBb
+.........bb........bb
+.
+@ g=6b8a3a G=4a6226 j=8aaa50
+
+= npc_keeper hub 1 1
+.
+.....ppppp...y
+....ppppppp.yay
+...pppwwwppp.y
+...ppwkwkwpp.b
+...ppwwwwwpp.b
+...pppwwwppp.b
+..ppppppppppsb
+..ppppppppppsb
+..pppppyppppPb
+..pppppypppppb
+..ppppppppppPb
+..ppppppppppPb
+..ppppppppppp
+..PPPPPPPPPPP
+@ p=6a4ab0 P=4a2e80 w=e8d8c8 a=fff0a0
+
+= npc_earth hub 1 1
+.
+.....GGGGG
+....GGGGGGG
+....GsssssG
+....GsesesG
+....GsssssG
+.....sSSSs
+...GGgggggGG
+..sGgggggggGs
+..sggggggggGsb
+...gggllllgg.b
+...gggggggg..b
+...ggggggggg.b
+....gggggggg.b
+...kkk..kkk..b
+
+= npc_heaven hub 1 1
+.
+......yyyy
+.....Y....Y
+.....ccccc
+....cssssc
+....csesesc
+.....sssss
+...wwwwwwwww
+..swwwwywwwws
+..swwwyyywwws
+..swwwwywwwws
+...wwwwwwwww
+...wwwwwwwww
+..wwwwwwwwwww
+..WWWWWWWWWWW
+@ c=f4e2a1
+
+= npc_future hub 1 1
+.
+.....hhhhh
+....hhhhhhh
+....hcccccc
+....hcCwCcC
+....hsssss
+.....sSSSs
+...ccccccccc
+..scCcccccCcs
+..scCcyyycCcs
+..scCcccccCcs
+...ddddddddd
+....ddd.ddd
+....ddd.ddd
+...kkkk.kkkk
+@ c=2a9a8a C=1a6a5e
+
+= npc_graveyard hub 1 1
+.
+.....ddddd
+....ddddddd
+...ddDDDDDdd
+...dDsssssDd
+...dDsesesDd
+...ddDsssDdd
+..ddddddddddd
+..dddddddddddm
+..sddddddddsmm
+..sdddddddddsm
+...ddddddddd.b
+...ddddddddd.b
+..ddddddddddd.b
+..DDDDDDDDDDD.b
+@ d=6a6a74 D=4a4a54 s=c9b8a0 e=3a2a2a
+
+= npc_hell hub 1 1
+.
+....n.....n
+....Nrrrrrn
+....rrrrrrr
+....rkekekr
+....rrrrrrr
+.....rkkkr
+...rrrrrrrrr
+..rrrrrrrrrrr
+..rrRrrrrrRrr
+..rrrrrrrrrrr
+...rrrrrrrrr
+....rrr.rrr
+....rrr.rrr
+...kkkk.kkkk
+@ n=e8d9b5 N=b5a37a e=ffd43b
+
+= section_earth hub 1 1
+.
+.
+.....GGGGG
+...GGgjjgGGG
+..GgjjggggjgG
+..GgggggjgggG
+.GgjggggggggGG
+.GgggjggggjgGG
+..GGgggggggGG
+...GGGGgGGGG
+......bB
+......bB
+......bB
+....bbbbbb
+@ g=4f9a3c G=356b28 j=7cc45a
+
+= section_heaven hub 1 1
+.
+....yyyyyyyy
+...Y........Y
+....yyyyyyyy
+.
+.ww..........ww
+.wwW........Www
+.wwwW......Wwww
+..wwwWyyyyWwww
+...wwwyaayww
+....wwyaayw
+.....yyyy
+.
+@ a=fff0a0
+
+= section_future hub 1 1
+.
+......mmmm
+...mm.mnnm.mm
+...mnmmnnmmnm
+....mmmmmmmm
+..mmmmMMMMmmmm
+..mnmmMccMmmnm
+..mnmmMccMmmnm
+..mmmmMMMMmmmm
+....mmmmmmmm
+...mnmmnnmmnm
+...mm.mnnm.mm
+......mmmm
+
+= section_graveyard hub 1 1
+.
+.....wwwwww
+....wwwwwwww
+...wwwwwwwwww
+...wwkkwwkkww
+...wwkkwwkkww
+...wwwwwwwwww
+....wwwkkwww
+....wwwwwwww
+.....wkwkwk
+.....wwwwww
+.
+@ w=e8e0d0
+
+= section_hell hub 1 1
+.
+.......o
+......oo
+.....oaoo
+....oaaoo.o
+...oaaarooao
+...oarrrroao
+..oaarrrrroao
+..oarrrwrrroo
+..oarrwwwrrao
+...oarrwrrao
+....ooaaaoo
+......oooo
