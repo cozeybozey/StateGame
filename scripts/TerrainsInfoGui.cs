@@ -37,7 +37,7 @@ public partial class TerrainsInfoGui : VBoxContainer
   {
     _name.Text = terrainInfo.Name;
     _texture.Texture = terrainInfo.Texture;
-    _blocking.Text = terrainInfo.Blocking ? "Yes" : "No";
+    _blocking.Text = GlobalFunctions.BlocksText(terrainInfo.Blocking, terrainInfo.BlocksSight);
     _description.Text = terrainInfo.Description.ToString();
     KeywordsLabel.Show(_keywords, terrainInfo.Description);
 

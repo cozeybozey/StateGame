@@ -18,9 +18,9 @@ public partial class World
     Hints.Show("recruit", "Recruit camps", "Pick one unit to join you for free. New units go to your collection; add them to a deck on the deck screen to fight with them.");
     _popup.ShowRewards("Recruit camp: choose a unit to join you", camp.Rewards, unit =>
     {
-      _popup.Close();
       _decksHandler.AddUnit(unit);
       FinishPlace(camp);
+      _popup.ShowMessage($"{unit.Name} joined your collection.", ("Okay", _popup.Close));
     }, "Recruit");
   }
 

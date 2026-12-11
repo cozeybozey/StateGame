@@ -478,6 +478,7 @@ public partial class DecksHandler : PanelContainer
       AvailableUnits.Add(unitInfo);
       AmountPerUnit[unitInfo.Id] = 1;
     }
+    RefreshSelection();
   }
 
   public void LoadDecks()

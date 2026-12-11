@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // Popup above the board with a message, and buttons or rewards to choose from
 public partial class MessagePopup : PanelContainer
@@ -58,6 +59,8 @@ public partial class MessagePopup : PanelContainer
 
   public void ShowRewards(string message, List<UnitInfo> rewards, Action<UnitInfo> onTaken, string confirmText = "Take reward")
   {
+    // The collection keeps plain units, so a strengthened enemy unit is offered as the plain unit it becomes, once
+    rewards = rewards.Select(unit => GlobalConstants.UnitsData[unit.Id]).DistinctBy(unit => unit.Id).ToList();
     Clear();
     _message.Text = message;
 

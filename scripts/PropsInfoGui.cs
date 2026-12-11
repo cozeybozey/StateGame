@@ -53,7 +53,7 @@ public partial class PropsInfoGui : VBoxContainer
     _armor.Text = propInfo.Armor.ToString();
     _damageable.Text = propInfo.Damageable ? "Yes" : "No";
     _movable.Text = propInfo.Movable ? "Yes" : "No";
-    _blocking.Text = propInfo.Blocking ? "Yes" : "No";
+    _blocking.Text = GlobalFunctions.BlocksText(propInfo.Blocking, propInfo.BlocksSight);
     _description.Text = propInfo.Description.ToString();
     KeywordsLabel.Show(_keywords, propInfo.Description);
 

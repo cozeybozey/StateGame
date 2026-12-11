@@ -8,6 +8,15 @@ using static System.Formats.Asn1.AsnWriter;
 
 public partial class GlobalFunctions : Node
 {
+  // What a prop or terrain stops, for the info panels: blocking stops units standing or moving there, sight stops attacks that need to see
+  public static string BlocksText(bool movement, bool sight) => (movement, sight) switch
+  {
+    (true, true) => "Movement and sight",
+    (true, false) => "Movement, not sight",
+    (false, true) => "Sight only",
+    _ => "Nothing",
+  };
+
   public static bool IsCellInsideGrid(Vector2I cell)
   {
     return cell.X >= 0 && cell.X < GlobalConstants.GridSize.X && cell.Y >= 0 && cell.Y < GlobalConstants.GridSize.Y;
