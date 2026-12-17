@@ -460,10 +460,12 @@ public partial class DecksHandler : PanelContainer
     }
   }
 
-  // Shows the selected deck again, after units were added to or taken out of the collection
+  // Shows the selected deck again, after units were added to or taken out of the collection.
+  // Does nothing in a level or the hub: switching there would make the deck follow the board and empty with it.
+  // Leaving them loads the deck again anyway.
   public void RefreshSelection()
   {
-    if (HasSelectedDeck && _unitsSelectionContainer.Visible)
+    if (_processUnitChanges && HasSelectedDeck && _unitsSelectionContainer.Visible)
       SwitchDeck(_selectedDeck);
   }
 
